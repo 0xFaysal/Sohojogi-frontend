@@ -1,26 +1,122 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Pacifico&family=Space+Grotesk:wght@500;600;700&display=swap');
 @import "tailwindcss";
 
+
+/* ========================================
+   THEME VARIABLES (auto-switch light/dark)
+   Just use: bg-bg, text-fg, bg-surface, etc.
+   ======================================== */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Background & Surface */
+  --bg: #FFFFFF;
+  --fg: #0F172A;
+  --surface: #F8FAFC;
+  --surface-alt: #F1F5F9;
+  --border: #E2E8F0;
+
+  /* Text */
+  --text: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #94A3B8;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+.dark {
+  --bg: #0D0118;
+  --fg: #F8FAFC;
+  --surface: #1A0A2E;
+  --surface-alt: #2D1B4E;
+  --border: #3D2663;
+
+  --text: #F8FAFC;
+  --text-secondary: #C4B5D8;
+  --text-muted: #8B7AA8;
+
+  /* Gradient colors */
+  --gradient-start: #0D0118;
+  --gradient-mid: #1A0A2E;
+  --gradient-end: #4C1D95;
+  --glow: #A855F7;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ========================================
+   BRAND COLORS (same in both modes)
+   ======================================== */
+@theme {
+  /* Primary */
+  --color-primary: #0D9488;
+  --color-primary-light: #14B8A6;
+  --color-primary-dark: #0F766E;
+
+  /* Secondary */
+  --color-secondary: #F59E0B;
+  --color-secondary-light: #FCD34D;
+
+  /* Accent - Purple/Violet for dark mode */
+  --color-accent: #A855F7;
+  --color-accent-light: #C084FC;
+  --color-accent-dark: #7C3AED;
+
+  /* Pink accent */
+  --color-pink: #EC4899;
+  --color-pink-light: #F472B6;
+
+  /* Status */
+  --color-success: #22C55E;
+  --color-warning: #EAB308;
+  --color-error: #EF4444;
+  --color-info: #3B82F6;
+
+  /* Score Colors */
+  --color-score-excellent: #10B981;
+  --color-score-good: #14B8A6;
+  --color-score-fair: #F59E0B;
+  --color-score-poor: #F97316;
+  --color-score-bad: #EF4444;
+
+  /* Theme Variables (for Tailwind) */
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-surface: var(--surface);
+  --color-surface-alt: var(--surface-alt);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+
+  /* Fonts */
+  --font-logo: "Space Grotesk", sans-serif;
+  --font-logo-accent: "Pacifico", cursive;
 }
 
+/* ========================================
+   BASE STYLES
+   ======================================== */
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-inter), Arial, Helvetica, sans-serif;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+/* Dark mode gradient background */
+.dark body {
+  background: linear-gradient(135deg, #0D0118 0%, #1A0A2E 50%, #2D1B4E 100%);
+  min-height: 100vh;
+}
+
+/* Utility class for gradient text */
+.gradient-text {
+  background: linear-gradient(90deg, #A855F7, #EC4899);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Utility class for gradient button */
+.gradient-btn {
+  background: linear-gradient(90deg, #7C3AED, #A855F7);
+}
+
+.gradient-btn:hover {
+  background: linear-gradient(90deg, #6D28D9, #9333EA);
 }

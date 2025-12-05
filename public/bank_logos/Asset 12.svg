@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_2" data-name="Layer 2" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 642.17 315.71">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: url(#linear-gradient-3);
+      }
+
+      .cls-1, .cls-2 {
+        mix-blend-mode: multiply;
+      }
+
+      .cls-3 {
+        fill: url(#linear-gradient-2);
+      }
+
+      .cls-2 {
+        fill: url(#linear-gradient);
+      }
+
+      .cls-4 {
+        fill: #8d8e92;
+      }
+
+      .cls-5 {
+        mask: url(#mask-2);
+      }
+
+      .cls-6 {
+        mask: url(#mask-3);
+      }
+
+      .cls-7 {
+        fill: #3f4042;
+      }
+
+      .cls-8 {
+        filter: url(#luminosity-noclip);
+      }
+
+      .cls-9 {
+        mask: url(#mask-1);
+      }
+
+      .cls-10 {
+        mask: url(#mask);
+      }
+
+      .cls-11 {
+        fill: url(#linear-gradient-4);
+      }
+
+      .cls-12 {
+        filter: url(#luminosity-noclip-3);
+      }
+    </style>
+    <filter id="luminosity-noclip" x="406.53" y="0" width="235.64" height="277.07" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feFlood flood-color="#fff" result="bg"/>
+      <feBlend in="SourceGraphic" in2="bg"/>
+    </filter>
+    <filter id="luminosity-noclip-2" x="406.53" y="-7949.86" width="235.64" height="32766" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feFlood flood-color="#fff" result="bg"/>
+      <feBlend in="SourceGraphic" in2="bg"/>
+    </filter>
+    <mask id="mask-1" x="406.53" y="-7949.86" width="235.64" height="32766" maskUnits="userSpaceOnUse"/>
+    <linearGradient id="linear-gradient" x1="406.53" y1="138.53" x2="642.17" y2="138.53" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset="1" stop-color="#fff"/>
+    </linearGradient>
+    <mask id="mask" x="406.53" y="0" width="235.64" height="277.07" maskUnits="userSpaceOnUse">
+      <g class="cls-8">
+        <g class="cls-9">
+          <path class="cls-2" d="m551.85,277.07s3.04-18.94-7.24-29.22c-6.33-6.33-69.16-70.71-116.49-119.24-29.3-30.04-28.7-78.12,1.33-107.44h0c29.41-28.71,76.52-28.15,105.23,1.26l88.21,90.34c26.15,26.78,25.66,69.69-1.09,95.87l-69.93,68.43Z"/>
+        </g>
+      </g>
+    </mask>
+    <linearGradient id="linear-gradient-2" x1="406.53" y1="138.53" x2="642.17" y2="138.53" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#e73338"/>
+      <stop offset=".17" stop-color="#e23237"/>
+      <stop offset=".35" stop-color="#d53236"/>
+      <stop offset=".54" stop-color="#bf3034"/>
+      <stop offset=".74" stop-color="#a12f31"/>
+      <stop offset=".93" stop-color="#7a2c2d"/>
+      <stop offset="1" stop-color="#6c2c2c"/>
+    </linearGradient>
+    <filter id="luminosity-noclip-3" x="432.41" y="28.97" width="163.57" height="192.32" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feFlood flood-color="#fff" result="bg"/>
+      <feBlend in="SourceGraphic" in2="bg"/>
+    </filter>
+    <filter id="luminosity-noclip-4" x="432.41" y="-7949.86" width="163.57" height="32766" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feFlood flood-color="#fff" result="bg"/>
+      <feBlend in="SourceGraphic" in2="bg"/>
+    </filter>
+    <mask id="mask-3" x="432.41" y="-7949.86" width="163.57" height="32766" maskUnits="userSpaceOnUse"/>
+    <linearGradient id="linear-gradient-3" x1="450.15" y1="43.82" x2="500.88" y2="100.49" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset="0" stop-color="#f5f5f5"/>
+      <stop offset=".05" stop-color="#c7c7c7"/>
+      <stop offset=".09" stop-color="#9c9c9c"/>
+      <stop offset=".14" stop-color="#777"/>
+      <stop offset=".2" stop-color="#565656"/>
+      <stop offset=".25" stop-color="#3b3b3b"/>
+      <stop offset=".32" stop-color="#252525"/>
+      <stop offset=".4" stop-color="#141414"/>
+      <stop offset=".49" stop-color="#080808"/>
+      <stop offset=".63" stop-color="#010101"/>
+      <stop offset="1" stop-color="#000"/>
+    </linearGradient>
+    <mask id="mask-2" x="432.41" y="28.97" width="163.57" height="192.32" maskUnits="userSpaceOnUse">
+      <g class="cls-12">
+        <g class="cls-6">
+          <path class="cls-1" d="m533.28,221.29s2.11-13.15-5.03-20.28c-4.39-4.39-48-49.08-80.86-82.77-20.34-20.85-19.92-54.23.92-74.58h0c20.41-19.93,53.11-19.54,73.04.87l61.23,62.71c18.15,18.59,17.81,48.37-.76,66.55l-48.54,47.5Z"/>
+        </g>
+      </g>
+    </mask>
+    <linearGradient id="linear-gradient-4" x1="450.15" y1="43.82" x2="500.88" y2="100.49" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset=".14" stop-color="#fff"/>
+      <stop offset="1" stop-color="#fff"/>
+    </linearGradient>
+  </defs>
+  <g id="Design">
+    <g>
+      <path class="cls-7" d="m72.72,95.49v87.47c0,7.84-6.41,14.25-14.25,14.25h-10.52c-7.88,0-14.25-6.4-14.25-14.25v-87.47H15.79c-8.72,0-15.79,7.07-15.79,15.79v71.68c0,26.48,21.47,45.03,47.95,45.03h10.52c26.48,0,47.94-18.55,47.94-45.03v-71.68c0-8.72-7.07-15.79-15.79-15.79h-17.9Z"/>
+      <path class="cls-7" d="m223.43,173.88c-6.02,0-11.31,3.62-13.92,9.04-4.12,8.56-12.9,14.49-23.02,14.49h-5.52c-14.1,0-25.53-11.43-25.53-25.53v-23.66c0-14.1,11.43-25.53,25.53-25.53h5.52c9.55,0,17.91,5.29,22.28,13.09,2.6,4.65,7.7,7.33,13.03,7.33h21.08c-2.59-28.84-26.88-51.52-56.39-51.52h-5.52c-31.27,0-56.63,25.35-56.63,56.63v23.66c0,31.27,25.35,56.63,56.63,56.63h5.52c30.56,0,55.54-24.31,56.58-54.63h-19.64Z"/>
+      <path class="cls-7" d="m349.33,155.77c7.44-4.77,12.36-13.11,12.36-22.6v-4.98c0-18.66-15.14-33.79-33.79-33.79h-57.46c-8.03,0-14.57,6.53-14.57,14.59v101.28c0,8.29,6.71,15.01,15.01,15.01h56.03c20.89,0,37.81-16.92,37.81-37.79v-10.47c0-9.93-6.48-18.32-15.39-21.25Zm-61.71-31.98h32.5c4.22,0,7.67,3.42,7.67,7.65v2.98c0,4.98-4.04,8.16-9.02,8.16h-31.15v-18.79Zm43.31,60.59c0,6.25-5.08,11.33-11.33,11.33h-31.98v-24.75h34.24c5,0,9.07,4.07,9.07,9.07v4.35Z"/>
+      <g class="cls-10">
+        <path class="cls-3" d="m551.85,277.07s3.04-18.94-7.24-29.22c-6.33-6.33-69.16-70.71-116.49-119.24-29.3-30.04-28.7-78.12,1.33-107.44h0c29.41-28.71,76.52-28.15,105.23,1.26l88.21,90.34c26.15,26.78,25.66,69.69-1.09,95.87l-69.93,68.43Z"/>
+      </g>
+      <g class="cls-5">
+        <path class="cls-11" d="m533.28,221.29s2.11-13.15-5.03-20.28c-4.39-4.39-48-49.08-80.86-82.77-20.34-20.85-19.92-54.23.92-74.58h0c20.41-19.93,53.11-19.54,73.04.87l61.23,62.71c18.15,18.59,17.81,48.37-.76,66.55l-48.54,47.5Z"/>
+      </g>
+      <path class="cls-4" d="m542.78,263.42c3.88,10.2.81,21.77-7,29.39-.45.44-.91.89-1.36,1.33-30.04,29.29-78.14,28.69-107.45-1.35-14.12-14.46-21.17-33.22-21.17-51.96s7.52-38.67,22.44-53.26l22.18-21.67c40.61,41.6,81.97,83.99,87.05,89.07,2.45,2.45,4.14,5.39,5.3,8.44Z"/>
+    </g>
+  </g>
+</svg>
