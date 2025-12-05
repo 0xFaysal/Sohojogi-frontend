@@ -17,16 +17,17 @@ export const translations = {
             trustBadgeSuffix: "users",
             titleLine1: "Your Trust,",
             titleLine2: "Now Bankable",
-            subtitle: "Transform your daily trust into portable credit. Digital Khata, Credit Score, and Micro-Loan facilities.",
+            subtitle:
+                "Transform your daily trust into portable credit. Digital Khata, Credit Score, and Micro-Loan facilities.",
             ctaStart: "Get Started",
             ctaLearn: "Learn More",
-            
+
             // Stats
             statUsers: "Active Users",
             statShops: "Registered Shops",
             statRepayment: "On-time Repayment",
             statRating: "User Rating",
-            
+
             // Bottom bar
             digitalKhata: "Digital Khata",
             securePayment: "Secure Payment",
@@ -56,6 +57,17 @@ export const translations = {
         preloader: {
             tagline: "Your companion in trust.",
         },
+
+        // Bank Partners
+        partners: {
+            badge: "Trusted Partners",
+            title: "Partnered with Leading Banks",
+            subtitle:
+                "We collaborate with Bangladesh's most trusted financial institutions to bring you secure and reliable services.",
+            secure: "Bank-grade Security",
+            instant: "Instant Transfers",
+            trusted: "15+ Partner Banks",
+        },
     },
 
     bn: {
@@ -76,16 +88,17 @@ export const translations = {
             trustBadgeSuffix: "ব্যবহারকারীর বিশ্বাস",
             titleLine1: "বিশ্বাসকে করুন",
             titleLine2: "ব্যাংকযোগ্য",
-            subtitle: "আপনার প্রতিদিনের সততাকে পোর্টেবল বিশ্বাসে রূপান্তর করুন। ডিজিটাল খাতা, ক্রেডিট স্কোর এবং মাইক্রো-লোন সুবিধা।",
+            subtitle:
+                "আপনার প্রতিদিনের সততাকে পোর্টেবল বিশ্বাসে রূপান্তর করুন। ডিজিটাল খাতা, ক্রেডিট স্কোর এবং মাইক্রো-লোন সুবিধা।",
             ctaStart: "শুরু করুন",
             ctaLearn: "আরও জানুন",
-            
+
             // Stats
             statUsers: "সক্রিয় ব্যবহারকারী",
             statShops: "নিবন্ধিত দোকান",
             statRepayment: "সময়মতো পরিশোধ",
             statRating: "ব্যবহারকারী রেটিং",
-            
+
             // Bottom bar
             digitalKhata: "ডিজিটাল খাতা",
             securePayment: "নিরাপদ পেমেন্ট",
@@ -114,6 +127,17 @@ export const translations = {
         // Preloader
         preloader: {
             tagline: "আপনার বিপদে আপনার পাশে",
+        },
+
+        // Bank Partners
+        partners: {
+            badge: "বিশ্বস্ত অংশীদার",
+            title: "দেশের শীর্ষ ব্যাংকগুলোর সাথে অংশীদারিত্ব",
+            subtitle:
+                "বাংলাদেশের সবচেয়ে বিশ্বস্ত আর্থিক প্রতিষ্ঠানগুলোর সাথে আমরা কাজ করি, আপনার জন্য নিরাপদ ও নির্ভরযোগ্য সেবা নিশ্চিত করতে।",
+            secure: "ব্যাংক-মানের নিরাপত্তা",
+            instant: "তাৎক্ষণিক লেনদেন",
+            trusted: "১৫+ অংশীদার ব্যাংক",
         },
     },
 };
