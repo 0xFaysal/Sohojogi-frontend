@@ -3,9 +3,10 @@
 import { useState, useEffect } from "react";
 import { Preloader } from "@/components/common/Preloader";
 import { Navbar } from "@/components/layout/Navbar";
-import { useUIStore } from "@/store/uiStore";
+import {SmoothScroll} from "@/components/common/SmoothScroll";
+import {useUIStore} from "@/store/uiStore";
 
-export function AppShell({ children }) {
+export function AppShell({children}) {
     const [isLoading, setIsLoading] = useState(true);
     const setAppReady = useUIStore((state) => state.setAppReady);
 
@@ -24,7 +25,9 @@ export function AppShell({ children }) {
             {isLoading && <Preloader onComplete={handleComplete} />}
             <div className={isLoading ? "invisible" : "visible"}>
                 <Navbar />
-                <main className="pt-16">{children}</main>
+                <SmoothScroll>
+                    <main className='pt-16'>{children}</main>
+                </SmoothScroll>
             </div>
         </>
     );
