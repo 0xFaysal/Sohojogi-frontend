@@ -102,30 +102,6 @@ body {
   transition: background-color 0.2s, color 0.2s;
 }
 
-/* ScrollSmoother wrapper styles */
-#smooth-wrapper {
-  overflow: hidden;
-  position: fixed;
-  height: 100%;
-  width: 100%;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-}
-
-#smooth-content {
-  overflow: visible;
-  width: 100%;
-  will-change: transform;
-  transform-origin: center top;
-}
-
-/* Premium scroll enhancements */
-html {
-  scroll-behavior: auto; /* Let GSAP handle smoothing */
-}
-
 /* GPU acceleration for smooth animations */
 .gpu-accelerate {
   transform: translateZ(0);
