@@ -351,26 +351,26 @@ export function Hero() {
             className='relative min-h-[120vh] flex items-center justify-center overflow-hidden'
         >
             {/* Light mode background */}
-            <div className='absolute inset-0 bg-gradient-to-br from-violet-50 via-white to-pink-50 dark:hidden' />
+            <div className='absolute inset-0 bg-linear-to-br from-violet-50 via-white to-pink-50 dark:hidden' />
 
             {/* === PARALLAX BACKGROUND LAYERS === */}
 
             {/* Layer 1 - Deepest (slowest) */}
             <div
                 ref={glowRef1}
-                className='absolute top-10 right-[10%] w-[500px] h-[500px] bg-gradient-to-br from-purple-300/40 to-pink-300/40 dark:from-purple-600/20 dark:to-pink-600/20 rounded-full blur-[100px]'
+                className='absolute top-10 right-[10%] w-[500px] h-[500px] bg-linear-to-br from-purple-300/40 to-pink-300/40 dark:from-purple-600/20 dark:to-pink-600/20 rounded-full blur-[100px]'
             />
 
             {/* Layer 2 */}
             <div
                 ref={glowRef2}
-                className='absolute bottom-[20%] left-[5%] w-[600px] h-[600px] bg-gradient-to-br from-blue-200/50 to-violet-300/50 dark:from-violet-600/15 dark:to-blue-600/15 rounded-full blur-[120px]'
+                className='absolute bottom-[20%] left-[5%] w-[600px] h-[600px] bg-linear-to-br from-blue-200/50 to-violet-300/50 dark:from-violet-600/15 dark:to-blue-600/15 rounded-full blur-[120px]'
             />
 
             {/* Layer 3 */}
             <div
                 ref={glowRef3}
-                className='absolute top-[30%] left-[40%] w-[400px] h-[400px] bg-gradient-to-br from-pink-200/30 to-orange-200/30 dark:from-pink-600/10 dark:to-orange-600/10 rounded-full blur-[80px]'
+                className='absolute top-[30%] left-[40%] w-[400px] h-[400px] bg-linear-to-br from-pink-200/30 to-orange-200/30 dark:from-pink-600/10 dark:to-orange-600/10 rounded-full blur-[80px]'
             />
 
             {/* === PARALLAX CARDS - LEFT === */}
@@ -381,7 +381,7 @@ export function Hero() {
                 {/* Credit Score Card */}
                 <div className='parallax-card w-52 p-5 bg-surface/90 dark:bg-surface/70 backdrop-blur-2xl rounded-2xl border border-white/20 dark:border-white/10 shadow-2xl shadow-purple-500/10'>
                     <div className='flex items-center gap-3 mb-4'>
-                        <div className='w-12 h-12 rounded-xl bg-gradient-to-br from-green-400 to-emerald-500 flex items-center justify-center shadow-lg shadow-green-500/30'>
+                        <div className='w-12 h-12 rounded-xl bg-linear-to-br from-green-400 to-emerald-500 flex items-center justify-center shadow-lg shadow-green-500/30'>
                             <svg
                                 className='w-6 h-6 text-white'
                                 fill='none'
@@ -404,7 +404,7 @@ export function Hero() {
                         </div>
                     </div>
                     <div className='w-full h-2.5 bg-surface-alt rounded-full overflow-hidden'>
-                        <div className='h-full w-[70%] bg-gradient-to-r from-green-400 to-emerald-500 rounded-full' />
+                        <div className='h-full w-[70%] bg-linear-to-r from-green-400 to-emerald-500 rounded-full' />
                     </div>
                     <p className='text-xs text-green-500 mt-2 font-medium'>
                         {t("cards.good")}
@@ -419,7 +419,7 @@ export function Hero() {
                     <div className='space-y-3'>
                         <div className='flex items-center justify-between'>
                             <div className='flex items-center gap-3'>
-                                <div className='w-9 h-9 rounded-xl bg-gradient-to-br from-pink-500/20 to-rose-500/20 flex items-center justify-center'>
+                                <div className='w-9 h-9 rounded-xl bg-linear-to-br from-pink-500/20 to-rose-500/20 flex items-center justify-center'>
                                     <span className='text-base'>🏪</span>
                                 </div>
                                 <span className='text-sm font-medium text-fg'>
@@ -432,7 +432,7 @@ export function Hero() {
                         </div>
                         <div className='flex items-center justify-between'>
                             <div className='flex items-center gap-3'>
-                                <div className='w-9 h-9 rounded-xl bg-gradient-to-br from-green-500/20 to-emerald-500/20 flex items-center justify-center'>
+                                <div className='w-9 h-9 rounded-xl bg-linear-to-br from-green-500/20 to-emerald-500/20 flex items-center justify-center'>
                                     <span className='text-base'>✓</span>
                                 </div>
                                 <span className='text-sm font-medium text-fg'>
@@ -463,7 +463,7 @@ export function Hero() {
                         </span>
                     </div>
                     <div className='flex items-center gap-3 mb-3'>
-                        <div className='w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center shadow-lg shadow-blue-500/30'>
+                        <div className='w-10 h-10 rounded-xl bg-linear-to-br from-blue-500 to-cyan-500 flex items-center justify-center shadow-lg shadow-blue-500/30'>
                             <span className='text-lg'>🏬</span>
                         </div>
                         <div>
@@ -484,7 +484,7 @@ export function Hero() {
                 {/* Micro Loan Card */}
                 <div className='parallax-card w-52 p-5 bg-surface/90 dark:bg-surface/70 backdrop-blur-2xl rounded-2xl border border-white/20 dark:border-white/10 shadow-2xl shadow-purple-500/10 mr-6'>
                     <div className='flex items-center gap-3 mb-3'>
-                        <div className='w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center shadow-lg shadow-purple-500/30'>
+                        <div className='w-10 h-10 rounded-xl bg-linear-to-br from-violet-500 to-purple-600 flex items-center justify-center shadow-lg shadow-purple-500/30'>
                             <svg
                                 className='w-5 h-5 text-white'
                                 fill='none'
@@ -523,7 +523,7 @@ export function Hero() {
                 </div>
 
                 {/* Success Badge */}
-                <div className='parallax-card px-5 py-3 bg-gradient-to-r from-accent to-pink rounded-full shadow-2xl shadow-accent/30'>
+                <div className='parallax-card px-5 py-3 bg-linear-to-r from-accent to-pink rounded-full shadow-2xl shadow-accent/30'>
                     <p className='text-white text-sm font-semibold flex items-center gap-2'>
                         <svg
                             className='w-4 h-4'
@@ -578,7 +578,7 @@ export function Hero() {
                     </div>
                     <span className='text-sm font-medium text-fg'>
                         {t("hero.trustBadge")}{" "}
-                        <span className='gradient-text font-bold'>
+                        <span className='linear-text font-bold'>
                             {t("hero.trustBadgeUsers")}
                         </span>{" "}
                         {t("hero.trustBadgeSuffix")}
@@ -602,9 +602,7 @@ export function Hero() {
                 >
                     <span className='text-fg'>{t("hero.titleLine1")}</span>
                     <br />
-                    <span className='gradient-text'>
-                        {t("hero.titleLine2")}
-                    </span>
+                    <span className='linear-text'>{t("hero.titleLine2")}</span>
                 </h1>
 
                 <p
@@ -620,7 +618,7 @@ export function Hero() {
                 >
                     <Link
                         href='/register'
-                        className='gradient-btn px-10 py-4 rounded-full text-white font-semibold text-lg hover:scale-105 transition-transform shadow-2xl shadow-accent/30'
+                        className='linear-btn px-10 py-4 rounded-full text-white font-semibold text-lg hover:scale-105 transition-transform shadow-2xl shadow-accent/30'
                     >
                         {t("hero.ctaStart")}
                     </Link>
@@ -640,7 +638,7 @@ export function Hero() {
                     <div className='text-center'>
                         <p
                             ref={usersNumberRef}
-                            className='text-4xl md:text-5xl font-bold gradient-text'
+                            className='text-4xl md:text-5xl font-bold linear-text'
                         >
                             0+
                         </p>
@@ -651,7 +649,7 @@ export function Hero() {
                     <div className='text-center'>
                         <p
                             ref={shopsNumberRef}
-                            className='text-4xl md:text-5xl font-bold gradient-text'
+                            className='text-4xl md:text-5xl font-bold linear-text'
                         >
                             0+
                         </p>
@@ -662,7 +660,7 @@ export function Hero() {
                     <div className='text-center'>
                         <p
                             ref={repaymentNumberRef}
-                            className='text-4xl md:text-5xl font-bold gradient-text'
+                            className='text-4xl md:text-5xl font-bold linear-text'
                         >
                             0%
                         </p>
@@ -673,7 +671,7 @@ export function Hero() {
                     <div className='text-center'>
                         <p
                             ref={ratingNumberRef}
-                            className='text-4xl md:text-5xl font-bold gradient-text'
+                            className='text-4xl md:text-5xl font-bold linear-text'
                         >
                             0★
                         </p>
@@ -693,7 +691,7 @@ export function Hero() {
                     <div className='flex flex-wrap justify-center items-center gap-4 md:gap-6 lg:gap-10'>
                         {/* Digital Khata */}
                         <div className='group flex items-center gap-3 px-4 py-2.5 rounded-xl hover:bg-white/50 dark:hover:bg-white/5 transition-all duration-300 cursor-pointer'>
-                            <div className='w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500/10 to-purple-500/10 dark:from-violet-500/20 dark:to-purple-500/20 flex items-center justify-center group-hover:scale-110 group-hover:from-violet-500/20 group-hover:to-purple-500/20 transition-all duration-300'>
+                            <div className='w-10 h-10 rounded-xl bg-linear-to-br from-violet-500/10 to-purple-500/10 dark:from-violet-500/20 dark:to-purple-500/20 flex items-center justify-center group-hover:scale-110 group-hover:from-violet-500/20 group-hover:to-purple-500/20 transition-all duration-300'>
                                 <svg
                                     className='w-5 h-5 text-violet-500'
                                     fill='currentColor'
@@ -713,7 +711,7 @@ export function Hero() {
 
                         {/* Secure Payment */}
                         <div className='group flex items-center gap-3 px-4 py-2.5 rounded-xl hover:bg-white/50 dark:hover:bg-white/5 transition-all duration-300 cursor-pointer'>
-                            <div className='w-10 h-10 rounded-xl bg-gradient-to-br from-green-500/10 to-emerald-500/10 dark:from-green-500/20 dark:to-emerald-500/20 flex items-center justify-center group-hover:scale-110 group-hover:from-green-500/20 group-hover:to-emerald-500/20 transition-all duration-300'>
+                            <div className='w-10 h-10 rounded-xl bg-linear-to-br from-green-500/10 to-emerald-500/10 dark:from-green-500/20 dark:to-emerald-500/20 flex items-center justify-center group-hover:scale-110 group-hover:from-green-500/20 group-hover:to-emerald-500/20 transition-all duration-300'>
                                 <svg
                                     className='w-5 h-5 text-green-500'
                                     fill='currentColor'
@@ -733,7 +731,7 @@ export function Hero() {
 
                         {/* Credit Score */}
                         <div className='group flex items-center gap-3 px-4 py-2.5 rounded-xl hover:bg-white/50 dark:hover:bg-white/5 transition-all duration-300 cursor-pointer'>
-                            <div className='w-10 h-10 rounded-xl bg-gradient-to-br from-pink-500/10 to-rose-500/10 dark:from-pink-500/20 dark:to-rose-500/20 flex items-center justify-center group-hover:scale-110 group-hover:from-pink-500/20 group-hover:to-rose-500/20 transition-all duration-300'>
+                            <div className='w-10 h-10 rounded-xl bg-linear-to-br from-pink-500/10 to-rose-500/10 dark:from-pink-500/20 dark:to-rose-500/20 flex items-center justify-center group-hover:scale-110 group-hover:from-pink-500/20 group-hover:to-rose-500/20 transition-all duration-300'>
                                 <svg
                                     className='w-5 h-5 text-pink-500'
                                     fill='currentColor'
@@ -754,7 +752,7 @@ export function Hero() {
 
                         {/* Micro Loan */}
                         <div className='group flex items-center gap-3 px-4 py-2.5 rounded-xl hover:bg-white/50 dark:hover:bg-white/5 transition-all duration-300 cursor-pointer'>
-                            <div className='w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500/10 to-cyan-500/10 dark:from-blue-500/20 dark:to-cyan-500/20 flex items-center justify-center group-hover:scale-110 group-hover:from-blue-500/20 group-hover:to-cyan-500/20 transition-all duration-300'>
+                            <div className='w-10 h-10 rounded-xl bg-linear-to-br from-blue-500/10 to-cyan-500/10 dark:from-blue-500/20 dark:to-cyan-500/20 flex items-center justify-center group-hover:scale-110 group-hover:from-blue-500/20 group-hover:to-cyan-500/20 transition-all duration-300'>
                                 <svg
                                     className='w-5 h-5 text-blue-500'
                                     fill='currentColor'
@@ -775,7 +773,7 @@ export function Hero() {
 
                         {/* Verification */}
                         <div className='group flex items-center gap-3 px-4 py-2.5 rounded-xl hover:bg-white/50 dark:hover:bg-white/5 transition-all duration-300 cursor-pointer'>
-                            <div className='w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500/10 to-amber-500/10 dark:from-orange-500/20 dark:to-amber-500/20 flex items-center justify-center group-hover:scale-110 group-hover:from-orange-500/20 group-hover:to-amber-500/20 transition-all duration-300'>
+                            <div className='w-10 h-10 rounded-xl bg-linear-to-br from-orange-500/10 to-amber-500/10 dark:from-orange-500/20 dark:to-amber-500/20 flex items-center justify-center group-hover:scale-110 group-hover:from-orange-500/20 group-hover:to-amber-500/20 transition-all duration-300'>
                                 <svg
                                     className='w-5 h-5 text-orange-500'
                                     fill='currentColor'

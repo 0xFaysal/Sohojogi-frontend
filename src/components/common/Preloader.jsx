@@ -62,7 +62,7 @@ export function Preloader({ onComplete }) {
     return (
         <>
             {/* Main preloader */}
-            <div className="preloader fixed inset-0 z-[100] flex items-center justify-center bg-gradient-to-br from-[#0D0118] via-[#1A0A2E] to-[#2D1B4E]">
+            <div className="preloader fixed inset-0 z-100 flex items-center justify-center bg-linear-to-br from-[#0D0118] via-[#1A0A2E] to-[#2D1B4E]">
                 {/* Animated background orbs */}
                 <div className="absolute inset-0 overflow-hidden">
                     <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-purple-600/20 rounded-full blur-3xl animate-pulse" />
@@ -75,24 +75,24 @@ export function Preloader({ onComplete }) {
                     {/* Logo */}
                     <div className="preloader-logo mb-8">
                         <div className="relative">
-                            <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-accent to-pink flex items-center justify-center">
+                            <div className="w-20 h-20 rounded-2xl bg-linear-to-br from-accent to-pink flex items-center justify-center">
                                 <span className="text-white font-bold text-3xl" style={{ fontFamily: "var(--font-logo)" }}>স</span>
                             </div>
                             {/* Glow */}
-                            <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-accent to-pink blur-xl opacity-50 -z-10 animate-pulse" />
+                            <div className="absolute inset-0 rounded-2xl bg-linear-to-br from-accent to-pink blur-xl opacity-50 -z-10 animate-pulse" />
                         </div>
                     </div>
 
                     {/* Brand name */}
                     <h1 className="text-3xl font-bold mb-2" style={{ fontFamily: "var(--font-logo)" }}>
                         <span className="text-white">Soho</span>
-                        <span className="gradient-text">jogi</span>
+                        <span className="linear-text">jogi</span>
                     </h1>
                     <p className="text-white/50 text-sm mb-8">{t("preloader.tagline")}</p>
 
                     {/* Progress bar */}
                     <div className="w-64 h-1 bg-white/10 rounded-full overflow-hidden mb-4">
-                        <div className="preloader-progress h-full w-0 bg-gradient-to-r from-accent to-pink rounded-full" />
+                        <div className="preloader-progress h-full w-0 bg-linear-to-r from-accent to-pink rounded-full" />
                     </div>
 
                     {/* Counter */}
@@ -103,7 +103,7 @@ export function Preloader({ onComplete }) {
             </div>
 
             {/* Reveal overlay */}
-            <div className="preloader-reveal fixed inset-0 z-[99] bg-[#1A0A2E]" />
+            <div className="preloader-reveal fixed inset-0 z-99 bg-[#1A0A2E]" />
         </>
     );
 }

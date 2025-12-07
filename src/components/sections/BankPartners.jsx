@@ -245,68 +245,87 @@ export function BankPartners() {
     }, { dependencies: [isReady], scope: sectionRef });
 
     return (
-        <section ref={sectionRef} className="relative py-24 md:py-32 overflow-hidden">
+        <section
+            ref={sectionRef}
+            className='relative py-24 md:py-32 overflow-hidden'
+        >
             {/* Animated glow background */}
-            <div className="absolute inset-0 pointer-events-none overflow-hidden">
-                <div 
+            <div className='absolute inset-0 pointer-events-none overflow-hidden'>
+                <div
                     ref={glowRef}
-                    className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[1000px] h-[600px] bg-gradient-to-r from-purple-400/20 via-violet-300/10 to-pink-400/20 dark:from-accent/10 dark:via-violet-500/5 dark:to-pink/10 rounded-full blur-[120px]" 
+                    className='absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[1000px] h-[600px] bg-linear-to-r from-purple-400/20 via-violet-300/10 to-pink-400/20 dark:from-accent/10 dark:via-violet-500/5 dark:to-pink/10 rounded-full blur-[120px]'
                 />
             </div>
 
-            <div className="container mx-auto px-4 relative z-10">
+            <div className='container mx-auto px-4 relative z-10'>
                 {/* Section Header */}
-                <div className="text-center mb-16">
+                <div className='text-center mb-16'>
                     {/* Badge */}
                     <div ref={badgeRef}>
-                        <span className="inline-flex items-center gap-2 px-5 py-2.5 mb-6 text-sm font-semibold rounded-full bg-gradient-to-r from-accent/10 to-pink/10 text-accent border border-accent/20 backdrop-blur-sm shadow-lg shadow-accent/5">
-                            <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                                <path fillRule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd"/>
+                        <span className='inline-flex items-center gap-2 px-5 py-2.5 mb-6 text-sm font-semibold rounded-full bg-linear-to-r from-accent/10 to-pink/10 text-accent border border-accent/20 backdrop-blur-sm shadow-lg shadow-accent/5'>
+                            <svg
+                                className='w-4 h-4'
+                                fill='currentColor'
+                                viewBox='0 0 20 20'
+                            >
+                                <path
+                                    fillRule='evenodd'
+                                    d='M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z'
+                                    clipRule='evenodd'
+                                />
                             </svg>
                             {t("partners.badge")}
                         </span>
                     </div>
-                    
+
                     {/* Title */}
-                    <h2 ref={titleRef} className="text-3xl md:text-4xl lg:text-5xl font-bold text-fg mb-5 leading-tight">
+                    <h2
+                        ref={titleRef}
+                        className='text-3xl md:text-4xl lg:text-5xl font-bold text-fg mb-5 leading-tight'
+                    >
                         {t("partners.title")}
                     </h2>
-                    
+
                     {/* Subtitle */}
-                    <p ref={subtitleRef} className="text-text-muted text-lg md:text-xl max-w-2xl mx-auto leading-relaxed">
+                    <p
+                        ref={subtitleRef}
+                        className='text-text-muted text-lg md:text-xl max-w-2xl mx-auto leading-relaxed'
+                    >
                         {t("partners.subtitle")}
                     </p>
                 </div>
 
                 {/* Marquee Container */}
-                <div ref={marqueeRef} className="relative mt-12 -mx-4 md:-mx-0">
-                    {/* Marquee with mask gradient for smooth edges */}
-                    <div 
-                        className="overflow-hidden py-6"
+                <div ref={marqueeRef} className='relative mt-12 -mx-4 md:mx-0'>
+                    {/* Marquee with mask linear for smooth edges */}
+                    <div
+                        className='overflow-hidden py-6'
                         style={{
-                            maskImage: 'linear-gradient(to right, transparent, black 10%, black 90%, transparent)',
-                            WebkitMaskImage: 'linear-gradient(to right, transparent, black 10%, black 90%, transparent)'
+                            maskImage:
+                                "linear-linear(to right, transparent, black 10%, black 90%, transparent)",
+                            WebkitMaskImage:
+                                "linear-linear(to right, transparent, black 10%, black 90%, transparent)",
                         }}
                     >
-                        <div 
+                        <div
                             ref={marqueeTrackRef}
-                            className="flex" 
-                            style={{ width: 'max-content' }}
+                            className='flex'
+                            style={{width: "max-content"}}
                         >
                             {/* First set of logos */}
                             {bankLogos.map((logo, index) => (
                                 <div
                                     key={`set1-${index}`}
-                                    className="group relative flex-shrink-0 mx-4 md:mx-6"
+                                    className='group relative shrink-0 mx-4 md:mx-6'
                                 >
-                                    <div className="relative w-32 h-20 md:w-40 md:h-24 flex items-center justify-center p-5 rounded-2xl bg-white dark:bg-white/5 border border-gray-100 dark:border-white/10 shadow-sm hover:shadow-xl hover:shadow-accent/5 dark:hover:shadow-accent/10 transition-all duration-500 hover:-translate-y-1 hover:border-accent/20">
-                                        <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-accent/0 to-pink/0 group-hover:from-accent/5 group-hover:to-pink/5 transition-all duration-500" />
+                                    <div className='relative w-32 h-20 md:w-40 md:h-24 flex items-center justify-center p-5 rounded-2xl bg-white dark:bg-white/5 border border-gray-100 dark:border-white/10 shadow-sm hover:shadow-xl hover:shadow-accent/5 dark:hover:shadow-accent/10 transition-all duration-500 hover:-translate-y-1 hover:border-accent/20'>
+                                        <div className='absolute inset-0 rounded-2xl bg-linear-to-br from-accent/0 to-pink/0 group-hover:from-accent/5 group-hover:to-pink/5 transition-all duration-500' />
                                         <Image
                                             src={logo.src}
                                             alt={logo.alt}
                                             width={120}
                                             height={60}
-                                            className="relative w-auto h-10 md:h-12 object-contain grayscale-[30%] group-hover:grayscale-0 opacity-70 group-hover:opacity-100 transition-all duration-500"
+                                            className='relative w-auto h-10 md:h-12 object-contain grayscale-30% group-hover:grayscale-0 opacity-70 group-hover:opacity-100 transition-all duration-500'
                                         />
                                     </div>
                                 </div>
@@ -315,16 +334,16 @@ export function BankPartners() {
                             {bankLogos.map((logo, index) => (
                                 <div
                                     key={`set2-${index}`}
-                                    className="group relative flex-shrink-0 mx-4 md:mx-6"
+                                    className='group relative shrink-0 mx-4 md:mx-6'
                                 >
-                                    <div className="relative w-32 h-20 md:w-40 md:h-24 flex items-center justify-center p-5 rounded-2xl bg-white dark:bg-white/5 border border-gray-100 dark:border-white/10 shadow-sm hover:shadow-xl hover:shadow-accent/5 dark:hover:shadow-accent/10 transition-all duration-500 hover:-translate-y-1 hover:border-accent/20">
-                                        <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-accent/0 to-pink/0 group-hover:from-accent/5 group-hover:to-pink/5 transition-all duration-500" />
+                                    <div className='relative w-32 h-20 md:w-40 md:h-24 flex items-center justify-center p-5 rounded-2xl bg-white dark:bg-white/5 border border-gray-100 dark:border-white/10 shadow-sm hover:shadow-xl hover:shadow-accent/5 dark:hover:shadow-accent/10 transition-all duration-500 hover:-translate-y-1 hover:border-accent/20'>
+                                        <div className='absolute inset-0 rounded-2xl bg-linear-to-br from-accent/0 to-pink/0 group-hover:from-accent/5 group-hover:to-pink/5 transition-all duration-500' />
                                         <Image
                                             src={logo.src}
                                             alt={logo.alt}
                                             width={120}
                                             height={60}
-                                            className="relative w-auto h-10 md:h-12 object-contain grayscale-[30%] group-hover:grayscale-0 opacity-70 group-hover:opacity-100 transition-all duration-500"
+                                            className='relative w-auto h-10 md:h-12 object-contain grayscale-30% group-hover:grayscale-0 opacity-70 group-hover:opacity-100 transition-all duration-500'
                                         />
                                     </div>
                                 </div>
@@ -334,30 +353,69 @@ export function BankPartners() {
                 </div>
 
                 {/* Trust indicators */}
-                <div ref={trustRef} className="flex flex-wrap justify-center items-center gap-6 md:gap-12 lg:gap-16 mt-16 pt-10 border-t border-border/20">
-                    <div className="trust-item group flex items-center gap-3 px-5 py-3 rounded-2xl hover:bg-surface/50 transition-all duration-300 cursor-default">
-                        <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-green-500/20 to-emerald-500/20 flex items-center justify-center group-hover:scale-110 group-hover:shadow-lg group-hover:shadow-green-500/20 transition-all duration-300">
-                            <svg className="w-6 h-6 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                <div
+                    ref={trustRef}
+                    className='flex flex-wrap justify-center items-center gap-6 md:gap-12 lg:gap-16 mt-16 pt-10 border-t border-border/20'
+                >
+                    <div className='trust-item group flex items-center gap-3 px-5 py-3 rounded-2xl hover:bg-surface/50 transition-all duration-300 cursor-default'>
+                        <div className='w-12 h-12 rounded-xl bg-linear-to-br from-green-500/20 to-emerald-500/20 flex items-center justify-center group-hover:scale-110 group-hover:shadow-lg group-hover:shadow-green-500/20 transition-all duration-300'>
+                            <svg
+                                className='w-6 h-6 text-green-500'
+                                fill='none'
+                                stroke='currentColor'
+                                viewBox='0 0 24 24'
+                            >
+                                <path
+                                    strokeLinecap='round'
+                                    strokeLinejoin='round'
+                                    strokeWidth={2}
+                                    d='M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z'
+                                />
                             </svg>
                         </div>
-                        <span className="text-sm md:text-base font-medium text-text-muted group-hover:text-fg transition-colors">{t("partners.secure")}</span>
+                        <span className='text-sm md:text-base font-medium text-text-muted group-hover:text-fg transition-colors'>
+                            {t("partners.secure")}
+                        </span>
                     </div>
-                    <div className="trust-item group flex items-center gap-3 px-5 py-3 rounded-2xl hover:bg-surface/50 transition-all duration-300 cursor-default">
-                        <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500/20 to-cyan-500/20 flex items-center justify-center group-hover:scale-110 group-hover:shadow-lg group-hover:shadow-blue-500/20 transition-all duration-300">
-                            <svg className="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    <div className='trust-item group flex items-center gap-3 px-5 py-3 rounded-2xl hover:bg-surface/50 transition-all duration-300 cursor-default'>
+                        <div className='w-12 h-12 rounded-xl bg-linear-to-br from-blue-500/20 to-cyan-500/20 flex items-center justify-center group-hover:scale-110 group-hover:shadow-lg group-hover:shadow-blue-500/20 transition-all duration-300'>
+                            <svg
+                                className='w-6 h-6 text-blue-500'
+                                fill='none'
+                                stroke='currentColor'
+                                viewBox='0 0 24 24'
+                            >
+                                <path
+                                    strokeLinecap='round'
+                                    strokeLinejoin='round'
+                                    strokeWidth={2}
+                                    d='M13 10V3L4 14h7v7l9-11h-7z'
+                                />
                             </svg>
                         </div>
-                        <span className="text-sm md:text-base font-medium text-text-muted group-hover:text-fg transition-colors">{t("partners.instant")}</span>
+                        <span className='text-sm md:text-base font-medium text-text-muted group-hover:text-fg transition-colors'>
+                            {t("partners.instant")}
+                        </span>
                     </div>
-                    <div className="trust-item group flex items-center gap-3 px-5 py-3 rounded-2xl hover:bg-surface/50 transition-all duration-300 cursor-default">
-                        <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-violet-500/20 to-purple-500/20 flex items-center justify-center group-hover:scale-110 group-hover:shadow-lg group-hover:shadow-violet-500/20 transition-all duration-300">
-                            <svg className="w-6 h-6 text-violet-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                    <div className='trust-item group flex items-center gap-3 px-5 py-3 rounded-2xl hover:bg-surface/50 transition-all duration-300 cursor-default'>
+                        <div className='w-12 h-12 rounded-xl bg-linear-to-br from-violet-500/20 to-purple-500/20 flex items-center justify-center group-hover:scale-110 group-hover:shadow-lg group-hover:shadow-violet-500/20 transition-all duration-300'>
+                            <svg
+                                className='w-6 h-6 text-violet-500'
+                                fill='none'
+                                stroke='currentColor'
+                                viewBox='0 0 24 24'
+                            >
+                                <path
+                                    strokeLinecap='round'
+                                    strokeLinejoin='round'
+                                    strokeWidth={2}
+                                    d='M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z'
+                                />
                             </svg>
                         </div>
-                        <span className="text-sm md:text-base font-medium text-text-muted group-hover:text-fg transition-colors">{t("partners.trusted")}</span>
+                        <span className='text-sm md:text-base font-medium text-text-muted group-hover:text-fg transition-colors'>
+                            {t("partners.trusted")}
+                        </span>
                     </div>
                 </div>
             </div>
