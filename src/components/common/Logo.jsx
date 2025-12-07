@@ -22,7 +22,7 @@ export function Logo({ size = "default" }) {
             
             {/* Text */}
             <span 
-                className={`${sizes[size]} font-bold tracking-tight`}
+                className={`${sizes[size]} font-bold tracking-tight ml-1`}
                 style={{ fontFamily: "var(--font-logo)" }}
             >
                 <span className="text-fg">সহ</span>

@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { Preloader } from "@/components/common/Preloader";
 import { Navbar } from "@/components/layout/Navbar";
+import { Footer } from "@/components/layout/Footer";
 import {useUIStore} from "@/store/uiStore";
 
 export function AppShell({children}) {
@@ -25,6 +26,7 @@ export function AppShell({children}) {
             <div className={isLoading ? "invisible" : "visible"}>
                 <Navbar />
                 <main className='pt-16'>{children}</main>
+                <Footer />
             </div>
         </>
     );

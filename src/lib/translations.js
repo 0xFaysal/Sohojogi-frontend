@@ -128,6 +128,22 @@ export const translations = {
             statTransactions: "Transactions",
             statRepayment: "On-time Repayment",
         },
+
+        // Footer
+        footer: {
+            tagline: "Converting honesty into data — empowering the middle class with portable trust.",
+            company: "Company",
+            legal: "Legal",
+            support: "Support",
+            privacy: "Privacy Policy",
+            terms: "Terms of Service",
+            security: "Security",
+            help: "Help Center",
+            faq: "FAQ",
+            docs: "Documentation",
+            copyright: "© 2025 Sohojogi. All rights reserved.",
+            made: "Made with ❤️ in Bangladesh",
+        },
     },
 
     bn: {
@@ -258,6 +274,22 @@ export const translations = {
             statShops: "অংশীদার দোকান",
             statTransactions: "লেনদেন",
             statRepayment: "সময়মতো পরিশোধ",
+        },
+
+        // Footer
+        footer: {
+            tagline: "সততাকে ডেটায় রূপান্তর — মধ্যবিত্তকে বহনযোগ্য বিশ্বাসের শক্তি প্রদান।",
+            company: "কোম্পানি",
+            legal: "আইনি",
+            support: "সহায়তা",
+            privacy: "গোপনীয়তা নীতি",
+            terms: "সেবার শর্তাবলী",
+            security: "নিরাপত্তা",
+            help: "সহায়তা কেন্দ্র",
+            faq: "প্রশ্ন ও উত্তর",
+            docs: "ডকুমেন্টেশন",
+            copyright: "© ২০২৫ সহযোগী। সকল অধিকার সংরক্ষিত।",
+            made: "বাংলাদেশে ❤️ দিয়ে তৈরি",
         },
     },
 };
