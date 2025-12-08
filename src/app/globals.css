@@ -156,3 +156,10 @@ a:active, button:active, [role="button"]:active {
 .gradient-btn:hover {
   background: linear-gradient(90deg, #6D28D9, #9333EA);
 }
+
+/* SplitText word animation styles */
+.word-split {
+  display: inline-block;
+  margin-right: 0.25em;
+  will-change: opacity, filter;
+}
