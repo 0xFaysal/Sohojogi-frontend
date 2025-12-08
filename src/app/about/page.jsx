@@ -1,11 +1,9 @@
-"use client";
-
-import { AboutHero } from "@/components/sections/about/AboutHero";
-import { Mission } from "@/components/sections/about/Mission";
-import { Vision } from "@/components/sections/about/Vision";
-import { HowItWorks } from "@/components/sections/about/HowItWorks";
-import { WhyChooseUs } from "@/components/sections/about/WhyChooseUs";
-import { AboutStats } from "@/components/sections/about/AboutStats";
+import {AboutHero} from "@/components/sections/about/AboutHero";
+import {Mission} from "@/components/sections/about/Mission";
+import {Vision} from "@/components/sections/about/Vision";
+import {HowItWorks} from "@/components/sections/about/HowItWorks";
+import {WhyChooseUs} from "@/components/sections/about/WhyChooseUs";
+import {AboutStats} from "@/components/sections/about/AboutStats";
 
 export default function AboutPage() {
     return (
@@ -19,4 +17,3 @@ export default function AboutPage() {
         </>
     );
 }
-

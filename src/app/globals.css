@@ -130,6 +130,16 @@ a:active, button:active, [role="button"]:active {
   min-height: 100vh;
 }
 
+/* Card overlay for dark mode */
+.card-overlay {
+  background-color: transparent;
+  transition: background-color 0.3s ease;
+}
+
+.dark .card-overlay {
+  background-color: rgba(0, 0, 0, 0.5);
+}
+
 /* Utility class for gradient text */
 .gradient-text {
   background: linear-gradient(90deg, #A855F7, #EC4899);

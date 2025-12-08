@@ -1,4 +1,4 @@
-"use client";
+
 
 import {Hero} from "@/components/layout/Hero";
 import {BankPartners} from "@/components/sections/BankPartners";

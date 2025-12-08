@@ -16,74 +16,107 @@ export function AboutStats() {
     const shopsRef = useRef(null);
     const transactionsRef = useRef(null);
     const repaymentRef = useRef(null);
+    const hasAnimatedRef = useRef(false);
 
-    useGSAP(() => {
-        gsap.set(statsRef.current, {
-            opacity: 0,
-            y: 50,
-        });
+    useGSAP(
+        () => {
+            gsap.set(statsRef.current, {
+                opacity: 0,
+                y: 50,
+            });
 
-        gsap.to(statsRef.current, {
-            opacity: 1,
-            y: 0,
-            duration: 1,
-            ease: "power3.out",
-            scrollTrigger: {
-                trigger: sectionRef.current,
-                start: "top 70%",
-                toggleActions: "play none none none",
-                onEnter: () => {
-                    // Animate numbers
-                    gsap.to({ value: 0 }, {
-                        value: 5000,
-                        duration: 2.5,
-                        ease: "power4.out",
-                        onUpdate: function () {
-                            if (usersRef.current) {
-                                usersRef.current.textContent = Math.round(this.targets()[0].value).toLocaleString() + "+";
+            gsap.to(statsRef.current, {
+                opacity: 1,
+                y: 0,
+                duration: 1,
+                ease: "power3.out",
+                scrollTrigger: {
+                    trigger: sectionRef.current,
+                    start: "top 70%",
+                    toggleActions: "play none none none",
+                    once: true,
+                    onEnter: () => {
+                        // Only animate numbers once
+                        if (hasAnimatedRef.current) return;
+                        hasAnimatedRef.current = true;
+
+                        // Animate numbers
+                        gsap.to(
+                            {value: 0},
+                            {
+                                value: 5000,
+                                duration: 2.5,
+                                ease: "power4.out",
+                                onUpdate: function () {
+                                    if (usersRef.current) {
+                                        usersRef.current.textContent =
+                                            Math.round(
+                                                this.targets()[0].value
+                                            ).toLocaleString() + "+";
+                                    }
+                                },
                             }
-                        },
-                    });
+                        );
 
-                    gsap.to({ value: 0 }, {
-                        value: 1000,
-                        duration: 2.5,
-                        ease: "power4.out",
-                        delay: 0.15,
-                        onUpdate: function () {
-                            if (shopsRef.current) {
-                                shopsRef.current.textContent = Math.round(this.targets()[0].value).toLocaleString() + "+";
+                        gsap.to(
+                            {value: 0},
+                            {
+                                value: 1000,
+                                duration: 2.5,
+                                ease: "power4.out",
+                                delay: 0.15,
+                                onUpdate: function () {
+                                    if (shopsRef.current) {
+                                        shopsRef.current.textContent =
+                                            Math.round(
+                                                this.targets()[0].value
+                                            ).toLocaleString() + "+";
+                                    }
+                                },
                             }
-                        },
-                    });
+                        );
 
-                    gsap.to({ value: 0 }, {
-                        value: 50000,
-                        duration: 2.5,
-                        ease: "power4.out",
-                        delay: 0.3,
-                        onUpdate: function () {
-                            if (transactionsRef.current) {
-                                transactionsRef.current.textContent = Math.round(this.targets()[0].value).toLocaleString() + "+";
+                        gsap.to(
+                            {value: 0},
+                            {
+                                value: 50000,
+                                duration: 2.5,
+                                ease: "power4.out",
+                                delay: 0.3,
+                                onUpdate: function () {
+                                    if (transactionsRef.current) {
+                                        transactionsRef.current.textContent =
+                                            Math.round(
+                                                this.targets()[0].value
+                                            ).toLocaleString() + "+";
+                                    }
+                                },
                             }
-                        },
-                    });
+                        );
 
-                    gsap.to({ value: 0 }, {
-                        value: 95,
-                        duration: 2.5,
-                        ease: "power4.out",
-                        delay: 0.45,
-                        onUpdate: function () {
-                            if (repaymentRef.current) {
-                                repaymentRef.current.textContent = Math.round(this.targets()[0].value) + "%";
+                        gsap.to(
+                            {value: 0},
+                            {
+                                value: 95,
+                                duration: 2.5,
+                                ease: "power4.out",
+                                delay: 0.45,
+                                onUpdate: function () {
+                                    if (repaymentRef.current) {
+                                        repaymentRef.current.textContent =
+                                            Math.round(
+                                                this.targets()[0].value
+                                            ) + "%";
+                                    }
+                                },
                             }
-                        },
-                    });
+                        );
+                    },
                 },
-            },
-        });
-    }, { scope: sectionRef });
+            });
+        },
+        {scope: sectionRef}
+    );
 
     const stats = [
         {

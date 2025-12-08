@@ -618,7 +618,7 @@ export function Hero() {
                 >
                     <Link
                         href='/register'
-                        className='linear-btn px-10 py-4 rounded-full text-white font-semibold text-lg hover:scale-105 transition-transform shadow-2xl shadow-accent/30'
+                        className='linear-btn px-10 py-4 rounded-full gradient-text font-semibold text-lg hover:scale-105 transition-transform shadow-2xl shadow-accent/30'
                     >
                         {t("hero.ctaStart")}
                     </Link>
