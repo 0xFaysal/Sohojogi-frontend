@@ -127,6 +127,21 @@ export const translations = {
             statShops: "Partner Shops",
             statTransactions: "Transactions",
             statRepayment: "On-time Repayment",
+
+            // Contact CTA Section
+            ctaBadge: "Let's Connect",
+            ctaTitle: "Have Questions? We're Here!",
+            ctaSubtitle: "Whether you need help getting started, have feedback, or want to explore partnership opportunities — our team is ready to assist you.",
+            ctaButton: "Contact Us Now",
+            contactEmail: "Email Us",
+            contactEmailDesc: "Get a response within 24 hours",
+            contactChat: "Live Chat",
+            contactChatDesc: "Chat with our support team",
+            contactVisit: "Visit Office",
+            contactVisitDesc: "Come say hello in person",
+            trustResponse: "Fast Response",
+            trustSupport: "24/7 Support",
+            trustSecure: "Secure & Private",
         },
 
         // Footer
@@ -320,6 +335,21 @@ export const translations = {
             statShops: "অংশীদার দোকান",
             statTransactions: "লেনদেন",
             statRepayment: "সময়মতো পরিশোধ",
+
+            // Contact CTA Section
+            ctaBadge: "যোগাযোগ করুন",
+            ctaTitle: "প্রশ্ন আছে? আমরা আছি!",
+            ctaSubtitle: "শুরু করতে সাহায্য প্রয়োজন, মতামত জানাতে চান, বা অংশীদারিত্বের সুযোগ অন্বেষণ করতে চান — আমাদের দল আপনাকে সহায়তা করতে প্রস্তুত।",
+            ctaButton: "এখনই যোগাযোগ করুন",
+            contactEmail: "ইমেইল করুন",
+            contactEmailDesc: "২৪ ঘন্টার মধ্যে উত্তর পান",
+            contactChat: "লাইভ চ্যাট",
+            contactChatDesc: "আমাদের সাপোর্ট টিমের সাথে চ্যাট করুন",
+            contactVisit: "অফিসে আসুন",
+            contactVisitDesc: "সশরীরে সাক্ষাৎ করুন",
+            trustResponse: "দ্রুত প্রতিক্রিয়া",
+            trustSupport: "২৪/৭ সহায়তা",
+            trustSecure: "নিরাপদ ও ব্যক্তিগত",
         },
 
         // Footer
