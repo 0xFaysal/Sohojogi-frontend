@@ -190,3 +190,10 @@ a:active, button:active, [role="button"]:active {
 .delay-700 {
   animation-delay: 700ms;
 }
+  
+/* SplitText word animation styles */
+.word-split {
+  display: inline-block;
+  margin-right: 0.25em;
+  will-change: opacity, filter;
+}
