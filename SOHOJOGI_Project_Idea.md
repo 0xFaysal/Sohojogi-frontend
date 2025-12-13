@@ -109,7 +109,7 @@ Indexes and views for dashboards and performance.
 - Shop verifies stranger:
   - Search by phone → see credit score, tier, recommendation → decide on credit issuance.
 - User applies for loan:
-  - Browse schemes → apply → bank reviews CrediTrust report → approve/reject → EMI tracking.
+  - Browse schemes → apply → bank reviews CreditTrust report → approve/reject → EMI tracking.
 - Dispute resolution:
   - User disputes incorrect transaction → chat with shop → cancel/correct transaction → confirm.
 

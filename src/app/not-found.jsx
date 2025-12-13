@@ -72,7 +72,7 @@ export default function NotFound() {
         const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
 
         tl.to(numberRef.current, {
-            opacity: 0.08,
+            opacity: 1,
             scale: 1,
             duration: 1.2,
             ease: "power2.out",
@@ -228,7 +228,7 @@ export default function NotFound() {
             >
                 <span 
                     className="text-[30vw] md:text-[40vw] font-bold leading-none tracking-tighter transition-colors duration-300"
-                    style={{ color: theme === 'dark' ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.03)' }}
+                    style={{ color: theme === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)' }}
                 >
                     404
                 </span>

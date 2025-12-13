@@ -275,9 +275,8 @@ export function ContactForm() {
                                 href={info.link}
                                 className="block p-6 bg-surface/90 dark:bg-surface/70 backdrop-blur-xl rounded-2xl border-2 border-border hover:border-purple-500/50 transition-all duration-300 hover:shadow-xl hover:shadow-purple-500/10 group relative overflow-hidden"
                             >
-                                <div className="absolute inset-0 bg-linear-to-br from-purple-500/0 to-pink-500/0 group-hover:from-purple-500/5 group-hover:to-pink-500/5 transition-all duration-300" />
-                                <div className="flex items-start gap-4 relative z-10">
-                                    <div className="w-14 h-14 rounded-xl bg-linear-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white shrink-0 group-hover:scale-110 group-hover:rotate-3 transition-all duration-300 shadow-lg shadow-purple-500/30">
+                                <div className="flex items-start gap-4">
+                                    <div className="w-12 h-12 rounded-xl bg-linear-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white shrink-0 group-hover:scale-110 transition-transform duration-300">
                                         {info.icon}
                                     </div>
                                     <div>
