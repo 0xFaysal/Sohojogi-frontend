@@ -189,47 +189,67 @@ export function BankPartners() {
         tl.to(glowRef.current, {
             opacity: 1,
             scale: 1,
-            duration: 1.2,
+            duration: 0.5,
             ease: "power2.out",
         })
-        // Badge pops in
-        .to(badgeRef.current, {
-            opacity: 1,
-            y: 0,
-            scale: 1,
-            duration: 0.6,
-            ease: "back.out(1.7)",
-        }, "-=0.8")
-        // Title slides up
-        .to(titleRef.current, {
-            opacity: 1,
-            y: 0,
-            duration: 0.8,
-            ease: "power3.out",
-        }, "-=0.4")
-        // Subtitle follows
-        .to(subtitleRef.current, {
-            opacity: 1,
-            y: 0,
-            duration: 0.7,
-            ease: "power3.out",
-        }, "-=0.5")
-        // Marquee reveals with scale
-        .to(marqueeRef.current, {
-            opacity: 1,
-            y: 0,
-            scale: 1,
-            duration: 1,
-            ease: "power2.out",
-        }, "-=0.4")
-        // Trust indicators stagger in
-        .to(".trust-item", {
-            opacity: 1,
-            y: 0,
-            duration: 0.6,
-            stagger: 0.15,
-            ease: "power2.out",
-        }, "-=0.5");
+            // Badge pops in
+            .to(
+                badgeRef.current,
+                {
+                    opacity: 1,
+                    y: 0,
+                    scale: 1,
+                    duration: 0.6,
+                    ease: "back.out(1.7)",
+                },
+                "-=0.8"
+            )
+            // Title slides up
+            .to(
+                titleRef.current,
+                {
+                    opacity: 1,
+                    y: 0,
+                    duration: 0.4,
+                    ease: "power3.out",
+                },
+                "-=0.4"
+            )
+            // Subtitle follows
+            .to(
+                subtitleRef.current,
+                {
+                    opacity: 1,
+                    y: 0,
+                    duration: 0.3,
+                    ease: "power3.out",
+                },
+                "-=0.5"
+            )
+            // Marquee reveals with scale
+            .to(
+                marqueeRef.current,
+                {
+                    opacity: 1,
+                    y: 0,
+                    scale: 1,
+                    duration: 0.6,
+                    ease: "power2.out",
+                },
+                "-=0.4"
+            )
+            // Trust indicators stagger in
+            .to(
+                ".trust-item",
+                {
+                    opacity: 1,
+                    y: 0,
+                    duration: 0.6,
+                    stagger: 0.15,
+                    ease: "power2.out",
+                },
+                "-=0.5"
+            );
 
         // Parallax effect for glow on scroll
         gsap.to(glowRef.current, {

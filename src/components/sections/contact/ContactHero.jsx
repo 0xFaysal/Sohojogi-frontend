@@ -71,21 +71,21 @@ export function ContactHero() {
             ref={containerRef}
             className="relative min-h-[60vh] flex items-center justify-center overflow-hidden"
         >
+            {/* Enhanced gradient backgrounds */}
             <div className="absolute inset-0 bg-linear-to-br from-violet-50 via-white to-pink-50 dark:hidden" />
 
+            {/* Animated gradient orbs */}
             <div
                 ref={glowRef1}
-                className="absolute top-10 right-[10%] w-[500px] h-[500px] bg-linear-to-br from-purple-300/40 to-pink-300/40 dark:from-purple-600/20 dark:to-pink-600/20 rounded-full blur-[100px]"
-            />
-            <div
-                ref={glowRef2}
-                className="absolute bottom-[20%] left-[5%] w-[600px] h-[600px] bg-linear-to-br from-blue-200/50 to-violet-300/50 dark:from-violet-600/15 dark:to-blue-600/15 rounded-full blur-[120px]"
+                className="absolute top-10 right-[10%] w-[500px] h-[500px] bg-linear-to-br from-purple-300/40 to-pink-300/40 dark:from-purple-600/20 dark:to-pink-600/20 rounded-full blur-[100px] animate-pulse"
             />
 
             <div className="relative z-10 container mx-auto px-4 text-center">
                 <div ref={badgeRef} className="inline-block mb-6">
-                    <div className="px-6 py-2 bg-surface/80 dark:bg-surface/60 backdrop-blur-md rounded-full border border-border shadow-lg">
-                        <p className="text-sm font-semibold gradient-text">
+                    <div className="relative px-6 py-2 bg-surface/90 dark:bg-surface/70 backdrop-blur-xl rounded-full border-2 border-border shadow-2xl group hover:scale-105 transition-transform duration-300">
+                        <div className="absolute inset-0 bg-linear-to-r from-purple-500/10 to-pink-500/10 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                        <p className="relative text-sm font-bold gradient-text flex items-center gap-2">
+                            <span className="w-2 h-2 bg-purple-500 rounded-full animate-pulse"></span>
                             {t("contact.badge")}
                         </p>
                     </div>
@@ -93,7 +93,7 @@ export function ContactHero() {
 
                 <h1
                     ref={titleRef}
-                    className="text-5xl md:text-7xl font-bold mb-6 leading-tight md:leading-tight"
+                    className="text-5xl md:text-7xl font-bold mb-6 leading-tight md:leading-tight bg-clip-text text-transparent bg-linear-to-r from-purple-600 via-pink-600 to-blue-600 dark:from-purple-400 dark:via-pink-400 dark:to-blue-400"
                     style={{ fontFamily: "var(--font-logo)" }}
                 >
                     {t("contact.title")}
@@ -105,6 +105,35 @@ export function ContactHero() {
                 >
                     {t("contact.subtitle")}
                 </p>
+
+                {/* Call-to-action icons */}
+                <div className="mt-10 flex items-center justify-center gap-6 flex-wrap">
+                    <div className="flex items-center gap-2 px-4 py-2 bg-surface/80 dark:bg-surface/60 backdrop-blur-md rounded-full border border-border hover:border-purple-500/50 transition-all duration-300 group cursor-pointer">
+                        <div className="w-8 h-8 bg-linear-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
+                            <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                            </svg>
+                        </div>
+                        <span className="text-sm font-semibold">Email Us</span>
+                    </div>
+                    <div className="flex items-center gap-2 px-4 py-2 bg-surface/80 dark:bg-surface/60 backdrop-blur-md rounded-full border border-border hover:border-blue-500/50 transition-all duration-300 group cursor-pointer">
+                        <div className="w-8 h-8 bg-linear-to-br from-blue-500 to-cyan-500 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
+                            <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                            </svg>
+                        </div>
+                        <span className="text-sm font-semibold">Call Us</span>
+                    </div>
+                    <div className="flex items-center gap-2 px-4 py-2 bg-surface/80 dark:bg-surface/60 backdrop-blur-md rounded-full border border-border hover:border-pink-500/50 transition-all duration-300 group cursor-pointer">
+                        <div className="w-8 h-8 bg-linear-to-br from-pink-500 to-rose-500 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
+                            <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                        </div>
+                        <span className="text-sm font-semibold">Visit Us</span>
+                    </div>
+                </div>
             </div>
         </section>
     );

@@ -5,6 +5,9 @@ import {BankPartners} from "@/components/sections/home/BankPartners";
 import {JourneyCards} from "@/components/sections/home/JourneyCards";
 import {TextReveal} from "@/components/sections/home/TextReveal";
 import {CreditScorePreview} from "@/components/sections/home/CreditScorePreview";
+import {Testimonials} from "@/components/sections/home/Testimonials";
+import {FAQ} from "@/components/sections/home/FAQ";
+import CallToAction from "@/components/sections/home/CallToAction";
 
 export default function Home() {
     return (
@@ -14,10 +17,9 @@ export default function Home() {
             <TextReveal />
             <JourneyCards />
             <CreditScorePreview />
-
-            <div className='h-screen w-full'>
-                <h1>Scroll down to see the Navbar hide and show on scroll.</h1>
-            </div>
+            <Testimonials />
+            <FAQ />
+            <CallToAction />
         </>
     );
 }

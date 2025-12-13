@@ -36,7 +36,7 @@ export const translations = {
             verification: "Verification",
         },
 
-        // Cards
+        // Hero Section Cards
         cards: {
             creditScore: "Credit Score",
             good: "Good - Tier A",
@@ -69,69 +69,105 @@ export const translations = {
             trusted: "15+ Partner Banks",
         },
 
+        //call to action
+        cta: {
+            headline: "Your financial journey, simplified.",
+            desc: "Join Sohojogi to unlock your credit, manage payments, and access micro loans instantly.",
+            ctaBtn: "Join Now",
+            review: "“Sohojogi made managing my finances effortless. Unlocking credit and handling payments is now quick and stress-free, and getting micro loans is just a tap away!”",
+        },
+
         // About Page
         about: {
             badge: "About Sohojogi",
             title: "From Trust to Possibility, From Dreams to Reality",
             subtitle:
                 "We're transforming informal credit into a powerful financial tool for Bangladesh's middle class. By digitizing trust and making it portable, we're opening doors to financial inclusion.",
-            
+
             missionBadge: "Our Mission",
             missionTitle: "Making Trust Portable & Accessible",
             missionDesc:
                 "Our mission is to convert everyday honesty and repayment behavior into verifiable credit profiles. We believe trust shouldn't be limited to your neighborhood—it should travel with you, opening doors to financial opportunities wherever you go.",
-            
+
             visionBadge: "Our Vision",
             visionTitle: "A Financially Inclusive Bangladesh",
             visionDesc:
                 "We envision a Bangladesh where every honest person has access to credit, regardless of their formal banking history. Where shopkeepers and customers build mutual trust digitally, and where financial institutions can serve the unbanked with confidence.",
-            
+
             howBadge: "How It Works",
             howTitle: "Your Journey to Financial Trust",
-            
+
             step1Title: "Register & Get Verified",
-            step1Desc: "Create your account with NID verification. Build your digital identity in minutes.",
-            
+            step1Desc:
+                "Create your account with NID verification. Build your digital identity in minutes.",
+
             step2Title: "Use Digital Khata",
-            step2Desc: "Shop on credit at partner stores. Every transaction is recorded automatically.",
-            
+            step2Desc:
+                "Shop on credit at partner stores. Every transaction is recorded automatically.",
+
             step3Title: "Build Your Credit Score",
-            step3Desc: "Pay on time, build history. Watch your score grow from 300 to 850.",
-            
+            step3Desc:
+                "Pay on time, build history. Watch your score grow from 300 to 850.",
+
             step4Title: "Access Micro-Loans",
-            step4Desc: "Qualify for loans from banks and MFIs based on your proven track record.",
-            
+            step4Desc:
+                "Qualify for loans from banks and MFIs based on your proven track record.",
+
             whyBadge: "Why Choose Us",
             whyTitle: "Why Sohojogi?",
-            whySubtitle: "We're not just another fintech—we're your companion in building financial trust.",
-            
+            whySubtitle:
+                "We're not just another fintech—we're your companion in building financial trust.",
+
             feature1Title: "100% Secure & Private",
-            feature1Desc: "Bank-grade encryption and data protection. Your information is always safe with us.",
-            
+            feature1Desc:
+                "Bank-grade encryption and data protection. Your information is always safe with us.",
+
             feature2Title: "Instant Verification",
-            feature2Desc: "NID-based verification in seconds. Start building credit immediately.",
-            
+            feature2Desc:
+                "NID-based verification in seconds. Start building credit immediately.",
+
             feature3Title: "Wide Network",
-            feature3Desc: "Access credit at 1000+ shops nationwide. Your trust travels with you.",
-            
+            feature3Desc:
+                "Access credit at 1000+ shops nationwide. Your trust travels with you.",
+
             feature4Title: "Fair Credit Scoring",
-            feature4Desc: "Transparent, behavior-based scoring. No hidden algorithms or biases.",
-            
+            feature4Desc:
+                "Transparent, behavior-based scoring. No hidden algorithms or biases.",
+
             feature5Title: "Real-time Analytics",
-            feature5Desc: "Track your credit score, payment history, and financial health in real-time.",
-            
+            feature5Desc:
+                "Track your credit score, payment history, and financial health in real-time.",
+
             feature6Title: "Dedicated Support",
-            feature6Desc: "24/7 customer support in Bengali and English. We're here when you need us.",
-            
+            feature6Desc:
+                "24/7 customer support in Bengali and English. We're here when you need us.",
+
             statUsers: "Active Users",
             statShops: "Partner Shops",
             statTransactions: "Transactions",
             statRepayment: "On-time Repayment",
+
+            // Contact CTA Section
+            ctaBadge: "Let's Connect",
+            ctaTitle: "Have Questions? We're Here!",
+            ctaSubtitle:
+                "Whether you need help getting started, have feedback, or want to explore partnership opportunities — our team is ready to assist you.",
+            ctaButton: "Contact Us Now",
+            contactEmail: "Email Us",
+            contactEmailDesc: "Get a response within 24 hours",
+            contactChat: "Live Chat",
+            contactChatDesc: "Chat with our support team",
+            contactVisit: "Visit Office",
+            contactVisitDesc: "Come say hello in person",
+            trustResponse: "Fast Response",
+            trustSupport: "24/7 Support",
+            trustSecure: "Secure & Private",
         },
 
         // Footer
         footer: {
-            tagline: "Converting honesty into data — empowering the middle class with portable trust.",
+            tagline:
+                "Converting honesty into data — empowering the middle class with portable trust.",
             company: "Company",
             legal: "Legal",
             support: "Support",
@@ -149,11 +185,13 @@ export const translations = {
         contact: {
             badge: "Get in Touch",
             title: "We're Here to Help",
-            subtitle: "Have questions? Need support? Want to partner with us? We'd love to hear from you.",
-            
+            subtitle:
+                "Have questions? Need support? Want to partner with us? We'd love to hear from you.",
+
             formTitle: "Send us a Message",
-            formSubtitle: "Fill out the form below and we'll get back to you within 24 hours.",
-            
+            formSubtitle:
+                "Fill out the form below and we'll get back to you within 24 hours.",
+
             name: "Full Name",
             namePlaceholder: "Enter your name",
             email: "Email Address",
@@ -165,13 +203,14 @@ export const translations = {
             message: "Message",
             messagePlaceholder: "Tell us more about your inquiry...",
             submit: "Send Message",
-            
+
             successTitle: "Message Sent!",
-            successMessage: "Thank you for reaching out. We'll get back to you soon.",
-            
+            successMessage:
+                "Thank you for reaching out. We'll get back to you soon.",
+
             infoTitle: "Contact Information",
             infoSubtitle: "Reach out to us through any of these channels.",
-            
+
             address: "Office Address",
             hours: "Business Hours",
             hoursValue: "Sun - Thu: 9:00 AM - 6:00 PM",
@@ -181,7 +220,8 @@ export const translations = {
         error: {
             titleLight: "You're in uncharted",
             titleBold: "financial territory!",
-            description: "Looks like you took a wrong turn. But don't worry, even the best explorers get lost sometimes!",
+            description:
+                "Looks like you took a wrong turn. But don't worry, even the best explorers get lost sometimes!",
             returnHome: "Return home",
             card1: "Build your credit score",
             card2: "Digital Khata system",
@@ -317,7 +357,7 @@ export const translations = {
             verification: "যাচাইকরণ",
         },
 
-        // Cards
+        // Hero section Cards
         cards: {
             creditScore: "ক্রেডিট স্কোর",
             good: "ভালো - Tier A",
@@ -350,69 +390,105 @@ export const translations = {
             trusted: "১৫+ অংশীদার ব্যাংক",
         },
 
+        //call to action
+        cta: {
+            headline: "আপনার আর্থিক যাত্রা, আরও সহজ।",
+            desc: "ক্রেডিট আনলক করুন, পেমেন্ট ম্যানেজ করুন, এবং মাইক্রো লোন পান সোহোজোগিতে।",
+            ctaBtn: "এখনই যোগ দিন",
+            review: "“Sohonogi আমার আর্থিক ব্যবস্থাপনাকে সহজ করে তুলেছে। ক্রেডিট আনলক করা এবং পেমেন্ট পরিচালনা এখন দ্রুত এবং চাপমুক্ত, এবং মাইক্রো লোন পাওয়া মাত্র একটি ট্যাপ দূরে!”",
+        },
+
         // About Page
         about: {
             badge: "সহযোগী সম্পর্কে",
             title: "বিশ্বাস থেকে সম্ভাবনা, স্বপ্ন থেকে বাস্তবতা",
             subtitle:
                 "আমরা বাংলাদেশের মধ্যবিত্ত শ্রেণীর জন্য অনানুষ্ঠানিক ঋণকে একটি শক্তিশালী আর্থিক হাতিয়ারে রূপান্তরিত করছি। বিশ্বাসকে ডিজিটাল এবং বহনযোগ্য করে, আমরা আর্থিক অন্তর্ভুক্তির দরজা খুলে দিচ্ছি।",
-            
+
             missionBadge: "আমাদের লক্ষ্য",
             missionTitle: "বিশ্বাসকে বহনযোগ্য ও সহজলভ্য করা",
             missionDesc:
                 "আমাদের লক্ষ্য হলো প্রতিদিনের সততা এবং পরিশোধ আচরণকে যাচাইযোগ্য ক্রেডিট প্রোফাইলে রূপান্তরিত করা। আমরা বিশ্বাস করি বিশ্বাস শুধুমাত্র আপনার পাড়ায় সীমাবদ্ধ থাকা উচিত নয়—এটি আপনার সাথে ভ্রমণ করা উচিত, যেখানেই যান না কেন আর্থিক সুযোগের দরজা খুলে দিতে।",
-            
+
             visionBadge: "আমাদের দৃষ্টিভঙ্গি",
             visionTitle: "সবার জন্য সুযোগ, সৎ মানুষের জন্য সম্মান",
             visionDesc:
                 "আমরা এমন একটি বাংলাদেশের স্বপ্ন দেখি যেখানে প্রতিটি সৎ ব্যক্তির ঋণের সুযোগ রয়েছে, তাদের আনুষ্ঠানিক ব্যাংকিং ইতিহাস নির্বিশেষে। যেখানে দোকানদার এবং গ্রাহকরা ডিজিটালভাবে পারস্পরিক বিশ্বাস তৈরি করেন এবং যেখানে আর্থিক প্রতিষ্ঠানগুলো আত্মবিশ্বাসের সাথে ব্যাংকহীনদের সেবা দিতে পারে।",
-            
+
             howBadge: "কীভাবে কাজ করে",
             howTitle: "আর্থিক বিশ্বাসের দিকে আপনার যাত্রা",
-            
+
             step1Title: "নিবন্ধন ও যাচাইকরণ",
-            step1Desc: "এনআইডি যাচাইকরণের মাধ্যমে আপনার অ্যাকাউন্ট তৈরি করুন। মিনিটেই আপনার ডিজিটাল পরিচয় তৈরি করুন।",
-            
+            step1Desc:
+                "এনআইডি যাচাইকরণের মাধ্যমে আপনার অ্যাকাউন্ট তৈরি করুন। মিনিটেই আপনার ডিজিটাল পরিচয় তৈরি করুন।",
+
             step2Title: "ডিজিটাল খাতা ব্যবহার করুন",
-            step2Desc: "অংশীদার দোকানে ধারে কেনাকাটা করুন। প্রতিটি লেনদেন স্বয়ংক্রিয়ভাবে রেকর্ড হয়।",
-            
+            step2Desc:
+                "অংশীদার দোকানে ধারে কেনাকাটা করুন। প্রতিটি লেনদেন স্বয়ংক্রিয়ভাবে রেকর্ড হয়।",
+
             step3Title: "আপনার ক্রেডিট স্কোর তৈরি করুন",
-            step3Desc: "সময়মতো পরিশোধ করুন, ইতিহাস তৈরি করুন। আপনার স্কোর ৩০০ থেকে ৮৫০ পর্যন্ত বৃদ্ধি দেখুন।",
-            
+            step3Desc:
+                "সময়মতো পরিশোধ করুন, ইতিহাস তৈরি করুন। আপনার স্কোর ৩০০ থেকে ৮৫০ পর্যন্ত বৃদ্ধি দেখুন।",
+
             step4Title: "মাইক্রো-লোনের সুযোগ পান",
-            step4Desc: "আপনার প্রমাণিত ট্র্যাক রেকর্ডের ভিত্তিতে ব্যাংক এবং এমএফআই থেকে ঋণের যোগ্যতা অর্জন করুন।",
-            
+            step4Desc:
+                "আপনার প্রমাণিত ট্র্যাক রেকর্ডের ভিত্তিতে ব্যাংক এবং এমএফআই থেকে ঋণের যোগ্যতা অর্জন করুন।",
+
             whyBadge: "কেন আমাদের বেছে নিবেন",
             whyTitle: "কেন সহযোগী?",
-            whySubtitle: "আমরা শুধু আরেকটি ফিনটেক নই—আমরা আর্থিক বিশ্বাস তৈরিতে আপনার সঙ্গী।",
-            
+            whySubtitle:
+                "আমরা শুধু আরেকটি ফিনটেক নই—আমরা আর্থিক বিশ্বাস তৈরিতে আপনার সঙ্গী।",
+
             feature1Title: "১০০% নিরাপদ এবং ব্যক্তিগত",
-            feature1Desc: "ব্যাংক-মানের এনক্রিপশন এবং ডেটা সুরক্ষা। আপনার তথ্য সর্বদা আমাদের কাছে নিরাপদ।",
-            
+            feature1Desc:
+                "ব্যাংক-মানের এনক্রিপশন এবং ডেটা সুরক্ষা। আপনার তথ্য সর্বদা আমাদের কাছে নিরাপদ।",
+
             feature2Title: "তাৎক্ষণিক যাচাইকরণ",
-            feature2Desc: "সেকেন্ডের মধ্যে এনআইডি-ভিত্তিক যাচাইকরণ। অবিলম্বে ক্রেডিট তৈরি শুরু করুন।",
-            
+            feature2Desc:
+                "সেকেন্ডের মধ্যে এনআইডি-ভিত্তিক যাচাইকরণ। অবিলম্বে ক্রেডিট তৈরি শুরু করুন।",
+
             feature3Title: "বিস্তৃত নেটওয়ার্ক",
-            feature3Desc: "দেশব্যাপী ১০০০+ দোকানে ধারে কেনাকাটা করুন। আপনার বিশ্বাস আপনার সাথে ভ্রমণ করে।",
-            
+            feature3Desc:
+                "দেশব্যাপী ১০০০+ দোকানে ধারে কেনাকাটা করুন। আপনার বিশ্বাস আপনার সাথে ভ্রমণ করে।",
+
             feature4Title: "ন্যায্য ক্রেডিট স্কোরিং",
-            feature4Desc: "স্বচ্ছ, আচরণ-ভিত্তিক স্কোরিং। কোনো লুকানো অ্যালগরিদম বা পক্ষপাত নেই।",
-            
+            feature4Desc:
+                "স্বচ্ছ, আচরণ-ভিত্তিক স্কোরিং। কোনো লুকানো অ্যালগরিদম বা পক্ষপাত নেই।",
+
             feature5Title: "রিয়েল-টাইম বিশ্লেষণ",
-            feature5Desc: "রিয়েল-টাইমে আপনার ক্রেডিট স্কোর, পরিশোধ ইতিহাস এবং আর্থিক স্বাস্থ্য ট্র্যাক করুন।",
-            
+            feature5Desc:
+                "রিয়েল-টাইমে আপনার ক্রেডিট স্কোর, পরিশোধ ইতিহাস এবং আর্থিক স্বাস্থ্য ট্র্যাক করুন।",
+
             feature6Title: "নিবেদিত সহায়তা",
-            feature6Desc: "বাংলা এবং ইংরেজিতে ২৪/৭ গ্রাহক সহায়তা। যখন আপনার প্রয়োজন আমরা এখানে আছি।",
-            
+            feature6Desc:
+                "বাংলা এবং ইংরেজিতে ২৪/৭ গ্রাহক সহায়তা। যখন আপনার প্রয়োজন আমরা এখানে আছি।",
+
             statUsers: "সক্রিয় ব্যবহারকারী",
             statShops: "অংশীদার দোকান",
             statTransactions: "লেনদেন",
             statRepayment: "সময়মতো পরিশোধ",
+
+            // Contact CTA Section
+            ctaBadge: "যোগাযোগ করুন",
+            ctaTitle: "প্রশ্ন আছে? আমরা আছি!",
+            ctaSubtitle:
+                "শুরু করতে সাহায্য প্রয়োজন, মতামত জানাতে চান, বা অংশীদারিত্বের সুযোগ অন্বেষণ করতে চান — আমাদের দল আপনাকে সহায়তা করতে প্রস্তুত।",
+            ctaButton: "এখনই যোগাযোগ করুন",
+            contactEmail: "ইমেইল করুন",
+            contactEmailDesc: "২৪ ঘন্টার মধ্যে উত্তর পান",
+            contactChat: "লাইভ চ্যাট",
+            contactChatDesc: "আমাদের সাপোর্ট টিমের সাথে চ্যাট করুন",
+            contactVisit: "অফিসে আসুন",
+            contactVisitDesc: "সশরীরে সাক্ষাৎ করুন",
+            trustResponse: "দ্রুত প্রতিক্রিয়া",
+            trustSupport: "২৪/৭ সহায়তা",
+            trustSecure: "নিরাপদ ও ব্যক্তিগত",
         },
 
         // Footer
         footer: {
-            tagline: "সততাকে ডেটায় রূপান্তর — মধ্যবিত্তকে বহনযোগ্য বিশ্বাসের শক্তি প্রদান।",
+            tagline:
+                "সততাকে ডেটায় রূপান্তর — মধ্যবিত্তকে বহনযোগ্য বিশ্বাসের শক্তি প্রদান।",
             company: "কোম্পানি",
             legal: "আইনি",
             support: "সহায়তা",
@@ -430,11 +506,13 @@ export const translations = {
         contact: {
             badge: "যোগাযোগ করুন",
             title: "আমরা আপনার সেবায় প্রস্তুত",
-            subtitle: "কোনো প্রশ্ন আছে? সহায়তা প্রয়োজন? আমাদের সাথে অংশীদারিত্ব করতে চান? আমরা আপনার কথা শুনতে চাই।",
-            
+            subtitle:
+                "কোনো প্রশ্ন আছে? সহায়তা প্রয়োজন? আমাদের সাথে অংশীদারিত্ব করতে চান? আমরা আপনার কথা শুনতে চাই।",
+
             formTitle: "আমাদের একটি বার্তা পাঠান",
-            formSubtitle: "নিচের ফর্মটি পূরণ করুন এবং আমরা ২৪ ঘন্টার মধ্যে আপনার কাছে ফিরে আসব।",
-            
+            formSubtitle:
+                "নিচের ফর্মটি পূরণ করুন এবং আমরা ২৪ ঘন্টার মধ্যে আপনার কাছে ফিরে আসব।",
+
             name: "পুরো নাম",
             namePlaceholder: "আপনার নাম লিখুন",
             email: "ইমেইল ঠিকানা",
@@ -446,13 +524,14 @@ export const translations = {
             message: "বার্তা",
             messagePlaceholder: "আপনার জিজ্ঞাসা সম্পর্কে আরও বলুন...",
             submit: "বার্তা পাঠান",
-            
+
             successTitle: "বার্তা পাঠানো হয়েছে!",
-            successMessage: "যোগাযোগের জন্য ধন্যবাদ। আমরা শীঘ্রই আপনার কাছে ফিরে আসব।",
-            
+            successMessage:
+                "যোগাযোগের জন্য ধন্যবাদ। আমরা শীঘ্রই আপনার কাছে ফিরে আসব।",
+
             infoTitle: "যোগাযোগের তথ্য",
             infoSubtitle: "এই যেকোনো মাধ্যমে আমাদের সাথে যোগাযোগ করুন।",
-            
+
             address: "অফিস ঠিকানা",
             hours: "কার্যসময়",
             hoursValue: "রবি - বৃহঃ: সকাল ৯:০০ - সন্ধ্যা ৬:০০",
@@ -462,7 +541,8 @@ export const translations = {
         error: {
             titleLight: "আপনি অজানা",
             titleBold: "আর্থিক এলাকায়!",
-            description: "মনে হচ্ছে আপনি ভুল পথে এসেছেন। চিন্তা করবেন না, সেরা অভিযাত্রীরাও মাঝে মাঝে হারিয়ে যান!",
+            description:
+                "মনে হচ্ছে আপনি ভুল পথে এসেছেন। চিন্তা করবেন না, সেরা অভিযাত্রীরাও মাঝে মাঝে হারিয়ে যান!",
             returnHome: "হোমে ফিরে যান",
             card1: "ক্রেডিট স্কোর তৈরি করুন",
             card2: "ডিজিটাল খাতা সিস্টেম",

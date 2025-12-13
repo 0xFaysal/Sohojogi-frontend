@@ -4,6 +4,7 @@ import {Vision} from "@/components/sections/about/Vision";
 import {HowItWorks} from "@/components/sections/about/HowItWorks";
 import {WhyChooseUs} from "@/components/sections/about/WhyChooseUs";
 import {AboutStats} from "@/components/sections/about/AboutStats";
+import {ContactCTA} from "@/components/sections/about/ContactCTA";
 
 export default function AboutPage() {
     return (
@@ -14,6 +15,7 @@ export default function AboutPage() {
             <Vision />
             <HowItWorks />
             <WhyChooseUs />
+            <ContactCTA />
         </>
     );
 }
