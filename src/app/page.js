@@ -7,6 +7,7 @@ import {TextReveal} from "@/components/sections/home/TextReveal";
 import {CreditScorePreview} from "@/components/sections/home/CreditScorePreview";
 import {Testimonials} from "@/components/sections/home/Testimonials";
 import {FAQ} from "@/components/sections/home/FAQ";
+import CallToAction from "@/components/sections/home/CallToAction";
 
 export default function Home() {
     return (
@@ -18,10 +19,7 @@ export default function Home() {
             <CreditScorePreview />
             <Testimonials />
             <FAQ />
-
-            <div className='h-screen w-full'>
-                <h1>Scroll down to see the Navbar hide and show on scroll.</h1>
-            </div>
+            <CallToAction />
         </>
     );
 }
