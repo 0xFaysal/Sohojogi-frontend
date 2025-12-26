@@ -93,7 +93,7 @@ export function DigitalKhata() {
                         <div className="relative">
                             {/* Phone Frame */}
                             <div className="w-72 md:w-80 bg-surface rounded-[2.5rem] border-4 border-border shadow-2xl p-2">
-                                <div className="bg-bg rounded-[2rem] overflow-hidden">
+                                <div className="bg-bg rounded-4xl overflow-hidden">
                                     {/* Status Bar */}
                                     <div className="h-8 bg-linear-to-r from-purple-500 to-pink-500 flex items-center justify-center">
                                         <div className="w-20 h-5 bg-black/20 rounded-full" />
@@ -180,7 +180,7 @@ export function DigitalKhata() {
                         <div className="space-y-6">
                             {features.map((feature, index) => (
                                 <div key={index} className="khata-element flex gap-4">
-                                    <div className="flex-shrink-0 w-12 h-12 rounded-xl bg-linear-to-br from-purple-500/10 to-pink-500/10 dark:from-purple-500/20 dark:to-pink-500/20 border border-purple-500/20 flex items-center justify-center text-2xl">
+                                    <div className="shrink-0 w-12 h-12 rounded-xl bg-linear-to-br from-purple-500/10 to-pink-500/10 dark:from-purple-500/20 dark:to-pink-500/20 border border-purple-500/20 flex items-center justify-center text-2xl">
                                         {feature.icon}
                                     </div>
                                     <div>
