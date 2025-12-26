@@ -123,14 +123,14 @@ export function Navbar() {
                         </button>
 
                         <Link
-                            href="/auth?type=login"
+                            href="/login"
                             className="text-text-secondary hover:text-fg transition-colors hidden sm:block"
                         >
                             {t("nav.login")}
                         </Link>
 
                         <Link
-                            href="/auth?type=register"
+                            href="/register"
                             className="gradient-btn px-5 py-2 rounded-full text-white text-sm font-medium"
                         >
                             {t("nav.register")}
