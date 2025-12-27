@@ -1,0 +1,251 @@
+{
+    "users": [
+        {
+            "id": "user_001",
+            "firstName": "Rahim",
+            "lastName": "Uddin",
+            "email": "rahim.uddin@email.com",
+            "phone": "01712345678",
+            "nid": "1234567890123",
+            "avatar": "/avatars/user1.jpg",
+            "creditScore": 720,
+            "creditTier": "A",
+            "joinedDate": "2024-06-15",
+            "isVerified": true,
+            "address": "Mirpur-10, Dhaka",
+            "transactions": [
+                {
+                    "id": "txn_001",
+                    "shopId": "shop_001",
+                    "shopName": "Karim Grocery",
+                    "amount": 1500,
+                    "type": "baki",
+                    "status": "paid",
+                    "date": "2024-12-20",
+                    "dueDate": "2024-12-27"
+                },
+                {
+                    "id": "txn_002",
+                    "shopId": "shop_002",
+                    "shopName": "Alam Pharmacy",
+                    "amount": 850,
+                    "type": "baki",
+                    "status": "pending",
+                    "date": "2024-12-22",
+                    "dueDate": "2024-12-29"
+                },
+                {
+                    "id": "txn_003",
+                    "shopId": "shop_001",
+                    "shopName": "Karim Grocery",
+                    "amount": 2200,
+                    "type": "baki",
+                    "status": "paid",
+                    "date": "2024-12-15",
+                    "dueDate": "2024-12-22"
+                },
+                {
+                    "id": "txn_004",
+                    "shopId": "shop_003",
+                    "shopName": "Tech Hub Electronics",
+                    "amount": 15000,
+                    "type": "installment",
+                    "status": "ongoing",
+                    "date": "2024-12-01",
+                    "dueDate": "2025-03-01",
+                    "installments": {
+                        "total": 3,
+                        "paid": 1,
+                        "monthlyAmount": 5000
+                    }
+                }
+            ],
+            "totalBaki": 850,
+            "totalPaid": 3700,
+            "creditLimit": 25000,
+            "usedCredit": 15850,
+            "availableCredit": 9150,
+            "paymentHistory": {
+                "onTime": 45,
+                "late": 2,
+                "missed": 0
+            },
+            "trustedShops": ["shop_001", "shop_002", "shop_003"],
+            "notifications": [
+                {
+                    "id": "notif_001",
+                    "type": "payment_reminder",
+                    "message": "Payment of ৳850 due in 2 days to Alam Pharmacy",
+                    "date": "2024-12-27",
+                    "read": false
+                },
+                {
+                    "id": "notif_002",
+                    "type": "credit_update",
+                    "message": "Your credit score increased by 5 points!",
+                    "date": "2024-12-25",
+                    "read": true
+                }
+            ]
+        },
+        {
+            "id": "user_002",
+            "firstName": "Fatima",
+            "lastName": "Begum",
+            "email": "fatima.begum@email.com",
+            "phone": "01898765432",
+            "nid": "9876543210987",
+            "avatar": "/avatars/user2.jpg",
+            "creditScore": 680,
+            "creditTier": "B",
+            "joinedDate": "2024-08-20",
+            "isVerified": true,
+            "address": "Uttara, Dhaka",
+            "transactions": [],
+            "totalBaki": 2500,
+            "totalPaid": 8500,
+            "creditLimit": 15000,
+            "usedCredit": 2500,
+            "availableCredit": 12500,
+            "paymentHistory": {
+                "onTime": 28,
+                "late": 5,
+                "missed": 1
+            },
+            "trustedShops": ["shop_001", "shop_004"],
+            "notifications": []
+        }
+    ],
+    "shops": [
+        {
+            "id": "shop_001",
+            "ownerName": "Abdul Karim",
+            "shopName": "Karim Grocery",
+            "email": "karim.grocery@email.com",
+            "phone": "01911223344",
+            "nid": "1122334455667",
+            "tinNumber": "123456789",
+            "tradeLicense": "TL-2024-001234",
+            "category": "grocery",
+            "address": "Shop 12, Mirpur-10 Market, Dhaka",
+            "avatar": "/shop_logos/grocery1.jpg",
+            "isVerified": true,
+            "joinedDate": "2024-03-10",
+            "rating": 4.8,
+            "totalCustomers": 156,
+            "activeCustomers": 89,
+            "totalTransactions": 1250,
+            "monthlyRevenue": 185000,
+            "pendingBaki": 45600,
+            "collectedBaki": 520000,
+            "customers": [
+                {
+                    "userId": "user_001",
+                    "name": "Rahim Uddin",
+                    "creditLimit": 5000,
+                    "currentBaki": 0,
+                    "trustScore": 95,
+                    "lastTransaction": "2024-12-20"
+                },
+                {
+                    "userId": "user_002",
+                    "name": "Fatima Begum",
+                    "creditLimit": 3000,
+                    "currentBaki": 1500,
+                    "trustScore": 78,
+                    "lastTransaction": "2024-12-18"
+                }
+            ],
+            "recentTransactions": [
+                {
+                    "id": "shop_txn_001",
+                    "customerId": "user_001",
+                    "customerName": "Rahim Uddin",
+                    "amount": 1500,
+                    "type": "baki",
+                    "status": "paid",
+                    "date": "2024-12-20"
+                }
+            ]
+        },
+        {
+            "id": "shop_002",
+            "ownerName": "Mohammad Alam",
+            "shopName": "Alam Pharmacy",
+            "email": "alam.pharmacy@email.com",
+            "phone": "01755667788",
+            "nid": "5566778899001",
+            "tinNumber": "987654321",
+            "tradeLicense": "TL-2024-005678",
+            "category": "pharmacy",
+            "address": "45 Hospital Road, Mirpur, Dhaka",
+            "avatar": "/shop_logos/pharmacy1.jpg",
+            "isVerified": true,
+            "joinedDate": "2024-04-15",
+            "rating": 4.9,
+            "totalCustomers": 230,
+            "activeCustomers": 145,
+            "totalTransactions": 2100,
+            "monthlyRevenue": 320000,
+            "pendingBaki": 78500,
+            "collectedBaki": 890000,
+            "customers": [],
+            "recentTransactions": []
+        },
+        {
+            "id": "shop_003",
+            "ownerName": "Rafiq Hassan",
+            "shopName": "Tech Hub Electronics",
+            "email": "techhub@email.com",
+            "phone": "01644556677",
+            "nid": "4455667788990",
+            "tinNumber": "456789123",
+            "tradeLicense": "TL-2024-009012",
+            "category": "electronics",
+            "address": "Electronics Plaza, Level 2, Gulshan, Dhaka",
+            "avatar": "/shop_logos/electronics1.jpg",
+            "isVerified": true,
+            "joinedDate": "2024-02-01",
+            "rating": 4.6,
+            "totalCustomers": 89,
+            "activeCustomers": 34,
+            "totalTransactions": 456,
+            "monthlyRevenue": 750000,
+            "pendingBaki": 125000,
+            "collectedBaki": 1500000,
+            "customers": [],
+            "recentTransactions": []
+        },
+        {
+            "id": "shop_004",
+            "ownerName": "Nasreen Akter",
+            "shopName": "Fashion Corner",
+            "email": "fashioncorner@email.com",
+            "phone": "01533445566",
+            "nid": "3344556677889",
+            "tinNumber": "789123456",
+            "tradeLicense": "TL-2024-003456",
+            "category": "clothing",
+            "address": "New Market, Shop 78, Dhaka",
+            "avatar": "/shop_logos/clothing1.jpg",
+            "isVerified": true,
+            "joinedDate": "2024-05-20",
+            "rating": 4.7,
+            "totalCustomers": 178,
+            "activeCustomers": 92,
+            "totalTransactions": 890,
+            "monthlyRevenue": 280000,
+            "pendingBaki": 56000,
+            "collectedBaki": 650000,
+            "customers": [],
+            "recentTransactions": []
+        }
+    ],
+    "creditTiers": {
+        "A": { "min": 700, "max": 850, "limit": 50000, "color": "green" },
+        "B": { "min": 600, "max": 699, "limit": 25000, "color": "blue" },
+        "C": { "min": 500, "max": 599, "limit": 10000, "color": "yellow" },
+        "D": { "min": 400, "max": 499, "limit": 5000, "color": "orange" },
+        "F": { "min": 0, "max": 399, "limit": 0, "color": "red" }
+    }
+}

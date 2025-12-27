@@ -408,6 +408,8 @@ export const translations = {
             categoryRestaurant: "Restaurant & Food",
             categoryHardware: "Hardware Store",
             categoryOther: "Other",
+            shopTypeOther: "Shop Type",
+            shopTypeOtherPlaceholder: "Please specify your shop type",
 
             // Steps
             step: "Step",
@@ -439,6 +441,10 @@ export const translations = {
             errorPasswordMatch: "Passwords do not match",
             errorPasswordLength: "Password must be at least 8 characters",
             errorTerms: "Please agree to the terms and conditions",
+            errorInvalidEmail: "Please enter a valid email address",
+            errorInvalidPhone: "Please enter a valid phone number (numbers only, min 11 digits)",
+            errorInvalidNID: "Please enter a valid NID number (numbers only, min 10 digits)",
+            errorInvalidTIN: "Please enter a valid TIN number (numbers only, min 9 digits)",
         },
 
     },
@@ -852,6 +858,8 @@ export const translations = {
             categoryRestaurant: "রেস্তোরাঁ ও খাবার",
             categoryHardware: "হার্ডওয়্যার দোকান",
             categoryOther: "অন্যান্য",
+            shopTypeOther: "দোকানের ধরন",
+            shopTypeOtherPlaceholder: "অনুগ্রহ করে আপনার দোকানের ধরন লিখুন",
 
             // Steps
             step: "ধাপ",
@@ -883,6 +891,10 @@ export const translations = {
             errorPasswordMatch: "পাসওয়ার্ড মিলছে না",
             errorPasswordLength: "পাসওয়ার্ড কমপক্ষে ৮ অক্ষর হতে হবে",
             errorTerms: "অনুগ্রহ করে শর্তাবলীতে সম্মত হন",
+            errorInvalidEmail: "অনুগ্রহ করে একটি বৈধ ইমেইল ঠিকানা দিন",
+            errorInvalidPhone: "অনুগ্রহ করে একটি বৈধ ফোন নম্বর দিন (শুধু সংখ্যা, ন্যূনতম ১১ অঙ্ক)",
+            errorInvalidNID: "অনুগ্রহ করে একটি বৈধ এনআইডি নম্বর দিন (শুধু সংখ্যা, ন্যূনতম ১০ অঙ্ক)",
+            errorInvalidTIN: "অনুগ্রহ করে একটি বৈধ টিআইএন নম্বর দিন (শুধু সংখ্যা, ন্যূনতম ৯ অঙ্ক)",
         },
 
     },
