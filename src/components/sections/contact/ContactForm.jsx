@@ -136,7 +136,7 @@ export function ContactForm() {
                             
                             <div className="relative z-10">
                                 <div className="flex items-center gap-3 mb-2">
-                                    {/* <div className="w-1 h-8 bg-gradient-to-b from-purple-500 to-pink-500 rounded-full" /> */}
+                                    {/* <div className="w-1 h-8 bg-linear-to-b from-purple-500 to-pink-500 rounded-full" /> */}
                                     <h2 className="text-3xl font-bold" style={{ fontFamily: "var(--font-logo)" }}>
                                         {t("contact.formTitle")}
                                     </h2>

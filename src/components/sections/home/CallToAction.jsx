@@ -49,7 +49,7 @@ export default function CallToAction() {
 		<section ref={sectionRef} className="relative py-20 md:py-28 bg-bg dark:bg-bg overflow-hidden">
 			{/* Subtle background glow */}
 			<div className="absolute inset-0 pointer-events-none overflow-hidden">
-				<div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[420px] bg-gradient-to-br from-accent/20 via-pink/10 to-primary/20 dark:from-accent/30 dark:via-pink/20 dark:to-primary/30 rounded-full blur-[120px]" />
+				<div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[420px] bg-linear-to-br from-accent/20 via-pink/10 to-primary/20 dark:from-accent/30 dark:via-pink/20 dark:to-primary/30 rounded-full blur-[120px]" />
 			</div>
 			<div className="max-w-6xl mx-auto px-4 relative z-10">
 				<div className="flex flex-col md:flex-row items-center justify-between gap-8 rounded-3xl shadow-2xl p-8 md:p-14 backdrop-blur-md border border-white/10 ">

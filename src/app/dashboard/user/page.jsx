@@ -69,7 +69,7 @@ export default function UserDashboard() {
                 {/* User Info */}
                 <div className="dash-element mb-8 p-4 bg-surface-alt rounded-xl">
                     <div className="flex items-center gap-3 mb-3">
-                        <div className="w-12 h-12 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white font-bold text-lg">
+                        <div className="w-12 h-12 rounded-full bg-linear-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white font-bold text-lg">
                             {user.firstName[0]}{user.lastName[0]}
                         </div>
                         <div>
@@ -93,7 +93,7 @@ export default function UserDashboard() {
                             onClick={() => setActiveTab(tab.id)}
                             className={`dash-element w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${
                                 activeTab === tab.id
-                                    ? "bg-gradient-to-r from-purple-500/20 to-pink-500/20 text-purple-400 border border-purple-500/30"
+                                    ? "bg-linear-to-r from-purple-500/20 to-pink-500/20 text-purple-400 border border-purple-500/30"
                                     : "hover:bg-surface-alt text-text-secondary hover:text-text"
                             }`}
                         >
@@ -121,7 +121,7 @@ export default function UserDashboard() {
                 <div className="lg:hidden mb-6 flex items-center justify-between">
                     <Logo />
                     <div className="flex items-center gap-2">
-                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white font-bold">
+                        <div className="w-10 h-10 rounded-full bg-linear-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white font-bold">
                             {user.firstName[0]}
                         </div>
                     </div>
@@ -135,7 +135,7 @@ export default function UserDashboard() {
                             onClick={() => setActiveTab(tab.id)}
                             className={`flex items-center gap-2 px-4 py-2 rounded-full whitespace-nowrap transition-all ${
                                 activeTab === tab.id
-                                    ? "bg-gradient-to-r from-purple-500 to-pink-500 text-white"
+                                    ? "bg-linear-to-r from-purple-500 to-pink-500 text-white"
                                     : "bg-surface border border-border text-text-secondary"
                             }`}
                         >
@@ -219,7 +219,7 @@ export default function UserDashboard() {
                             </div>
                             <div className="h-4 bg-surface-alt rounded-full overflow-hidden">
                                 <div 
-                                    className="h-full bg-gradient-to-r from-purple-500 to-pink-500 rounded-full transition-all duration-500"
+                                    className="h-full bg-linear-to-r from-purple-500 to-pink-500 rounded-full transition-all duration-500"
                                     style={{ width: `${(user.usedCredit / user.creditLimit) * 100}%` }}
                                 />
                             </div>
@@ -346,7 +346,7 @@ export default function UserDashboard() {
                             {dummyData.shops.filter(shop => user.trustedShops.includes(shop.id)).map((shop) => (
                                 <div key={shop.id} className="dash-element p-6 bg-surface rounded-2xl border border-border hover:border-purple-500/50 transition-all">
                                     <div className="flex items-start gap-4 mb-4">
-                                        <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center text-2xl">
+                                        <div className="w-14 h-14 rounded-xl bg-linear-to-br from-blue-500 to-cyan-500 flex items-center justify-center text-2xl">
                                             {shop.category === "grocery" && "🛒"}
                                             {shop.category === "pharmacy" && "💊"}
                                             {shop.category === "electronics" && "📱"}
@@ -370,7 +370,7 @@ export default function UserDashboard() {
                                             <span className="text-right text-xs">{shop.address.split(',')[0]}</span>
                                         </div>
                                     </div>
-                                    <button className="w-full mt-4 py-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-xl text-sm font-medium hover:opacity-90 transition-opacity">
+                                    <button className="w-full mt-4 py-2 bg-linear-to-r from-purple-500 to-pink-500 text-white rounded-xl text-sm font-medium hover:opacity-90 transition-opacity">
                                         View Shop
                                     </button>
                                 </div>
@@ -408,7 +408,7 @@ export default function UserDashboard() {
                             <h3 className="font-semibold mb-4">Profile Information</h3>
                             <div className="space-y-4">
                                 <div className="flex items-center gap-4">
-                                    <div className="w-20 h-20 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white font-bold text-2xl">
+                                    <div className="w-20 h-20 rounded-full bg-linear-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white font-bold text-2xl">
                                         {user.firstName[0]}{user.lastName[0]}
                                     </div>
                                     <button className="px-4 py-2 bg-surface-alt border border-border rounded-xl text-sm hover:border-purple-500/50 transition-all">
@@ -453,7 +453,7 @@ export default function UserDashboard() {
                                         />
                                     </div>
                                 </div>
-                                <button className="px-6 py-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-xl text-sm font-medium">
+                                <button className="px-6 py-2 bg-linear-to-r from-purple-500 to-pink-500 text-white rounded-xl text-sm font-medium">
                                     Edit Profile
                                 </button>
                             </div>

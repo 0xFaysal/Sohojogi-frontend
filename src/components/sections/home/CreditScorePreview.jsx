@@ -310,7 +310,7 @@ function CreditScoreContent({ lang }) {
                                     </span>
                                     <span
                                         ref={scoreRef}
-                                        className="text-6xl md:text-7xl lg:text-8xl font-bold bg-gradient-to-r from-accent to-pink bg-clip-text text-transparent"
+                                        className="text-6xl md:text-7xl lg:text-8xl font-bold bg-linear-to-r from-accent to-pink bg-clip-text text-transparent"
                                     >
                                         300
                                     </span>
@@ -330,7 +330,7 @@ function CreditScoreContent({ lang }) {
                                     className="score-needle absolute top-1/2 left-1/2 w-1 h-24 md:h-28 lg:h-32 origin-bottom"
                                     style={{ transform: 'translateX(-50%) rotate(-90deg)' }}
                                 >
-                                    <div className="w-full h-full bg-gradient-to-t from-accent to-pink rounded-full" />
+                                    <div className="w-full h-full bg-linear-to-t from-accent to-pink rounded-full" />
                                     <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-4 h-4 bg-accent rounded-full shadow-lg shadow-accent/50" />
                                 </div>
 
@@ -383,9 +383,9 @@ function CreditScoreContent({ lang }) {
                             </div>
 
                             {/* CTA Button */}
-                            <button className="score-cta group relative px-8 py-4 bg-gradient-to-r from-accent to-pink text-white font-semibold rounded-full overflow-hidden transition-all duration-300 hover:shadow-lg hover:shadow-accent/30 hover:scale-105 opacity-0 w-fit">
+                            <button className="score-cta group relative px-8 py-4 bg-linear-to-r from-accent to-pink text-white font-semibold rounded-full overflow-hidden transition-all duration-300 hover:shadow-lg hover:shadow-accent/30 hover:scale-105 opacity-0 w-fit">
                                 <span className="relative z-10">{currentContent.cta}</span>
-                                <div className="absolute inset-0 bg-gradient-to-r from-pink to-accent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                                <div className="absolute inset-0 bg-linear-to-r from-pink to-accent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                             </button>
                         </div>
                     </div>

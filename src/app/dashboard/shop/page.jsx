@@ -165,7 +165,7 @@ export default function ShopDashboard() {
                 {/* Shop Logo & Name */}
                 <div className="p-6 border-b border-white/10">
                     <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-2xl">
+                        <div className="w-12 h-12 rounded-xl bg-linear-to-br from-purple-500 to-pink-500 flex items-center justify-center text-2xl">
                             {getCategoryEmoji(shop.category)}
                         </div>
                         <div>
@@ -183,7 +183,7 @@ export default function ShopDashboard() {
                             onClick={() => setActiveTab(tab.id)}
                             className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 ${
                                 activeTab === tab.id
-                                    ? "bg-gradient-to-r from-purple-500/20 to-pink-500/20 text-purple-400 border border-purple-500/30"
+                                    ? "bg-linear-to-r from-purple-500/20 to-pink-500/20 text-purple-400 border border-purple-500/30"
                                     : "text-text-secondary hover:bg-white/5 hover:text-text"
                             }`}
                         >
@@ -197,7 +197,7 @@ export default function ShopDashboard() {
                 <div className="p-4 border-t border-white/10">
                     <button 
                         onClick={() => setShowNewBakiModal(true)}
-                        className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-xl font-medium hover:opacity-90 transition-opacity"
+                        className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-linear-to-r from-purple-500 to-pink-500 text-white rounded-xl font-medium hover:opacity-90 transition-opacity"
                     >
                         <PlusIcon />
                         <span>New Baki</span>
@@ -219,7 +219,7 @@ export default function ShopDashboard() {
             {/* Mobile Header */}
             <header className="lg:hidden fixed top-0 left-0 right-0 h-16 bg-surface border-b border-white/10 flex items-center justify-between px-4 z-50">
                 <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-xl">
+                    <div className="w-10 h-10 rounded-xl bg-linear-to-br from-purple-500 to-pink-500 flex items-center justify-center text-xl">
                         {getCategoryEmoji(shop.category)}
                     </div>
                     <span className="font-bold">{shop.shopName}</span>
@@ -288,7 +288,7 @@ export default function ShopDashboard() {
                         </button>
                         <button 
                             onClick={() => setShowNewBakiModal(true)}
-                            className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-xl font-medium hover:opacity-90 transition-opacity"
+                            className="flex items-center gap-2 px-4 py-2 bg-linear-to-r from-purple-500 to-pink-500 text-white rounded-xl font-medium hover:opacity-90 transition-opacity"
                         >
                             <PlusIcon />
                             <span>New Baki</span>
@@ -359,7 +359,7 @@ export default function ShopDashboard() {
                                         </div>
                                         <div className="h-3 bg-surface-light rounded-full overflow-hidden">
                                             <div 
-                                                className="h-full bg-gradient-to-r from-green-500 to-emerald-500 rounded-full"
+                                                className="h-full bg-linear-to-r from-green-500 to-emerald-500 rounded-full"
                                                 style={{ width: `${(shop.collectedBaki / (shop.collectedBaki + shop.pendingBaki)) * 100}%` }}
                                             />
                                         </div>
@@ -371,7 +371,7 @@ export default function ShopDashboard() {
                                         </div>
                                         <div className="h-3 bg-surface-light rounded-full overflow-hidden">
                                             <div 
-                                                className="h-full bg-gradient-to-r from-yellow-500 to-orange-500 rounded-full"
+                                                className="h-full bg-linear-to-r from-yellow-500 to-orange-500 rounded-full"
                                                 style={{ width: `${(shop.pendingBaki / (shop.collectedBaki + shop.pendingBaki)) * 100}%` }}
                                             />
                                         </div>
@@ -402,7 +402,7 @@ export default function ShopDashboard() {
                                     {allCustomers.slice(0, 4).map((customer, index) => (
                                         <div key={index} className="flex items-center justify-between p-3 bg-surface-light rounded-xl">
                                             <div className="flex items-center gap-3">
-                                                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white font-bold">
+                                                <div className="w-10 h-10 rounded-full bg-linear-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white font-bold">
                                                     {customer.name.charAt(0)}
                                                 </div>
                                                 <div>
@@ -494,7 +494,7 @@ export default function ShopDashboard() {
                                 <div key={index} className="dashboard-card bg-surface rounded-2xl p-5 border border-white/10">
                                     <div className="flex items-start justify-between mb-4">
                                         <div className="flex items-center gap-3">
-                                            <div className="w-12 h-12 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white font-bold text-lg">
+                                            <div className="w-12 h-12 rounded-full bg-linear-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white font-bold text-lg">
                                                 {customer.name.charAt(0)}
                                             </div>
                                             <div>
@@ -634,7 +634,7 @@ export default function ShopDashboard() {
                                 {allCustomers.filter(c => c.currentBaki > 0).map((customer, index) => (
                                     <div key={index} className="flex items-center justify-between p-4 bg-surface-light rounded-xl">
                                         <div className="flex items-center gap-4">
-                                            <div className="w-12 h-12 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white font-bold">
+                                            <div className="w-12 h-12 rounded-full bg-linear-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white font-bold">
                                                 {customer.name.charAt(0)}
                                             </div>
                                             <div>
@@ -677,7 +677,7 @@ export default function ShopDashboard() {
                             <h3 className="font-semibold text-lg mb-6">Shop Profile</h3>
                             <div className="flex flex-col lg:flex-row gap-8">
                                 <div className="flex flex-col items-center">
-                                    <div className="w-24 h-24 rounded-2xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-4xl mb-4">
+                                    <div className="w-24 h-24 rounded-2xl bg-linear-to-br from-purple-500 to-pink-500 flex items-center justify-center text-4xl mb-4">
                                         {getCategoryEmoji(shop.category)}
                                     </div>
                                     <button className="text-purple-400 text-sm font-medium hover:underline">
@@ -728,7 +728,7 @@ export default function ShopDashboard() {
                                 </div>
                             </div>
                             <div className="flex justify-end mt-6 pt-6 border-t border-white/10">
-                                <button className="px-6 py-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-xl font-medium hover:opacity-90 transition-opacity">
+                                <button className="px-6 py-2 bg-linear-to-r from-purple-500 to-pink-500 text-white rounded-xl font-medium hover:opacity-90 transition-opacity">
                                     Save Changes
                                 </button>
                             </div>
@@ -788,7 +788,7 @@ export default function ShopDashboard() {
                                     </div>
                                     <label className="relative inline-flex items-center cursor-pointer">
                                         <input type="checkbox" className="sr-only peer" defaultChecked />
-                                        <div className="w-11 h-6 bg-surface-light peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-500"></div>
+                                        <div className="w-11 h-6 bg-surface-light peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-500"></div>
                                     </label>
                                 </div>
                                 <div className="flex items-center justify-between p-4 bg-surface-light rounded-xl">
@@ -798,7 +798,7 @@ export default function ShopDashboard() {
                                     </div>
                                     <label className="relative inline-flex items-center cursor-pointer">
                                         <input type="checkbox" className="sr-only peer" defaultChecked />
-                                        <div className="w-11 h-6 bg-surface-light peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-500"></div>
+                                        <div className="w-11 h-6 bg-surface-light peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-500"></div>
                                     </label>
                                 </div>
                                 <div className="flex items-center justify-between p-4 bg-surface-light rounded-xl">
@@ -820,7 +820,7 @@ export default function ShopDashboard() {
 
             {/* New Baki Modal */}
             {showNewBakiModal && (
-                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[100] p-4">
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-100 p-4">
                     <div className="bg-surface rounded-2xl p-6 w-full max-w-md border border-white/10">
                         <div className="flex justify-between items-center mb-6">
                             <h3 className="text-xl font-bold">Create New Baki</h3>
@@ -874,7 +874,7 @@ export default function ShopDashboard() {
                             >
                                 Cancel
                             </button>
-                            <button className="flex-1 py-3 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-xl font-medium hover:opacity-90 transition-opacity">
+                            <button className="flex-1 py-3 bg-linear-to-r from-purple-500 to-pink-500 text-white rounded-xl font-medium hover:opacity-90 transition-opacity">
                                 Create Baki
                             </button>
                         </div>

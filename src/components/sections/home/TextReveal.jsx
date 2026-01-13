@@ -108,7 +108,7 @@ function TextRevealContent({ text, lang }) {
                 {/* Scroll indicator */}
                 <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 opacity-50">
                     <span className="text-xs text-text-muted uppercase tracking-widest">Scroll</span>
-                    <div className="w-px h-8 bg-gradient-to-b from-text-muted to-transparent" />
+                    <div className="w-px h-8 bg-linear-to-b from-text-muted to-transparent" />
                 </div>
             </div>
         </section>
