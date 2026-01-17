@@ -68,14 +68,63 @@ const PhoneIcon = () => (
     </svg>
 );
 
+const POSIcon = () => (
+    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+    </svg>
+);
+
+const BarcodeIcon = () => (
+    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+    </svg>
+);
+
+const TrashIcon = () => (
+    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+    </svg>
+);
+
+const MinusIcon = () => (
+    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 12H4" />
+    </svg>
+);
+
 export default function ShopDashboard() {
     const [activeTab, setActiveTab] = useState("overview");
     const [searchQuery, setSearchQuery] = useState("");
     const [showNewBakiModal, setShowNewBakiModal] = useState(false);
+    const [showAddItemModal, setShowAddItemModal] = useState(false);
+    const [barcodeInput, setBarcodeInput] = useState("");
+    const [selectedCustomer, setSelectedCustomer] = useState(null);
     const containerRef = useRef(null);
 
     // Get shop data (first shop for demo)
     const shop = dummyData.shops[0];
+
+    // POS State
+    const [inventory, setInventory] = useState([
+        { id: "prod_001", name: "Rice (1kg)", barcode: "8901234567890", price: 85, stock: 150, category: "grocery" },
+        { id: "prod_002", name: "Dal (500g)", barcode: "8901234567891", price: 120, stock: 80, category: "grocery" },
+        { id: "prod_003", name: "Cooking Oil (1L)", barcode: "8901234567892", price: 185, stock: 50, category: "grocery" },
+        { id: "prod_004", name: "Bread", barcode: "8901234567893", price: 40, stock: 30, category: "grocery" },
+        { id: "prod_005", name: "Milk (1L)", barcode: "8901234567894", price: 65, stock: 25, category: "grocery" },
+        { id: "prod_006", name: "Eggs (12 pcs)", barcode: "8901234567895", price: 140, stock: 40, category: "grocery" },
+        { id: "prod_007", name: "Sugar (1kg)", barcode: "8901234567896", price: 95, stock: 60, category: "grocery" },
+        { id: "prod_008", name: "Salt (1kg)", barcode: "8901234567897", price: 30, stock: 100, category: "grocery" },
+    ]);
+
+    const [cart, setCart] = useState([]);
+    const [orders, setOrders] = useState([]);
+    const [newItem, setNewItem] = useState({
+        name: "",
+        barcode: "",
+        price: "",
+        stock: "",
+        category: "grocery"
+    });
 
     // Animation
     useGSAP(() => {
@@ -88,6 +137,7 @@ export default function ShopDashboard() {
 
     const tabs = [
         { id: "overview", label: "Overview", icon: DashboardIcon },
+        { id: "pos", label: "POS System", icon: POSIcon },
         { id: "customers", label: "Customers", icon: CustomersIcon },
         { id: "transactions", label: "Transactions", icon: TransactionsIcon },
         { id: "baki", label: "Baki Management", icon: BakiIcon },
@@ -156,6 +206,112 @@ export default function ShopDashboard() {
         if (score >= 90) return "text-green-400";
         if (score >= 70) return "text-yellow-400";
         return "text-red-400";
+    };
+
+    // POS Functions
+    const handleAddItem = () => {
+        if (!newItem.name || !newItem.barcode || !newItem.price || !newItem.stock) {
+            alert("Please fill all fields");
+            return;
+        }
+        const item = {
+            id: `prod_${Date.now()}`,
+            ...newItem,
+            price: parseFloat(newItem.price),
+            stock: parseInt(newItem.stock)
+        };
+        setInventory([...inventory, item]);
+        setNewItem({ name: "", barcode: "", price: "", stock: "", category: "grocery" });
+        setShowAddItemModal(false);
+    };
+
+    const handleRemoveItem = (itemId) => {
+        setInventory(inventory.filter(item => item.id !== itemId));
+    };
+
+    const handleBarcodeSearch = () => {
+        if (!barcodeInput) return;
+        const item = inventory.find(i => i.barcode === barcodeInput);
+        if (item) {
+            handleAddToCart(item);
+            setBarcodeInput("");
+        } else {
+            alert("Product not found with this barcode");
+        }
+    };
+
+    const handleAddToCart = (item) => {
+        const existing = cart.find(c => c.id === item.id);
+        if (existing) {
+            if (existing.quantity >= item.stock) {
+                alert("Not enough stock");
+                return;
+            }
+            setCart(cart.map(c => 
+                c.id === item.id ? { ...c, quantity: c.quantity + 1 } : c
+            ));
+        } else {
+            setCart([...cart, { ...item, quantity: 1 }]);
+        }
+    };
+
+    const handleRemoveFromCart = (itemId) => {
+        setCart(cart.filter(c => c.id !== itemId));
+    };
+
+    const handleUpdateQuantity = (itemId, delta) => {
+        setCart(cart.map(c => {
+            if (c.id === itemId) {
+                const newQty = c.quantity + delta;
+                if (newQty < 1) return c;
+                if (newQty > c.stock) {
+                    alert("Not enough stock");
+                    return c;
+                }
+                return { ...c, quantity: newQty };
+            }
+            return c;
+        }));
+    };
+
+    const handleCheckout = () => {
+        if (cart.length === 0) {
+            alert("Cart is empty");
+            return;
+        }
+        if (!selectedCustomer) {
+            alert("Please select a customer");
+            return;
+        }
+        
+        const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+        const order = {
+            id: `order_${Date.now()}`,
+            customer: selectedCustomer,
+            items: cart,
+            total,
+            date: new Date().toISOString().split('T')[0],
+            status: "completed"
+        };
+        
+        setOrders([order, ...orders]);
+        
+        // Update inventory
+        cart.forEach(cartItem => {
+            setInventory(inventory.map(item => 
+                item.id === cartItem.id 
+                    ? { ...item, stock: item.stock - cartItem.quantity }
+                    : item
+            ));
+        });
+        
+        setCart([]);
+        setSelectedCustomer(null);
+        alert("Order completed successfully!");
+    };
+
+    const getCartTotal = () => {
+        return cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
     };
 
     return (
@@ -270,13 +426,15 @@ export default function ShopDashboard() {
                     <div>
                         <h1 className="text-2xl lg:text-3xl font-bold">
                             {activeTab === "overview" && "Dashboard Overview"}
+                            {activeTab === "pos" && "POS System"}
                             {activeTab === "customers" && "Customer Management"}
                             {activeTab === "transactions" && "Transaction History"}
                             {activeTab === "baki" && "Baki Management"}
                             {activeTab === "settings" && "Shop Settings"}
                         </h1>
                         <p className="text-text-secondary">
-                            Manage your shop&apos;s credit system efficiently.
+                            {activeTab === "pos" && "Manage inventory, process sales, and handle orders."}
+                            {activeTab !== "pos" && "Manage your shop's credit system efficiently."}
                         </p>
                     </div>
                     <div className="hidden lg:flex items-center gap-4">
@@ -460,6 +618,198 @@ export default function ShopDashboard() {
                                         ))}
                                     </tbody>
                                 </table>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {/* POS System Tab */}
+                {activeTab === "pos" && (
+                    <div className="space-y-6">
+                        <div className="grid lg:grid-cols-3 gap-6">
+                            {/* Inventory Management - Left Column */}
+                            <div className="lg:col-span-2 space-y-6">
+                                {/* Barcode Scanner */}
+                                <div className="dashboard-card bg-surface rounded-2xl p-6 border border-white/10">
+                                    <h3 className="font-semibold text-lg mb-4 flex items-center gap-2">
+                                        <BarcodeIcon />
+                                        Scan Barcode
+                                    </h3>
+                                    <div className="flex gap-3">
+                                        <input
+                                            type="text"
+                                            value={barcodeInput}
+                                            onChange={(e) => setBarcodeInput(e.target.value)}
+                                            onKeyPress={(e) => e.key === 'Enter' && handleBarcodeSearch()}
+                                            placeholder="Scan or enter barcode..."
+                                            className="flex-1 px-4 py-3 bg-surface-light border border-white/10 rounded-xl focus:border-purple-500 focus:outline-none"
+                                        />
+                                        <button
+                                            onClick={handleBarcodeSearch}
+                                            className="px-6 py-3 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-xl font-medium hover:opacity-90 transition-opacity"
+                                        >
+                                            Scan
+                                        </button>
+                                    </div>
+                                </div>
+
+                                {/* Inventory List */}
+                                <div className="dashboard-card bg-surface rounded-2xl p-6 border border-white/10">
+                                    <div className="flex justify-between items-center mb-6">
+                                        <h3 className="font-semibold text-lg">Inventory</h3>
+                                        <button
+                                            onClick={() => setShowAddItemModal(true)}
+                                            className="flex items-center gap-2 px-4 py-2 bg-green-500/20 text-green-400 rounded-xl text-sm font-medium hover:bg-green-500/30 transition-colors"
+                                        >
+                                            <PlusIcon />
+                                            Add Item
+                                        </button>
+                                    </div>
+                                    <div className="space-y-3 max-h-[500px] overflow-y-auto">
+                                        {inventory.map((item) => (
+                                            <div key={item.id} className="flex items-center justify-between p-4 bg-surface-light rounded-xl hover:bg-white/5 transition-colors">
+                                                <div className="flex-1">
+                                                    <p className="font-medium">{item.name}</p>
+                                                    <p className="text-text-secondary text-sm">
+                                                        ৳{item.price} • Stock: {item.stock} • {item.barcode}
+                                                    </p>
+                                                </div>
+                                                <div className="flex items-center gap-2">
+                                                    <button
+                                                        onClick={() => handleAddToCart(item)}
+                                                        className="px-3 py-2 bg-purple-500/20 text-purple-400 rounded-lg text-sm font-medium hover:bg-purple-500/30 transition-colors"
+                                                    >
+                                                        Add to Cart
+                                                    </button>
+                                                    <button
+                                                        onClick={() => handleRemoveItem(item.id)}
+                                                        className="p-2 bg-red-500/20 text-red-400 rounded-lg hover:bg-red-500/30 transition-colors"
+                                                    >
+                                                        <TrashIcon />
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                {/* Recent Orders */}
+                                <div className="dashboard-card bg-surface rounded-2xl p-6 border border-white/10">
+                                    <h3 className="font-semibold text-lg mb-6">Recent Orders</h3>
+                                    {orders.length === 0 ? (
+                                        <div className="text-center py-8 text-text-secondary">
+                                            No orders yet
+                                        </div>
+                                    ) : (
+                                        <div className="space-y-3">
+                                            {orders.slice(0, 5).map((order) => (
+                                                <div key={order.id} className="p-4 bg-surface-light rounded-xl">
+                                                    <div className="flex justify-between items-start mb-2">
+                                                        <div>
+                                                            <p className="font-medium">{order.customer.name}</p>
+                                                            <p className="text-text-secondary text-sm">{order.date}</p>
+                                                        </div>
+                                                        <span className="px-3 py-1 rounded-full text-xs font-medium text-green-400 bg-green-500/20">
+                                                            {order.status}
+                                                        </span>
+                                                    </div>
+                                                    <div className="text-sm text-text-secondary">
+                                                        {order.items.length} items • Total: ৳{order.total.toLocaleString()}
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+
+                            {/* Cart - Right Column */}
+                            <div className="space-y-6">
+                                {/* Customer Selection */}
+                                <div className="dashboard-card bg-surface rounded-2xl p-6 border border-white/10">
+                                    <h3 className="font-semibold text-lg mb-4">Select Customer</h3>
+                                    <select
+                                        value={selectedCustomer?.userId || ""}
+                                        onChange={(e) => {
+                                            const customer = allCustomers.find(c => c.userId === e.target.value);
+                                            setSelectedCustomer(customer || null);
+                                        }}
+                                        className="w-full px-4 py-3 bg-surface-light border border-white/10 rounded-xl focus:border-purple-500 focus:outline-none"
+                                    >
+                                        <option value="">Walk-in Customer</option>
+                                        {allCustomers.map((customer, index) => (
+                                            <option key={index} value={customer.userId}>
+                                                {customer.name} ({customer.phone || "N/A"})
+                                            </option>
+                                        ))}
+                                    </select>
+                                    {selectedCustomer && (
+                                        <div className="mt-4 p-3 bg-purple-500/10 rounded-xl">
+                                            <p className="text-sm"><strong>Credit Limit:</strong> ৳{selectedCustomer.creditLimit.toLocaleString()}</p>
+                                            <p className="text-sm"><strong>Current Baki:</strong> ৳{selectedCustomer.currentBaki.toLocaleString()}</p>
+                                            <p className="text-sm"><strong>Trust Score:</strong> <span className={getTrustColor(selectedCustomer.trustScore)}>{selectedCustomer.trustScore}%</span></p>
+                                        </div>
+                                    )}
+                                </div>
+
+                                {/* Cart */}
+                                <div className="dashboard-card bg-surface rounded-2xl p-6 border border-white/10">
+                                    <h3 className="font-semibold text-lg mb-4">Cart</h3>
+                                    {cart.length === 0 ? (
+                                        <div className="text-center py-8 text-text-secondary">
+                                            Cart is empty
+                                        </div>
+                                    ) : (
+                                        <>
+                                            <div className="space-y-3 mb-6 max-h-[300px] overflow-y-auto">
+                                                {cart.map((item) => (
+                                                    <div key={item.id} className="p-3 bg-surface-light rounded-xl">
+                                                        <div className="flex justify-between items-start mb-2">
+                                                            <p className="font-medium text-sm">{item.name}</p>
+                                                            <button
+                                                                onClick={() => handleRemoveFromCart(item.id)}
+                                                                className="text-red-400 hover:text-red-300"
+                                                            >
+                                                                <TrashIcon />
+                                                            </button>
+                                                        </div>
+                                                        <div className="flex items-center justify-between">
+                                                            <div className="flex items-center gap-2">
+                                                                <button
+                                                                    onClick={() => handleUpdateQuantity(item.id, -1)}
+                                                                    className="w-7 h-7 flex items-center justify-center bg-surface rounded-lg hover:bg-white/10"
+                                                                >
+                                                                    <MinusIcon />
+                                                                </button>
+                                                                <span className="w-8 text-center font-medium">{item.quantity}</span>
+                                                                <button
+                                                                    onClick={() => handleUpdateQuantity(item.id, 1)}
+                                                                    className="w-7 h-7 flex items-center justify-center bg-surface rounded-lg hover:bg-white/10"
+                                                                >
+                                                                    <PlusIcon />
+                                                                </button>
+                                                            </div>
+                                                            <p className="font-medium">৳{(item.price * item.quantity).toLocaleString()}</p>
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                            
+                                            <div className="pt-4 border-t border-white/10">
+                                                <div className="flex justify-between text-lg font-bold mb-4">
+                                                    <span>Total:</span>
+                                                    <span>৳{getCartTotal().toLocaleString()}</span>
+                                                </div>
+                                                <button
+                                                    onClick={handleCheckout}
+                                                    className="w-full py-3 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-xl font-medium hover:opacity-90 transition-opacity"
+                                                >
+                                                    Complete Sale
+                                                </button>
+                                            </div>
+                                        </>
+                                    )}
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -876,6 +1226,95 @@ export default function ShopDashboard() {
                             </button>
                             <button className="flex-1 py-3 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-xl font-medium hover:opacity-90 transition-opacity">
                                 Create Baki
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Add Item Modal */}
+            {showAddItemModal && (
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[100] p-4">
+                    <div className="bg-surface rounded-2xl p-6 w-full max-w-md border border-white/10">
+                        <div className="flex justify-between items-center mb-6">
+                            <h3 className="text-xl font-bold">Add New Item</h3>
+                            <button 
+                                onClick={() => setShowAddItemModal(false)}
+                                className="text-text-secondary hover:text-text transition-colors"
+                            >
+                                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </button>
+                        </div>
+                        <div className="space-y-4">
+                            <div>
+                                <label className="text-text-secondary text-sm block mb-2">Product Name</label>
+                                <input
+                                    type="text"
+                                    placeholder="e.g., Rice (1kg)"
+                                    value={newItem.name}
+                                    onChange={(e) => setNewItem({...newItem, name: e.target.value})}
+                                    className="w-full px-4 py-3 bg-surface-light border border-white/10 rounded-xl focus:border-purple-500 focus:outline-none"
+                                />
+                            </div>
+                            <div>
+                                <label className="text-text-secondary text-sm block mb-2">Barcode</label>
+                                <input
+                                    type="text"
+                                    placeholder="e.g., 8901234567890"
+                                    value={newItem.barcode}
+                                    onChange={(e) => setNewItem({...newItem, barcode: e.target.value})}
+                                    className="w-full px-4 py-3 bg-surface-light border border-white/10 rounded-xl focus:border-purple-500 focus:outline-none"
+                                />
+                            </div>
+                            <div>
+                                <label className="text-text-secondary text-sm block mb-2">Price (৳)</label>
+                                <input
+                                    type="number"
+                                    placeholder="Enter price"
+                                    value={newItem.price}
+                                    onChange={(e) => setNewItem({...newItem, price: e.target.value})}
+                                    className="w-full px-4 py-3 bg-surface-light border border-white/10 rounded-xl focus:border-purple-500 focus:outline-none"
+                                />
+                            </div>
+                            <div>
+                                <label className="text-text-secondary text-sm block mb-2">Initial Stock</label>
+                                <input
+                                    type="number"
+                                    placeholder="Enter stock quantity"
+                                    value={newItem.stock}
+                                    onChange={(e) => setNewItem({...newItem, stock: e.target.value})}
+                                    className="w-full px-4 py-3 bg-surface-light border border-white/10 rounded-xl focus:border-purple-500 focus:outline-none"
+                                />
+                            </div>
+                            <div>
+                                <label className="text-text-secondary text-sm block mb-2">Category</label>
+                                <select 
+                                    value={newItem.category}
+                                    onChange={(e) => setNewItem({...newItem, category: e.target.value})}
+                                    className="w-full px-4 py-3 bg-surface-light border border-white/10 rounded-xl focus:border-purple-500 focus:outline-none"
+                                >
+                                    <option value="grocery">Grocery</option>
+                                    <option value="pharmacy">Pharmacy</option>
+                                    <option value="electronics">Electronics</option>
+                                    <option value="clothing">Clothing</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div className="flex gap-3 mt-6">
+                            <button 
+                                onClick={() => setShowAddItemModal(false)}
+                                className="flex-1 py-3 bg-surface-light text-text-secondary rounded-xl font-medium hover:bg-white/10 transition-colors"
+                            >
+                                Cancel
+                            </button>
+                            <button 
+                                onClick={handleAddItem}
+                                className="flex-1 py-3 bg-gradient-to-r from-green-500 to-emerald-500 text-white rounded-xl font-medium hover:opacity-90 transition-opacity"
+                            >
+                                Add Item
                             </button>
                         </div>
                     </div>
