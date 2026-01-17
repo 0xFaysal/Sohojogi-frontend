@@ -296,13 +296,19 @@ export default function ShopDashboard() {
         
         setOrders([order, ...orders]);
         
-        // Update inventory
-        cart.forEach(cartItem => {
-            setInventory(inventory.map(item => 
-                item.id === cartItem.id 
-                    ? { ...item, stock: item.stock - cartItem.quantity }
-                    : item
-            ));
+        // Update inventory - fix race condition by using single state update
+        setInventory(prevInventory => {
+            const updatedInventory = [...prevInventory];
+            cart.forEach(cartItem => {
+                const itemIndex = updatedInventory.findIndex(item => item.id === cartItem.id);
+                if (itemIndex !== -1) {
+                    updatedInventory[itemIndex] = {
+                        ...updatedInventory[itemIndex],
+                        stock: updatedInventory[itemIndex].stock - cartItem.quantity
+                    };
+                }
+            });
+            return updatedInventory;
         });
         
         setCart([]);
