@@ -99,6 +99,7 @@ export default function ShopDashboard() {
     const [showAddItemModal, setShowAddItemModal] = useState(false);
     const [barcodeInput, setBarcodeInput] = useState("");
     const [selectedCustomer, setSelectedCustomer] = useState(null);
+    const [paymentType, setPaymentType] = useState("paid"); // "paid" or "baki" (debt)
     const containerRef = useRef(null);
 
     // Get shop data (first shop for demo)
@@ -183,15 +184,15 @@ export default function ShopDashboard() {
         customer.name.toLowerCase().includes(searchQuery.toLowerCase())
     );
 
-    // Sample transactions for demo
-    const allTransactions = [
+    // Transactions state - now managed as state to support POS transactions
+    const [allTransactions, setAllTransactions] = useState([
         { id: "txn_001", customerName: "Rahim Uddin", amount: 1500, type: "baki", status: "paid", date: "2024-12-20" },
         { id: "txn_002", customerName: "Fatima Begum", amount: 850, type: "baki", status: "pending", date: "2024-12-22" },
         { id: "txn_003", customerName: "Kamal Hossain", amount: 2500, type: "baki", status: "pending", date: "2024-12-25" },
         { id: "txn_004", customerName: "Salma Akter", amount: 800, type: "baki", status: "pending", date: "2024-12-26" },
         { id: "txn_005", customerName: "Rahim Uddin", amount: 2200, type: "baki", status: "paid", date: "2024-12-15" },
         { id: "txn_006", customerName: "Fatima Begum", amount: 1200, type: "baki", status: "paid", date: "2024-12-10" },
-    ];
+    ]);
 
     const getStatusColor = (status) => {
         switch (status) {
@@ -285,16 +286,29 @@ export default function ShopDashboard() {
         }
         
         const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+        const currentDate = new Date().toISOString().split('T')[0];
+        
         const order = {
             id: `order_${Date.now()}`,
             customer: selectedCustomer,
             items: cart,
             total,
-            date: new Date().toISOString().split('T')[0],
+            date: currentDate,
             status: "completed"
         };
         
         setOrders([order, ...orders]);
+        
+        // Add transaction to transactions list
+        const newTransaction = {
+            id: `txn_${Date.now()}`,
+            customerName: selectedCustomer.name,
+            amount: total,
+            type: paymentType === "paid" ? "sale" : "baki",
+            status: paymentType,
+            date: currentDate
+        };
+        setAllTransactions([newTransaction, ...allTransactions]);
         
         // Update inventory - fix race condition by using single state update
         setInventory(prevInventory => {
@@ -313,7 +327,8 @@ export default function ShopDashboard() {
         
         setCart([]);
         setSelectedCustomer(null);
-        alert("Order completed successfully!");
+        setPaymentType("paid"); // Reset to default
+        alert(`Order completed successfully! Transaction added as ${paymentType === "paid" ? "Paid" : "Debt (Baki)"}.`);
     };
 
     const getCartTotal = () => {
@@ -802,6 +817,33 @@ export default function ShopDashboard() {
                                             </div>
                                             
                                             <div className="pt-4 border-t border-white/10">
+                                                {/* Payment Type Selector */}
+                                                <div className="mb-4">
+                                                    <label className="text-text-secondary text-sm block mb-2">Payment Type</label>
+                                                    <div className="flex gap-2">
+                                                        <button
+                                                            onClick={() => setPaymentType("paid")}
+                                                            className={`flex-1 py-2 px-4 rounded-xl text-sm font-medium transition-all ${
+                                                                paymentType === "paid"
+                                                                    ? "bg-green-500/20 text-green-400 border border-green-500/30"
+                                                                    : "bg-surface-light text-text-secondary hover:bg-white/10"
+                                                            }`}
+                                                        >
+                                                            💵 Paid
+                                                        </button>
+                                                        <button
+                                                            onClick={() => setPaymentType("pending")}
+                                                            className={`flex-1 py-2 px-4 rounded-xl text-sm font-medium transition-all ${
+                                                                paymentType === "pending"
+                                                                    ? "bg-yellow-500/20 text-yellow-400 border border-yellow-500/30"
+                                                                    : "bg-surface-light text-text-secondary hover:bg-white/10"
+                                                            }`}
+                                                        >
+                                                            📝 Debt (Baki)
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                                
                                                 <div className="flex justify-between text-lg font-bold mb-4">
                                                     <span>Total:</span>
                                                     <span>৳{getCartTotal().toLocaleString()}</span>
