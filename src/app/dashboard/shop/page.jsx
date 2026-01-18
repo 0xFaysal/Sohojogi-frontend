@@ -68,14 +68,64 @@ const PhoneIcon = () => (
     </svg>
 );
 
+const POSIcon = () => (
+    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+    </svg>
+);
+
+const BarcodeIcon = () => (
+    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+    </svg>
+);
+
+const TrashIcon = () => (
+    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+    </svg>
+);
+
+const MinusIcon = () => (
+    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 12H4" />
+    </svg>
+);
+
 export default function ShopDashboard() {
     const [activeTab, setActiveTab] = useState("overview");
     const [searchQuery, setSearchQuery] = useState("");
     const [showNewBakiModal, setShowNewBakiModal] = useState(false);
+    const [showAddItemModal, setShowAddItemModal] = useState(false);
+    const [barcodeInput, setBarcodeInput] = useState("");
+    const [selectedCustomer, setSelectedCustomer] = useState(null);
+    const [paymentType, setPaymentType] = useState("paid"); // "paid" or "baki" (debt)
     const containerRef = useRef(null);
 
     // Get shop data (first shop for demo)
     const shop = dummyData.shops[0];
+
+    // POS State
+    const [inventory, setInventory] = useState([
+        { id: "prod_001", name: "Rice (1kg)", barcode: "8901234567890", price: 85, stock: 150, category: "grocery" },
+        { id: "prod_002", name: "Dal (500g)", barcode: "8901234567891", price: 120, stock: 80, category: "grocery" },
+        { id: "prod_003", name: "Cooking Oil (1L)", barcode: "8901234567892", price: 185, stock: 50, category: "grocery" },
+        { id: "prod_004", name: "Bread", barcode: "8901234567893", price: 40, stock: 30, category: "grocery" },
+        { id: "prod_005", name: "Milk (1L)", barcode: "8901234567894", price: 65, stock: 25, category: "grocery" },
+        { id: "prod_006", name: "Eggs (12 pcs)", barcode: "8901234567895", price: 140, stock: 40, category: "grocery" },
+        { id: "prod_007", name: "Sugar (1kg)", barcode: "8901234567896", price: 95, stock: 60, category: "grocery" },
+        { id: "prod_008", name: "Salt (1kg)", barcode: "8901234567897", price: 30, stock: 100, category: "grocery" },
+    ]);
+
+    const [cart, setCart] = useState([]);
+    const [orders, setOrders] = useState([]);
+    const [newItem, setNewItem] = useState({
+        name: "",
+        barcode: "",
+        price: "",
+        stock: "",
+        category: "grocery"
+    });
 
     // Animation
     useGSAP(() => {
@@ -88,6 +138,7 @@ export default function ShopDashboard() {
 
     const tabs = [
         { id: "overview", label: "Overview", icon: DashboardIcon },
+        { id: "pos", label: "POS System", icon: POSIcon },
         { id: "customers", label: "Customers", icon: CustomersIcon },
         { id: "transactions", label: "Transactions", icon: TransactionsIcon },
         { id: "baki", label: "Baki Management", icon: BakiIcon },
@@ -133,15 +184,15 @@ export default function ShopDashboard() {
         customer.name.toLowerCase().includes(searchQuery.toLowerCase())
     );
 
-    // Sample transactions for demo
-    const allTransactions = [
+    // Transactions state - now managed as state to support POS transactions
+    const [allTransactions, setAllTransactions] = useState([
         { id: "txn_001", customerName: "Rahim Uddin", amount: 1500, type: "baki", status: "paid", date: "2024-12-20" },
         { id: "txn_002", customerName: "Fatima Begum", amount: 850, type: "baki", status: "pending", date: "2024-12-22" },
         { id: "txn_003", customerName: "Kamal Hossain", amount: 2500, type: "baki", status: "pending", date: "2024-12-25" },
         { id: "txn_004", customerName: "Salma Akter", amount: 800, type: "baki", status: "pending", date: "2024-12-26" },
         { id: "txn_005", customerName: "Rahim Uddin", amount: 2200, type: "baki", status: "paid", date: "2024-12-15" },
         { id: "txn_006", customerName: "Fatima Begum", amount: 1200, type: "baki", status: "paid", date: "2024-12-10" },
-    ];
+    ]);
 
     const getStatusColor = (status) => {
         switch (status) {
@@ -158,6 +209,132 @@ export default function ShopDashboard() {
         return "text-red-400";
     };
 
+    // POS Functions
+    const handleAddItem = () => {
+        if (!newItem.name || !newItem.barcode || !newItem.price || !newItem.stock) {
+            alert("Please fill all fields");
+            return;
+        }
+        const item = {
+            id: `prod_${Date.now()}`,
+            ...newItem,
+            price: parseFloat(newItem.price),
+            stock: parseInt(newItem.stock)
+        };
+        setInventory([...inventory, item]);
+        setNewItem({ name: "", barcode: "", price: "", stock: "", category: "grocery" });
+        setShowAddItemModal(false);
+    };
+
+    const handleRemoveItem = (itemId) => {
+        setInventory(inventory.filter(item => item.id !== itemId));
+    };
+
+    const handleBarcodeSearch = () => {
+        if (!barcodeInput) return;
+        const item = inventory.find(i => i.barcode === barcodeInput);
+        if (item) {
+            handleAddToCart(item);
+            setBarcodeInput("");
+        } else {
+            alert("Product not found with this barcode");
+        }
+    };
+
+    const handleAddToCart = (item) => {
+        const existing = cart.find(c => c.id === item.id);
+        if (existing) {
+            if (existing.quantity >= item.stock) {
+                alert("Not enough stock");
+                return;
+            }
+            setCart(cart.map(c => 
+                c.id === item.id ? { ...c, quantity: c.quantity + 1 } : c
+            ));
+        } else {
+            setCart([...cart, { ...item, quantity: 1 }]);
+        }
+    };
+
+    const handleRemoveFromCart = (itemId) => {
+        setCart(cart.filter(c => c.id !== itemId));
+    };
+
+    const handleUpdateQuantity = (itemId, delta) => {
+        setCart(cart.map(c => {
+            if (c.id === itemId) {
+                const newQty = c.quantity + delta;
+                if (newQty < 1) return c;
+                if (newQty > c.stock) {
+                    alert("Not enough stock");
+                    return c;
+                }
+                return { ...c, quantity: newQty };
+            }
+            return c;
+        }));
+    };
+
+    const handleCheckout = () => {
+        if (cart.length === 0) {
+            alert("Cart is empty");
+            return;
+        }
+        if (!selectedCustomer) {
+            alert("Please select a customer");
+            return;
+        }
+        
+        const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+        const currentDate = new Date().toISOString().split('T')[0];
+        
+        const order = {
+            id: `order_${Date.now()}`,
+            customer: selectedCustomer,
+            items: cart,
+            total,
+            date: currentDate,
+            status: "completed"
+        };
+        
+        setOrders([order, ...orders]);
+        
+        // Add transaction to transactions list
+        const newTransaction = {
+            id: `txn_${Date.now()}`,
+            customerName: selectedCustomer.name,
+            amount: total,
+            type: paymentType === "paid" ? "sale" : "baki",
+            status: paymentType,
+            date: currentDate
+        };
+        setAllTransactions([newTransaction, ...allTransactions]);
+        
+        // Update inventory - fix race condition by using single state update
+        setInventory(prevInventory => {
+            const updatedInventory = [...prevInventory];
+            cart.forEach(cartItem => {
+                const itemIndex = updatedInventory.findIndex(item => item.id === cartItem.id);
+                if (itemIndex !== -1) {
+                    updatedInventory[itemIndex] = {
+                        ...updatedInventory[itemIndex],
+                        stock: updatedInventory[itemIndex].stock - cartItem.quantity
+                    };
+                }
+            });
+            return updatedInventory;
+        });
+        
+        setCart([]);
+        setSelectedCustomer(null);
+        setPaymentType("paid"); // Reset to default
+        alert(`Order completed successfully! Transaction added as ${paymentType === "paid" ? "Paid" : "Debt (Baki)"}.`);
+    };
+
+    const getCartTotal = () => {
+        return cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+    };
+
     return (
         <div ref={containerRef} className="min-h-screen bg-background text-text">
             {/* Sidebar - Desktop */}
@@ -165,7 +342,7 @@ export default function ShopDashboard() {
                 {/* Shop Logo & Name */}
                 <div className="p-6 border-b border-white/10">
                     <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 rounded-xl bg-linear-to-br from-purple-500 to-pink-500 flex items-center justify-center text-2xl">
+                        <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-2xl">
                             {getCategoryEmoji(shop.category)}
                         </div>
                         <div>
@@ -183,7 +360,7 @@ export default function ShopDashboard() {
                             onClick={() => setActiveTab(tab.id)}
                             className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 ${
                                 activeTab === tab.id
-                                    ? "bg-linear-to-r from-purple-500/20 to-pink-500/20 text-purple-400 border border-purple-500/30"
+                                    ? "bg-gradient-to-r from-purple-500/20 to-pink-500/20 text-purple-400 border border-purple-500/30"
                                     : "text-text-secondary hover:bg-white/5 hover:text-text"
                             }`}
                         >
@@ -197,7 +374,7 @@ export default function ShopDashboard() {
                 <div className="p-4 border-t border-white/10">
                     <button 
                         onClick={() => setShowNewBakiModal(true)}
-                        className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-linear-to-r from-purple-500 to-pink-500 text-white rounded-xl font-medium hover:opacity-90 transition-opacity"
+                        className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-xl font-medium hover:opacity-90 transition-opacity"
                     >
                         <PlusIcon />
                         <span>New Baki</span>
@@ -219,7 +396,7 @@ export default function ShopDashboard() {
             {/* Mobile Header */}
             <header className="lg:hidden fixed top-0 left-0 right-0 h-16 bg-surface border-b border-white/10 flex items-center justify-between px-4 z-50">
                 <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-linear-to-br from-purple-500 to-pink-500 flex items-center justify-center text-xl">
+                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-xl">
                         {getCategoryEmoji(shop.category)}
                     </div>
                     <span className="font-bold">{shop.shopName}</span>
@@ -270,13 +447,15 @@ export default function ShopDashboard() {
                     <div>
                         <h1 className="text-2xl lg:text-3xl font-bold">
                             {activeTab === "overview" && "Dashboard Overview"}
+                            {activeTab === "pos" && "POS System"}
                             {activeTab === "customers" && "Customer Management"}
                             {activeTab === "transactions" && "Transaction History"}
                             {activeTab === "baki" && "Baki Management"}
                             {activeTab === "settings" && "Shop Settings"}
                         </h1>
                         <p className="text-text-secondary">
-                            Manage your shop&apos;s credit system efficiently.
+                            {activeTab === "pos" && "Manage inventory, process sales, and handle orders."}
+                            {activeTab !== "pos" && "Manage your shop's credit system efficiently."}
                         </p>
                     </div>
                     <div className="hidden lg:flex items-center gap-4">
@@ -288,7 +467,7 @@ export default function ShopDashboard() {
                         </button>
                         <button 
                             onClick={() => setShowNewBakiModal(true)}
-                            className="flex items-center gap-2 px-4 py-2 bg-linear-to-r from-purple-500 to-pink-500 text-white rounded-xl font-medium hover:opacity-90 transition-opacity"
+                            className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-xl font-medium hover:opacity-90 transition-opacity"
                         >
                             <PlusIcon />
                             <span>New Baki</span>
@@ -359,7 +538,7 @@ export default function ShopDashboard() {
                                         </div>
                                         <div className="h-3 bg-surface-light rounded-full overflow-hidden">
                                             <div 
-                                                className="h-full bg-linear-to-r from-green-500 to-emerald-500 rounded-full"
+                                                className="h-full bg-gradient-to-r from-green-500 to-emerald-500 rounded-full"
                                                 style={{ width: `${(shop.collectedBaki / (shop.collectedBaki + shop.pendingBaki)) * 100}%` }}
                                             />
                                         </div>
@@ -371,7 +550,7 @@ export default function ShopDashboard() {
                                         </div>
                                         <div className="h-3 bg-surface-light rounded-full overflow-hidden">
                                             <div 
-                                                className="h-full bg-linear-to-r from-yellow-500 to-orange-500 rounded-full"
+                                                className="h-full bg-gradient-to-r from-yellow-500 to-orange-500 rounded-full"
                                                 style={{ width: `${(shop.pendingBaki / (shop.collectedBaki + shop.pendingBaki)) * 100}%` }}
                                             />
                                         </div>
@@ -402,7 +581,7 @@ export default function ShopDashboard() {
                                     {allCustomers.slice(0, 4).map((customer, index) => (
                                         <div key={index} className="flex items-center justify-between p-3 bg-surface-light rounded-xl">
                                             <div className="flex items-center gap-3">
-                                                <div className="w-10 h-10 rounded-full bg-linear-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white font-bold">
+                                                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white font-bold">
                                                     {customer.name.charAt(0)}
                                                 </div>
                                                 <div>
@@ -465,6 +644,225 @@ export default function ShopDashboard() {
                     </div>
                 )}
 
+                {/* POS System Tab */}
+                {activeTab === "pos" && (
+                    <div className="space-y-6">
+                        <div className="grid lg:grid-cols-3 gap-6">
+                            {/* Inventory Management - Left Column */}
+                            <div className="lg:col-span-2 space-y-6">
+                                {/* Barcode Scanner */}
+                                <div className="dashboard-card bg-surface rounded-2xl p-6 border border-white/10">
+                                    <h3 className="font-semibold text-lg mb-4 flex items-center gap-2">
+                                        <BarcodeIcon />
+                                        Scan Barcode
+                                    </h3>
+                                    <div className="flex gap-3">
+                                        <input
+                                            type="text"
+                                            value={barcodeInput}
+                                            onChange={(e) => setBarcodeInput(e.target.value)}
+                                            onKeyPress={(e) => e.key === 'Enter' && handleBarcodeSearch()}
+                                            placeholder="Scan or enter barcode..."
+                                            className="flex-1 px-4 py-3 bg-surface-light border border-white/10 rounded-xl focus:border-purple-500 focus:outline-none"
+                                        />
+                                        <button
+                                            onClick={handleBarcodeSearch}
+                                            className="px-6 py-3 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-xl font-medium hover:opacity-90 transition-opacity"
+                                        >
+                                            Scan
+                                        </button>
+                                    </div>
+                                </div>
+
+                                {/* Inventory List */}
+                                <div className="dashboard-card bg-surface rounded-2xl p-6 border border-white/10">
+                                    <div className="flex justify-between items-center mb-6">
+                                        <h3 className="font-semibold text-lg">Inventory</h3>
+                                        <button
+                                            onClick={() => setShowAddItemModal(true)}
+                                            className="flex items-center gap-2 px-4 py-2 bg-green-500/20 text-green-400 rounded-xl text-sm font-medium hover:bg-green-500/30 transition-colors"
+                                        >
+                                            <PlusIcon />
+                                            Add Item
+                                        </button>
+                                    </div>
+                                    <div className="space-y-3 max-h-[500px] overflow-y-auto">
+                                        {inventory.map((item) => (
+                                            <div key={item.id} className="flex items-center justify-between p-4 bg-surface-light rounded-xl hover:bg-white/5 transition-colors">
+                                                <div className="flex-1">
+                                                    <p className="font-medium">{item.name}</p>
+                                                    <p className="text-text-secondary text-sm">
+                                                        ৳{item.price} • Stock: {item.stock} • {item.barcode}
+                                                    </p>
+                                                </div>
+                                                <div className="flex items-center gap-2">
+                                                    <button
+                                                        onClick={() => handleAddToCart(item)}
+                                                        className="px-3 py-2 bg-purple-500/20 text-purple-400 rounded-lg text-sm font-medium hover:bg-purple-500/30 transition-colors"
+                                                    >
+                                                        Add to Cart
+                                                    </button>
+                                                    <button
+                                                        onClick={() => handleRemoveItem(item.id)}
+                                                        className="p-2 bg-red-500/20 text-red-400 rounded-lg hover:bg-red-500/30 transition-colors"
+                                                    >
+                                                        <TrashIcon />
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                {/* Recent Orders */}
+                                <div className="dashboard-card bg-surface rounded-2xl p-6 border border-white/10">
+                                    <h3 className="font-semibold text-lg mb-6">Recent Orders</h3>
+                                    {orders.length === 0 ? (
+                                        <div className="text-center py-8 text-text-secondary">
+                                            No orders yet
+                                        </div>
+                                    ) : (
+                                        <div className="space-y-3">
+                                            {orders.slice(0, 5).map((order) => (
+                                                <div key={order.id} className="p-4 bg-surface-light rounded-xl">
+                                                    <div className="flex justify-between items-start mb-2">
+                                                        <div>
+                                                            <p className="font-medium">{order.customer.name}</p>
+                                                            <p className="text-text-secondary text-sm">{order.date}</p>
+                                                        </div>
+                                                        <span className="px-3 py-1 rounded-full text-xs font-medium text-green-400 bg-green-500/20">
+                                                            {order.status}
+                                                        </span>
+                                                    </div>
+                                                    <div className="text-sm text-text-secondary">
+                                                        {order.items.length} items • Total: ৳{order.total.toLocaleString()}
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+
+                            {/* Cart - Right Column */}
+                            <div className="space-y-6">
+                                {/* Customer Selection */}
+                                <div className="dashboard-card bg-surface rounded-2xl p-6 border border-white/10">
+                                    <h3 className="font-semibold text-lg mb-4">Select Customer</h3>
+                                    <select
+                                        value={selectedCustomer?.userId || ""}
+                                        onChange={(e) => {
+                                            const customer = allCustomers.find(c => c.userId === e.target.value);
+                                            setSelectedCustomer(customer || null);
+                                        }}
+                                        className="w-full px-4 py-3 bg-surface-light border border-white/10 rounded-xl focus:border-purple-500 focus:outline-none"
+                                    >
+                                        <option value="">Walk-in Customer</option>
+                                        {allCustomers.map((customer, index) => (
+                                            <option key={index} value={customer.userId}>
+                                                {customer.name} ({customer.phone || "N/A"})
+                                            </option>
+                                        ))}
+                                    </select>
+                                    {selectedCustomer && (
+                                        <div className="mt-4 p-3 bg-purple-500/10 rounded-xl">
+                                            <p className="text-sm"><strong>Credit Limit:</strong> ৳{selectedCustomer.creditLimit.toLocaleString()}</p>
+                                            <p className="text-sm"><strong>Current Baki:</strong> ৳{selectedCustomer.currentBaki.toLocaleString()}</p>
+                                            <p className="text-sm"><strong>Trust Score:</strong> <span className={getTrustColor(selectedCustomer.trustScore)}>{selectedCustomer.trustScore}%</span></p>
+                                        </div>
+                                    )}
+                                </div>
+
+                                {/* Cart */}
+                                <div className="dashboard-card bg-surface rounded-2xl p-6 border border-white/10">
+                                    <h3 className="font-semibold text-lg mb-4">Cart</h3>
+                                    {cart.length === 0 ? (
+                                        <div className="text-center py-8 text-text-secondary">
+                                            Cart is empty
+                                        </div>
+                                    ) : (
+                                        <>
+                                            <div className="space-y-3 mb-6 max-h-[300px] overflow-y-auto">
+                                                {cart.map((item) => (
+                                                    <div key={item.id} className="p-3 bg-surface-light rounded-xl">
+                                                        <div className="flex justify-between items-start mb-2">
+                                                            <p className="font-medium text-sm">{item.name}</p>
+                                                            <button
+                                                                onClick={() => handleRemoveFromCart(item.id)}
+                                                                className="text-red-400 hover:text-red-300"
+                                                            >
+                                                                <TrashIcon />
+                                                            </button>
+                                                        </div>
+                                                        <div className="flex items-center justify-between">
+                                                            <div className="flex items-center gap-2">
+                                                                <button
+                                                                    onClick={() => handleUpdateQuantity(item.id, -1)}
+                                                                    className="w-7 h-7 flex items-center justify-center bg-surface rounded-lg hover:bg-white/10"
+                                                                >
+                                                                    <MinusIcon />
+                                                                </button>
+                                                                <span className="w-8 text-center font-medium">{item.quantity}</span>
+                                                                <button
+                                                                    onClick={() => handleUpdateQuantity(item.id, 1)}
+                                                                    className="w-7 h-7 flex items-center justify-center bg-surface rounded-lg hover:bg-white/10"
+                                                                >
+                                                                    <PlusIcon />
+                                                                </button>
+                                                            </div>
+                                                            <p className="font-medium">৳{(item.price * item.quantity).toLocaleString()}</p>
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                            
+                                            <div className="pt-4 border-t border-white/10">
+                                                {/* Payment Type Selector */}
+                                                <div className="mb-4">
+                                                    <label className="text-text-secondary text-sm block mb-2">Payment Type</label>
+                                                    <div className="flex gap-2">
+                                                        <button
+                                                            onClick={() => setPaymentType("paid")}
+                                                            className={`flex-1 py-2 px-4 rounded-xl text-sm font-medium transition-all ${
+                                                                paymentType === "paid"
+                                                                    ? "bg-green-500/20 text-green-400 border border-green-500/30"
+                                                                    : "bg-surface-light text-text-secondary hover:bg-white/10"
+                                                            }`}
+                                                        >
+                                                            💵 Paid
+                                                        </button>
+                                                        <button
+                                                            onClick={() => setPaymentType("pending")}
+                                                            className={`flex-1 py-2 px-4 rounded-xl text-sm font-medium transition-all ${
+                                                                paymentType === "pending"
+                                                                    ? "bg-yellow-500/20 text-yellow-400 border border-yellow-500/30"
+                                                                    : "bg-surface-light text-text-secondary hover:bg-white/10"
+                                                            }`}
+                                                        >
+                                                            📝 Debt (Baki)
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                                
+                                                <div className="flex justify-between text-lg font-bold mb-4">
+                                                    <span>Total:</span>
+                                                    <span>৳{getCartTotal().toLocaleString()}</span>
+                                                </div>
+                                                <button
+                                                    onClick={handleCheckout}
+                                                    className="w-full py-3 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-xl font-medium hover:opacity-90 transition-opacity"
+                                                >
+                                                    Complete Sale
+                                                </button>
+                                            </div>
+                                        </>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
                 {/* Customers Tab */}
                 {activeTab === "customers" && (
                     <div className="space-y-6">
@@ -494,7 +892,7 @@ export default function ShopDashboard() {
                                 <div key={index} className="dashboard-card bg-surface rounded-2xl p-5 border border-white/10">
                                     <div className="flex items-start justify-between mb-4">
                                         <div className="flex items-center gap-3">
-                                            <div className="w-12 h-12 rounded-full bg-linear-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white font-bold text-lg">
+                                            <div className="w-12 h-12 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white font-bold text-lg">
                                                 {customer.name.charAt(0)}
                                             </div>
                                             <div>
@@ -634,7 +1032,7 @@ export default function ShopDashboard() {
                                 {allCustomers.filter(c => c.currentBaki > 0).map((customer, index) => (
                                     <div key={index} className="flex items-center justify-between p-4 bg-surface-light rounded-xl">
                                         <div className="flex items-center gap-4">
-                                            <div className="w-12 h-12 rounded-full bg-linear-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white font-bold">
+                                            <div className="w-12 h-12 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white font-bold">
                                                 {customer.name.charAt(0)}
                                             </div>
                                             <div>
@@ -677,7 +1075,7 @@ export default function ShopDashboard() {
                             <h3 className="font-semibold text-lg mb-6">Shop Profile</h3>
                             <div className="flex flex-col lg:flex-row gap-8">
                                 <div className="flex flex-col items-center">
-                                    <div className="w-24 h-24 rounded-2xl bg-linear-to-br from-purple-500 to-pink-500 flex items-center justify-center text-4xl mb-4">
+                                    <div className="w-24 h-24 rounded-2xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-4xl mb-4">
                                         {getCategoryEmoji(shop.category)}
                                     </div>
                                     <button className="text-purple-400 text-sm font-medium hover:underline">
@@ -728,7 +1126,7 @@ export default function ShopDashboard() {
                                 </div>
                             </div>
                             <div className="flex justify-end mt-6 pt-6 border-t border-white/10">
-                                <button className="px-6 py-2 bg-linear-to-r from-purple-500 to-pink-500 text-white rounded-xl font-medium hover:opacity-90 transition-opacity">
+                                <button className="px-6 py-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-xl font-medium hover:opacity-90 transition-opacity">
                                     Save Changes
                                 </button>
                             </div>
@@ -788,7 +1186,7 @@ export default function ShopDashboard() {
                                     </div>
                                     <label className="relative inline-flex items-center cursor-pointer">
                                         <input type="checkbox" className="sr-only peer" defaultChecked />
-                                        <div className="w-11 h-6 bg-surface-light peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-500"></div>
+                                        <div className="w-11 h-6 bg-surface-light peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-500"></div>
                                     </label>
                                 </div>
                                 <div className="flex items-center justify-between p-4 bg-surface-light rounded-xl">
@@ -798,7 +1196,7 @@ export default function ShopDashboard() {
                                     </div>
                                     <label className="relative inline-flex items-center cursor-pointer">
                                         <input type="checkbox" className="sr-only peer" defaultChecked />
-                                        <div className="w-11 h-6 bg-surface-light peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-500"></div>
+                                        <div className="w-11 h-6 bg-surface-light peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-500"></div>
                                     </label>
                                 </div>
                                 <div className="flex items-center justify-between p-4 bg-surface-light rounded-xl">
@@ -820,7 +1218,7 @@ export default function ShopDashboard() {
 
             {/* New Baki Modal */}
             {showNewBakiModal && (
-                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-100 p-4">
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[100] p-4">
                     <div className="bg-surface rounded-2xl p-6 w-full max-w-md border border-white/10">
                         <div className="flex justify-between items-center mb-6">
                             <h3 className="text-xl font-bold">Create New Baki</h3>
@@ -874,8 +1272,97 @@ export default function ShopDashboard() {
                             >
                                 Cancel
                             </button>
-                            <button className="flex-1 py-3 bg-linear-to-r from-purple-500 to-pink-500 text-white rounded-xl font-medium hover:opacity-90 transition-opacity">
+                            <button className="flex-1 py-3 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-xl font-medium hover:opacity-90 transition-opacity">
                                 Create Baki
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Add Item Modal */}
+            {showAddItemModal && (
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[100] p-4">
+                    <div className="bg-surface rounded-2xl p-6 w-full max-w-md border border-white/10">
+                        <div className="flex justify-between items-center mb-6">
+                            <h3 className="text-xl font-bold">Add New Item</h3>
+                            <button 
+                                onClick={() => setShowAddItemModal(false)}
+                                className="text-text-secondary hover:text-text transition-colors"
+                            >
+                                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </button>
+                        </div>
+                        <div className="space-y-4">
+                            <div>
+                                <label className="text-text-secondary text-sm block mb-2">Product Name</label>
+                                <input
+                                    type="text"
+                                    placeholder="e.g., Rice (1kg)"
+                                    value={newItem.name}
+                                    onChange={(e) => setNewItem({...newItem, name: e.target.value})}
+                                    className="w-full px-4 py-3 bg-surface-light border border-white/10 rounded-xl focus:border-purple-500 focus:outline-none"
+                                />
+                            </div>
+                            <div>
+                                <label className="text-text-secondary text-sm block mb-2">Barcode</label>
+                                <input
+                                    type="text"
+                                    placeholder="e.g., 8901234567890"
+                                    value={newItem.barcode}
+                                    onChange={(e) => setNewItem({...newItem, barcode: e.target.value})}
+                                    className="w-full px-4 py-3 bg-surface-light border border-white/10 rounded-xl focus:border-purple-500 focus:outline-none"
+                                />
+                            </div>
+                            <div>
+                                <label className="text-text-secondary text-sm block mb-2">Price (৳)</label>
+                                <input
+                                    type="number"
+                                    placeholder="Enter price"
+                                    value={newItem.price}
+                                    onChange={(e) => setNewItem({...newItem, price: e.target.value})}
+                                    className="w-full px-4 py-3 bg-surface-light border border-white/10 rounded-xl focus:border-purple-500 focus:outline-none"
+                                />
+                            </div>
+                            <div>
+                                <label className="text-text-secondary text-sm block mb-2">Initial Stock</label>
+                                <input
+                                    type="number"
+                                    placeholder="Enter stock quantity"
+                                    value={newItem.stock}
+                                    onChange={(e) => setNewItem({...newItem, stock: e.target.value})}
+                                    className="w-full px-4 py-3 bg-surface-light border border-white/10 rounded-xl focus:border-purple-500 focus:outline-none"
+                                />
+                            </div>
+                            <div>
+                                <label className="text-text-secondary text-sm block mb-2">Category</label>
+                                <select 
+                                    value={newItem.category}
+                                    onChange={(e) => setNewItem({...newItem, category: e.target.value})}
+                                    className="w-full px-4 py-3 bg-surface-light border border-white/10 rounded-xl focus:border-purple-500 focus:outline-none"
+                                >
+                                    <option value="grocery">Grocery</option>
+                                    <option value="pharmacy">Pharmacy</option>
+                                    <option value="electronics">Electronics</option>
+                                    <option value="clothing">Clothing</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div className="flex gap-3 mt-6">
+                            <button 
+                                onClick={() => setShowAddItemModal(false)}
+                                className="flex-1 py-3 bg-surface-light text-text-secondary rounded-xl font-medium hover:bg-white/10 transition-colors"
+                            >
+                                Cancel
+                            </button>
+                            <button 
+                                onClick={handleAddItem}
+                                className="flex-1 py-3 bg-gradient-to-r from-green-500 to-emerald-500 text-white rounded-xl font-medium hover:opacity-90 transition-opacity"
+                            >
+                                Add Item
                             </button>
                         </div>
                     </div>
