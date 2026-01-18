@@ -143,24 +143,6 @@ export default function UserDashboard() {
                     </div>
                 </div>
 
-                {/* Mobile Tabs */}
-                <div className="lg:hidden mb-6 flex gap-2 overflow-x-auto pb-2">
-                    {tabs.map((tab) => (
-                        <button
-                            key={tab.id}
-                            onClick={() => setActiveTab(tab.id)}
-                            className={`flex items-center gap-2 px-4 py-2 rounded-full whitespace-nowrap transition-all ${
-                                activeTab === tab.id
-                                    ? "bg-gradient-to-r from-purple-500 to-pink-500 text-white"
-                                    : "bg-surface border border-border text-text-secondary"
-                            }`}
-                        >
-                            <span>{tab.icon}</span>
-                            <span className="text-sm font-medium">{tab.label}</span>
-                        </button>
-                    ))}
-                </div>
-
                 {/* Overview Tab */}
                 {activeTab === "overview" && (
                     <div className="space-y-6">
