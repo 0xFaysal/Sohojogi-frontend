@@ -115,8 +115,24 @@ export default function UserDashboard() {
                 </div>
             </aside>
 
+            {/* Mobile Bottom Navigation */}
+            <div className="lg:hidden fixed bottom-0 left-0 right-0 h-16 bg-surface border-t border-border flex items-center justify-around z-50">
+                {tabs.map((tab) => (
+                    <button
+                        key={tab.id}
+                        onClick={() => setActiveTab(tab.id)}
+                        className={`flex flex-col items-center gap-1 px-3 py-2 rounded-lg transition-all ${
+                            activeTab === tab.id ? "text-purple-400" : "text-text-secondary"
+                        }`}
+                    >
+                        <span className="text-xl">{tab.icon}</span>
+                        <span className="text-xs">{tab.label}</span>
+                    </button>
+                ))}
+            </div>
+
             {/* Main Content */}
-            <main className="lg:ml-64 p-6 lg:p-8">
+            <main className="lg:ml-64 p-6 lg:p-8 pb-24 lg:pb-8">
                 {/* Mobile Header */}
                 <div className="lg:hidden mb-6 flex items-center justify-between">
                     <Logo />
