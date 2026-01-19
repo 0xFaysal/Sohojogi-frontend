@@ -1,59 +1,96 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
-import { useSearchParams, useRouter } from "next/navigation";
+import {Suspense, useState, useRef, useEffect} from "react";
+import {useSearchParams, useRouter} from "next/navigation";
 import Link from "next/link";
 import gsap from "gsap";
-import { useGSAP } from "@gsap/react";
+import {useGSAP} from "@gsap/react";
 import dummyData from "@/data/dummyData.json";
-import { useChatStore } from "@/store/chatStore";
+import {useChatStore} from "@/store/chatStore";
 
 gsap.registerPlugin(useGSAP);
 
 // Icons
 const BackIcon = () => (
-    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+    <svg
+        className='w-5 h-5'
+        fill='none'
+        stroke='currentColor'
+        viewBox='0 0 24 24'
+    >
+        <path
+            strokeLinecap='round'
+            strokeLinejoin='round'
+            strokeWidth={2}
+            d='M15 19l-7-7 7-7'
+        />
     </svg>
 );
 
 const SendIcon = () => (
-    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+    <svg
+        className='w-5 h-5'
+        fill='none'
+        stroke='currentColor'
+        viewBox='0 0 24 24'
+    >
+        <path
+            strokeLinecap='round'
+            strokeLinejoin='round'
+            strokeWidth={2}
+            d='M12 19l9 2-9-18-9 18 9-2zm0 0v-8'
+        />
     </svg>
 );
 
 const SearchIcon = () => (
-    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+    <svg
+        className='w-5 h-5'
+        fill='none'
+        stroke='currentColor'
+        viewBox='0 0 24 24'
+    >
+        <path
+            strokeLinecap='round'
+            strokeLinejoin='round'
+            strokeWidth={2}
+            d='M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z'
+        />
     </svg>
 );
 
 // Message Bubble Component
-const MessageBubble = ({ message, isOwn, senderName }) => {
+const MessageBubble = ({message, isOwn, senderName}) => {
     const formatTime = (timestamp) => {
         const date = new Date(timestamp);
-        return date.toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' });
+        return date.toLocaleTimeString("bn-BD", {
+            hour: "2-digit",
+            minute: "2-digit",
+        });
     };
 
     return (
-        <div className={`flex ${isOwn ? 'justify-end' : 'justify-start'} mb-3`}>
-            <div className={`max-w-[75%] ${isOwn ? 'order-2' : 'order-1'}`}>
+        <div className={`flex ${isOwn ? "justify-end" : "justify-start"} mb-3`}>
+            <div className={`max-w-[75%] ${isOwn ? "order-2" : "order-1"}`}>
                 {!isOwn && (
-                    <p className="text-xs text-text-secondary mb-1 px-1">{senderName}</p>
+                    <p className='text-xs text-text-secondary mb-1 px-1'>
+                        {senderName}
+                    </p>
                 )}
                 <div
                     className={`px-4 py-2.5 rounded-2xl ${
                         isOwn
-                            ? 'bg-gradient-to-r from-blue-500 to-cyan-500 text-white rounded-br-md'
-                            : 'bg-surface-alt text-text rounded-bl-md'
+                            ? "bg-gradient-to-r from-blue-500 to-cyan-500 text-white rounded-br-md"
+                            : "bg-surface-alt text-text rounded-bl-md"
                     }`}
                 >
                     <p>{message.content}</p>
                 </div>
-                <p className={`text-xs text-text-secondary mt-1 ${isOwn ? 'text-right' : 'text-left'} px-1`}>
+                <p
+                    className={`text-xs text-text-secondary mt-1 ${isOwn ? "text-right" : "text-left"} px-1`}
+                >
                     {formatTime(message.timestamp)}
-                    {isOwn && message.read && <span className="ml-1">✓✓</span>}
+                    {isOwn && message.read && <span className='ml-1'>✓✓</span>}
                 </p>
             </div>
         </div>
@@ -61,57 +98,71 @@ const MessageBubble = ({ message, isOwn, senderName }) => {
 };
 
 // Conversation List Item
-const ConversationItem = ({ conversation, currentUserId, onClick, isActive }) => {
-    const otherParticipantId = conversation.participants.find(p => p !== currentUserId);
-    const otherParticipant = conversation.participantDetails[otherParticipantId];
-    
+const ConversationItem = ({conversation, currentUserId, onClick, isActive}) => {
+    const otherParticipantId = conversation.participants.find(
+        (p) => p !== currentUserId,
+    );
+    const otherParticipant =
+        conversation.participantDetails[otherParticipantId];
+
     const getTypeIcon = () => {
         switch (otherParticipant?.type) {
-            case 'bank': return '🏦';
-            case 'user': return '👤';
-            default: return '💬';
+            case "bank":
+                return "🏦";
+            case "user":
+                return "👤";
+            default:
+                return "💬";
         }
     };
 
     const formatTime = (timestamp) => {
-        if (!timestamp) return '';
+        if (!timestamp) return "";
         const date = new Date(timestamp);
         const now = new Date();
         const diff = now - date;
-        
+
         if (diff < 86400000) {
-            return date.toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' });
+            return date.toLocaleTimeString("bn-BD", {
+                hour: "2-digit",
+                minute: "2-digit",
+            });
         } else if (diff < 604800000) {
-            return date.toLocaleDateString('bn-BD', { weekday: 'short' });
+            return date.toLocaleDateString("bn-BD", {weekday: "short"});
         }
-        return date.toLocaleDateString('bn-BD', { day: 'numeric', month: 'short' });
+        return date.toLocaleDateString("bn-BD", {
+            day: "numeric",
+            month: "short",
+        });
     };
 
     return (
         <button
             onClick={onClick}
             className={`w-full p-3 flex items-center gap-3 rounded-xl transition-all ${
-                isActive 
-                    ? 'bg-blue-500/20 border border-blue-500/30' 
-                    : 'hover:bg-surface-alt'
+                isActive
+                    ? "bg-blue-500/20 border border-blue-500/30"
+                    : "hover:bg-surface-alt"
             }`}
         >
-            <div className="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center text-xl flex-shrink-0">
+            <div className='w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center text-xl flex-shrink-0'>
                 {getTypeIcon()}
             </div>
-            <div className="flex-1 text-left min-w-0">
-                <div className="flex items-center justify-between">
-                    <p className="font-medium truncate">{otherParticipant?.name || 'Unknown'}</p>
-                    <span className="text-xs text-text-secondary flex-shrink-0 ml-2">
+            <div className='flex-1 text-left min-w-0'>
+                <div className='flex items-center justify-between'>
+                    <p className='font-medium truncate'>
+                        {otherParticipant?.name || "Unknown"}
+                    </p>
+                    <span className='text-xs text-text-secondary flex-shrink-0 ml-2'>
                         {formatTime(conversation.lastMessageTime)}
                     </span>
                 </div>
-                <p className="text-sm text-text-secondary truncate">
-                    {conversation.lastMessage || 'No messages yet'}
+                <p className='text-sm text-text-secondary truncate'>
+                    {conversation.lastMessage || "No messages yet"}
                 </p>
             </div>
             {conversation.unreadCount > 0 && (
-                <span className="w-5 h-5 bg-blue-500 rounded-full text-xs flex items-center justify-center text-white flex-shrink-0">
+                <span className='w-5 h-5 bg-blue-500 rounded-full text-xs flex items-center justify-center text-white flex-shrink-0'>
                     {conversation.unreadCount}
                 </span>
             )}
@@ -119,23 +170,37 @@ const ConversationItem = ({ conversation, currentUserId, onClick, isActive }) =>
     );
 };
 
-export default function ShopChatPage() {
+// Fallback component for suspense
+function ChatPageFallback() {
+    return (
+        <div className='h-screen bg-bg flex items-center justify-center'>
+            <div className='text-center'>
+                <div className='w-16 h-16 rounded-full bg-surface-alt flex items-center justify-center mx-auto mb-4 text-3xl'>
+                    💬
+                </div>
+                <p className='text-text-secondary'>Loading chat...</p>
+            </div>
+        </div>
+    );
+}
+
+function ShopChatContent() {
     const router = useRouter();
     const searchParams = useSearchParams();
-    const customerId = searchParams.get('customer');
-    const bankId = searchParams.get('bank');
-    
+    const customerId = searchParams.get("customer");
+    const bankId = searchParams.get("bank");
+
     const containerRef = useRef(null);
     const messagesEndRef = useRef(null);
     const inputRef = useRef(null);
-    
-    const [message, setMessage] = useState('');
-    const [searchQuery, setSearchQuery] = useState('');
+
+    const [message, setMessage] = useState("");
+    const [searchQuery, setSearchQuery] = useState("");
     const [showSidebar, setShowSidebar] = useState(true);
-    
-    const { 
+
+    const {
         conversations,
-        activeConversation, 
+        activeConversation,
         setActiveConversation,
         sendMessage,
         getConversationsFor,
@@ -159,11 +224,21 @@ export default function ShopChatPage() {
     useEffect(() => {
         if (customerId) {
             // Find or create conversation with customer
-            let conv = shopConversations.find(c => c.participants.includes(customerId));
+            let conv = shopConversations.find((c) =>
+                c.participants.includes(customerId),
+            );
             if (!conv) {
-                const customer = shop.customers.find(c => c.userId === customerId);
+                const customer = shop.customers.find(
+                    (c) => c.userId === customerId,
+                );
                 if (customer) {
-                    conv = shopMessageCustomer(shop.id, shop.shopName, customerId, customer.name, null);
+                    conv = shopMessageCustomer(
+                        shop.id,
+                        shop.shopName,
+                        customerId,
+                        customer.name,
+                        null,
+                    );
                 }
             }
             if (conv) {
@@ -172,7 +247,9 @@ export default function ShopChatPage() {
                 setTimeout(() => setShowSidebar(false), 0);
             }
         } else if (bankId) {
-            const conv = shopConversations.find(c => c.participants.includes(bankId));
+            const conv = shopConversations.find((c) =>
+                c.participants.includes(bankId),
+            );
             if (conv) {
                 setActiveConversation(conv);
                 markAsRead(conv.id);
@@ -184,7 +261,7 @@ export default function ShopChatPage() {
 
     // Scroll to bottom when messages change
     useEffect(() => {
-        messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+        messagesEndRef.current?.scrollIntoView({behavior: "smooth"});
     }, [activeConversation?.messages]);
 
     // Focus input when conversation opens
@@ -195,21 +272,24 @@ export default function ShopChatPage() {
     }, [activeConversation]);
 
     // Animation
-    useGSAP(() => {
-        gsap.fromTo(
-            ".chat-element",
-            { opacity: 0, y: 10 },
-            { opacity: 1, y: 0, duration: 0.3, stagger: 0.05 }
-        );
-    }, { scope: containerRef });
+    useGSAP(
+        () => {
+            gsap.fromTo(
+                ".chat-element",
+                {opacity: 0, y: 10},
+                {opacity: 1, y: 0, duration: 0.3, stagger: 0.05},
+            );
+        },
+        {scope: containerRef},
+    );
 
     // Handle send message
     const handleSendMessage = (e) => {
         e.preventDefault();
         if (!message.trim() || !activeConversation) return;
-        
-        sendMessage(activeConversation.id, shop.id, message.trim(), 'text');
-        setMessage('');
+
+        sendMessage(activeConversation.id, shop.id, message.trim(), "text");
+        setMessage("");
     };
 
     // Handle conversation click
@@ -220,51 +300,61 @@ export default function ShopChatPage() {
     };
 
     // Filter conversations by search
-    const filteredConversations = shopConversations.filter(conv => {
+    const filteredConversations = shopConversations.filter((conv) => {
         if (!searchQuery) return true;
-        const otherParticipantId = conv.participants.find(p => p !== shop.id);
+        const otherParticipantId = conv.participants.find((p) => p !== shop.id);
         const otherParticipant = conv.participantDetails[otherParticipantId];
-        return otherParticipant?.name?.toLowerCase().includes(searchQuery.toLowerCase());
+        return otherParticipant?.name
+            ?.toLowerCase()
+            .includes(searchQuery.toLowerCase());
     });
 
-    const otherParticipantId = activeConversation?.participants.find(p => p !== shop.id);
-    const otherParticipant = activeConversation?.participantDetails[otherParticipantId];
+    const otherParticipantId = activeConversation?.participants.find(
+        (p) => p !== shop.id,
+    );
+    const otherParticipant =
+        activeConversation?.participantDetails[otherParticipantId];
 
     return (
-        <div ref={containerRef} className="h-screen bg-bg flex overflow-hidden">
+        <div ref={containerRef} className='h-screen bg-bg flex overflow-hidden'>
             {/* Sidebar - Conversation List */}
-            <aside className={`${showSidebar ? 'flex' : 'hidden'} lg:flex flex-col w-full lg:w-80 xl:w-96 bg-surface border-r border-border h-full`}>
+            <aside
+                className={`${showSidebar ? "flex" : "hidden"} lg:flex flex-col w-full lg:w-80 xl:w-96 bg-surface border-r border-border h-full`}
+            >
                 {/* Sidebar Header */}
-                <div className="p-4 border-b border-border">
-                    <div className="flex items-center justify-between mb-4">
-                        <div className="flex items-center gap-3">
-                            <Link href="/dashboard/shop" className="p-2 hover:bg-surface-alt rounded-full transition-colors">
+                <div className='p-4 border-b border-border'>
+                    <div className='flex items-center justify-between mb-4'>
+                        <div className='flex items-center gap-3'>
+                            <Link
+                                href='/dashboard/shop'
+                                className='p-2 hover:bg-surface-alt rounded-full transition-colors'
+                            >
                                 <BackIcon />
                             </Link>
-                            <h1 className="text-xl font-bold">Messages</h1>
+                            <h1 className='text-xl font-bold'>Messages</h1>
                         </div>
-                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center text-white font-bold">
+                        <div className='w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center text-white font-bold'>
                             🏪
                         </div>
                     </div>
-                    
+
                     {/* Search */}
-                    <div className="relative">
+                    <div className='relative'>
                         <input
-                            type="text"
-                            placeholder="Search conversations..."
+                            type='text'
+                            placeholder='Search conversations...'
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            className="w-full pl-10 pr-4 py-2.5 bg-surface-alt border border-border rounded-xl focus:outline-none focus:border-blue-500 transition-colors"
+                            className='w-full pl-10 pr-4 py-2.5 bg-surface-alt border border-border rounded-xl focus:outline-none focus:border-blue-500 transition-colors'
                         />
-                        <div className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary">
+                        <div className='absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary'>
                             <SearchIcon />
                         </div>
                     </div>
                 </div>
 
                 {/* Conversation List */}
-                <div className="flex-1 overflow-y-auto p-2 space-y-1">
+                <div className='flex-1 overflow-y-auto p-2 space-y-1'>
                     {filteredConversations.length > 0 ? (
                         filteredConversations.map((conv) => (
                             <ConversationItem
@@ -276,12 +366,14 @@ export default function ShopChatPage() {
                             />
                         ))
                     ) : (
-                        <div className="flex flex-col items-center justify-center h-full text-center p-6">
-                            <div className="w-16 h-16 rounded-full bg-surface-alt flex items-center justify-center mb-4 text-3xl">
+                        <div className='flex flex-col items-center justify-center h-full text-center p-6'>
+                            <div className='w-16 h-16 rounded-full bg-surface-alt flex items-center justify-center mb-4 text-3xl'>
                                 💬
                             </div>
-                            <h4 className="font-semibold mb-2">No conversations yet</h4>
-                            <p className="text-sm text-text-secondary">
+                            <h4 className='font-semibold mb-2'>
+                                No conversations yet
+                            </h4>
+                            <p className='text-sm text-text-secondary'>
                                 Message your customers from the Customers tab.
                             </p>
                         </div>
@@ -290,45 +382,60 @@ export default function ShopChatPage() {
             </aside>
 
             {/* Main Chat Area */}
-            <main className={`${!showSidebar ? 'flex' : 'hidden'} lg:flex flex-1 flex-col h-full`}>
+            <main
+                className={`${!showSidebar ? "flex" : "hidden"} lg:flex flex-1 flex-col h-full`}
+            >
                 {activeConversation ? (
                     <>
                         {/* Chat Header */}
-                        <div className="flex items-center gap-3 p-4 border-b border-border bg-surface">
-                            <button 
+                        <div className='flex items-center gap-3 p-4 border-b border-border bg-surface'>
+                            <button
                                 onClick={() => {
                                     setShowSidebar(true);
                                     setActiveConversation(null);
                                 }}
-                                className="lg:hidden p-2 hover:bg-surface-alt rounded-full transition-colors"
+                                className='lg:hidden p-2 hover:bg-surface-alt rounded-full transition-colors'
                             >
                                 <BackIcon />
                             </button>
-                            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center text-xl">
-                                {otherParticipant?.type === 'bank' ? '🏦' : '👤'}
+                            <div className='w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center text-xl'>
+                                {otherParticipant?.type === "bank"
+                                    ? "🏦"
+                                    : "👤"}
                             </div>
-                            <div className="flex-1">
-                                <p className="font-semibold">{otherParticipant?.name}</p>
-                                <p className="text-xs text-text-secondary capitalize">{otherParticipant?.type === 'user' ? 'Customer' : otherParticipant?.type}</p>
+                            <div className='flex-1'>
+                                <p className='font-semibold'>
+                                    {otherParticipant?.name}
+                                </p>
+                                <p className='text-xs text-text-secondary capitalize'>
+                                    {otherParticipant?.type === "user"
+                                        ? "Customer"
+                                        : otherParticipant?.type}
+                                </p>
                             </div>
                         </div>
 
                         {/* Messages */}
-                        <div className="flex-1 overflow-y-auto p-4 bg-bg">
+                        <div className='flex-1 overflow-y-auto p-4 bg-bg'>
                             {activeConversation.messages.length > 0 ? (
                                 activeConversation.messages.map((msg) => (
                                     <MessageBubble
                                         key={msg.id}
                                         message={msg}
                                         isOwn={msg.senderId === shop.id}
-                                        senderName={activeConversation.participantDetails[msg.senderId]?.name}
+                                        senderName={
+                                            activeConversation
+                                                .participantDetails[
+                                                msg.senderId
+                                            ]?.name
+                                        }
                                     />
                                 ))
                             ) : (
-                                <div className="h-full flex items-center justify-center">
-                                    <div className="text-center">
-                                        <p className="text-4xl mb-3">👋</p>
-                                        <p className="text-text-secondary">
+                                <div className='h-full flex items-center justify-center'>
+                                    <div className='text-center'>
+                                        <p className='text-4xl mb-3'>👋</p>
+                                        <p className='text-text-secondary'>
                                             Say hello to start the conversation!
                                         </p>
                                     </div>
@@ -338,20 +445,23 @@ export default function ShopChatPage() {
                         </div>
 
                         {/* Message Input */}
-                        <form onSubmit={handleSendMessage} className="p-4 border-t border-border bg-surface">
-                            <div className="flex items-center gap-3">
+                        <form
+                            onSubmit={handleSendMessage}
+                            className='p-4 border-t border-border bg-surface'
+                        >
+                            <div className='flex items-center gap-3'>
                                 <input
                                     ref={inputRef}
-                                    type="text"
+                                    type='text'
                                     value={message}
                                     onChange={(e) => setMessage(e.target.value)}
-                                    placeholder="Type a message..."
-                                    className="flex-1 px-4 py-3 bg-surface-alt border border-border rounded-full focus:outline-none focus:border-blue-500 transition-colors"
+                                    placeholder='Type a message...'
+                                    className='flex-1 px-4 py-3 bg-surface-alt border border-border rounded-full focus:outline-none focus:border-blue-500 transition-colors'
                                 />
                                 <button
-                                    type="submit"
+                                    type='submit'
                                     disabled={!message.trim()}
-                                    className="p-3 bg-gradient-to-r from-blue-500 to-cyan-500 text-white rounded-full disabled:opacity-50 disabled:cursor-not-allowed hover:opacity-90 transition-opacity"
+                                    className='p-3 bg-gradient-to-r from-blue-500 to-cyan-500 text-white rounded-full disabled:opacity-50 disabled:cursor-not-allowed hover:opacity-90 transition-opacity'
                                 >
                                     <SendIcon />
                                 </button>
@@ -360,19 +470,29 @@ export default function ShopChatPage() {
                     </>
                 ) : (
                     // No conversation selected (desktop view)
-                    <div className="hidden lg:flex flex-1 items-center justify-center bg-bg">
-                        <div className="text-center">
-                            <div className="w-24 h-24 rounded-full bg-surface-alt flex items-center justify-center mx-auto mb-4 text-5xl">
+                    <div className='hidden lg:flex flex-1 items-center justify-center bg-bg'>
+                        <div className='text-center'>
+                            <div className='w-24 h-24 rounded-full bg-surface-alt flex items-center justify-center mx-auto mb-4 text-5xl'>
                                 💬
                             </div>
-                            <h3 className="text-xl font-semibold mb-2">Your Messages</h3>
-                            <p className="text-text-secondary max-w-sm">
-                                Select a conversation from the sidebar or message a customer from the Customers tab.
+                            <h3 className='text-xl font-semibold mb-2'>
+                                Your Messages
+                            </h3>
+                            <p className='text-text-secondary max-w-sm'>
+                                Select a conversation from the sidebar or
+                                message a customer from the Customers tab.
                             </p>
                         </div>
                     </div>
                 )}
             </main>
         </div>
+    );
+}
+export default function ShopChatPage() {
+    return (
+        <Suspense fallback={<ChatPageFallback />}>
+            <ShopChatContent />
+        </Suspense>
     );
 }
