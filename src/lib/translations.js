@@ -440,6 +440,7 @@ export const translations = {
             errorPasswordLength: "Password must be at least 8 characters",
             errorTerms: "Please agree to the terms and conditions",
         },
+
     },
 
     bn: {
@@ -883,6 +884,7 @@ export const translations = {
             errorPasswordLength: "পাসওয়ার্ড কমপক্ষে ৮ অক্ষর হতে হবে",
             errorTerms: "অনুগ্রহ করে শর্তাবলীতে সম্মত হন",
         },
+
     },
 };
 

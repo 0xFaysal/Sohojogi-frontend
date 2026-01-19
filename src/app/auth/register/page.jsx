@@ -282,7 +282,7 @@ function RegisterForm() {
                 <div className="w-full max-w-md">
                     {/* Back Link */}
                     <Link 
-                        href="/auth"
+                        href="/auth?type=register"
                         className="register-element inline-flex items-center gap-2 text-text-secondary hover:text-text mb-4 transition-colors"
                     >
                         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
