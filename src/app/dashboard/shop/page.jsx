@@ -4,7 +4,10 @@ import { useState, useRef, useEffect } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import dummyData from "@/data/dummyData.json";
+import { FloatingChatButton } from "@/components/chat";
+import { useChatStore } from "@/store/chatStore";
 
 // Icons
 const DashboardIcon = () => (
@@ -68,6 +71,12 @@ const PhoneIcon = () => (
     </svg>
 );
 
+const ChatIcon = () => (
+    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+    </svg>
+);
+
 const POSIcon = () => (
     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
@@ -93,6 +102,7 @@ const MinusIcon = () => (
 );
 
 export default function ShopDashboard() {
+    const router = useRouter();
     const [activeTab, setActiveTab] = useState("overview");
     const [searchQuery, setSearchQuery] = useState("");
     const [showNewBakiModal, setShowNewBakiModal] = useState(false);
@@ -102,8 +112,23 @@ export default function ShopDashboard() {
     const [paymentType, setPaymentType] = useState("paid"); // "paid" or "baki" (debt)
     const containerRef = useRef(null);
 
+    // Chat store
+    const { shopMessageCustomer } = useChatStore();
+
     // Get shop data (first shop for demo)
     const shop = dummyData.shops[0];
+
+    // Handle messaging a customer - redirect to chat page
+    const handleMessageCustomer = (customer) => {
+        shopMessageCustomer(
+            shop.id,
+            shop.shopName,
+            customer.userId,
+            customer.name,
+            '' // Empty - don't auto-send message, let user type in chat page
+        );
+        router.push(`/dashboard/shop/chat?customer=${customer.userId}`);
+    };
 
     // POS State
     const [inventory, setInventory] = useState([
@@ -368,6 +393,17 @@ export default function ShopDashboard() {
                             <span className="font-medium">{tab.label}</span>
                         </button>
                     ))}
+                    
+                    {/* Messages Link */}
+                    <Link
+                        href="/dashboard/shop/chat"
+                        className="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 text-text-secondary hover:bg-white/5 hover:text-text"
+                    >
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                        </svg>
+                        <span className="font-medium">Messages</span>
+                    </Link>
                 </nav>
 
                 {/* Quick Actions */}
@@ -413,7 +449,7 @@ export default function ShopDashboard() {
 
             {/* Mobile Tab Bar */}
             <div className="lg:hidden fixed bottom-0 left-0 right-0 h-16 bg-surface border-t border-white/10 flex items-center justify-around z-50">
-                {tabs.slice(0, 4).map((tab) => (
+                {tabs.slice(0, 3).map((tab) => (
                     <button
                         key={tab.id}
                         onClick={() => setActiveTab(tab.id)}
@@ -427,6 +463,16 @@ export default function ShopDashboard() {
                         <span className="text-xs">{tab.label.split(" ")[0]}</span>
                     </button>
                 ))}
+                {/* Messages Button */}
+                <button
+                    onClick={() => router.push('/dashboard/shop/chat')}
+                    className="flex flex-col items-center gap-1 px-3 py-2 rounded-lg transition-all text-text-secondary hover:text-purple-400"
+                >
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                    </svg>
+                    <span className="text-xs">Messages</span>
+                </button>
                 <button
                     onClick={() => setActiveTab("settings")}
                     className={`flex flex-col items-center gap-1 px-3 py-2 rounded-lg transition-all ${
@@ -929,6 +975,13 @@ export default function ShopDashboard() {
                                         <button className="flex-1 py-2 bg-purple-500/20 text-purple-400 rounded-xl text-sm font-medium hover:bg-purple-500/30 transition-colors">
                                             New Baki
                                         </button>
+                                        <button 
+                                            onClick={() => handleMessageCustomer(customer)}
+                                            className="flex items-center justify-center gap-1 py-2 px-3 bg-blue-500/20 text-blue-400 rounded-xl text-sm font-medium hover:bg-blue-500/30 transition-colors"
+                                        >
+                                            <ChatIcon />
+                                            <span className="hidden sm:inline">Message</span>
+                                        </button>
                                         <button className="flex-1 py-2 bg-surface-light text-text-secondary rounded-xl text-sm font-medium hover:bg-white/10 transition-colors">
                                             View Details
                                         </button>
@@ -1368,6 +1421,9 @@ export default function ShopDashboard() {
                     </div>
                 </div>
             )}
+
+            {/* Support Chat */}
+            <FloatingChatButton currentUserId={shop.id} userType="shop" />
         </div>
     );
 }

@@ -1,12 +1,15 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { useLang } from "@/hooks/useLang";
 import { Logo } from "@/components/common/Logo";
 import dummyData from "@/data/dummyData.json";
+import { ChatWithShopButton, FloatingChatButton } from "@/components/chat";
+import { useChatStore } from "@/store/chatStore";
 
 gsap.registerPlugin(useGSAP);
 
@@ -29,6 +32,12 @@ const ShopsIcon = () => (
     </svg>
 );
 
+const MessagesIcon = () => (
+    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+    </svg>
+);
+
 const SettingsIcon = () => (
     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
@@ -44,6 +53,7 @@ const LogoutIcon = () => (
 
 export default function UserDashboard() {
     const { t } = useLang();
+    const router = useRouter();
     const containerRef = useRef(null);
     const [activeTab, setActiveTab] = useState("overview");
     
@@ -133,6 +143,15 @@ export default function UserDashboard() {
                             <span className="font-medium">{tab.label}</span>
                         </button>
                     ))}
+                    
+                    {/* Messages Link */}
+                    <Link
+                        href="/dashboard/user/chat"
+                        className="dash-element w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all hover:bg-surface-alt text-text-secondary hover:text-text"
+                    >
+                        <MessagesIcon />
+                        <span className="font-medium">Messages</span>
+                    </Link>
                 </nav>
 
                 {/* Logout */}
@@ -173,6 +192,14 @@ export default function UserDashboard() {
                             <span className="text-xs">{tab.shortLabel}</span>
                         </button>
                     ))}
+                    {/* Messages Button */}
+                    <button
+                        onClick={() => router.push('/dashboard/user/chat')}
+                        className="flex flex-col items-center gap-1 px-3 py-2 rounded-lg transition-all text-text-secondary hover:text-purple-400"
+                    >
+                        <MessagesIcon />
+                        <span className="text-xs">Messages</span>
+                    </button>
                 </div>
 
                 {/* Content wrapper with padding for mobile header/footer */}
@@ -403,9 +430,18 @@ export default function UserDashboard() {
                                             <span className="text-right text-xs">{shop.address.split(',')[0]}</span>
                                         </div>
                                     </div>
-                                    <button className="w-full mt-4 py-2 bg-linear-to-r from-purple-500 to-pink-500 text-white rounded-xl text-sm font-medium hover:opacity-90 transition-opacity">
-                                        View Shop
-                                    </button>
+                                    <div className="flex gap-2 mt-4">
+                                        <button className="flex-1 py-2 bg-surface-alt border border-border text-text rounded-xl text-sm font-medium hover:border-purple-500/50 transition-all">
+                                            View Shop
+                                        </button>
+                                        <ChatWithShopButton
+                                            shopId={shop.id}
+                                            shopName={shop.shopName}
+                                            currentUserId={user.id}
+                                            variant="secondary"
+                                            className="flex-1"
+                                        />
+                                    </div>
                                 </div>
                             ))}
                         </div>
@@ -531,6 +567,9 @@ export default function UserDashboard() {
                 )}
                 </div>
             </main>
+
+            {/* Support Floating Chat */}
+            <FloatingChatButton currentUserId={user.id} userType="user" />
         </div>
     );
 }
