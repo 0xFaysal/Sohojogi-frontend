@@ -72,7 +72,7 @@ export function Footer() {
                                 <Link
                                     key={social.name}
                                     href={social.href}
-                                    className="w-10 h-10 rounded-full bg-surface-alt hover:bg-gradient-to-br hover:from-purple-500 hover:to-pink-500 flex items-center justify-center text-text-secondary hover:text-white transition-all duration-300"
+                                    className="w-10 h-10 rounded-full bg-surface-alt hover:bg-linear-to-br hover:from-purple-500 hover:to-pink-500 flex items-center justify-center text-text-secondary hover:text-white transition-all duration-300"
                                     aria-label={social.name}
                                 >
                                     {social.icon}

@@ -136,9 +136,7 @@ function AuthContent() {
             <div className="relative z-10 w-full max-w-4xl mx-auto">
                 {/* Logo */}
                 <div className="auth-element flex justify-center mb-8">
-                    <Link href="/">
-                        <Logo />
-                    </Link>
+                    <Logo />
                 </div>
 
                 {/* Role Selection */}

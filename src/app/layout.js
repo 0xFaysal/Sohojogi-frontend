@@ -12,6 +12,11 @@ const InterFont = Inter({
 export const metadata = {
     title: "Sohojogi",
     description: "Sohojogi - Your trusted platform",
+    icons: {
+        icon: "/favicon.svg",
+        shortcut: "/favicon.svg",
+        apple: "/favicon.svg",
+    },
 };
 
 export default function RootLayout({children}) {

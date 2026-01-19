@@ -27,7 +27,7 @@ const journeyData = [
         titleBn: "আপনার ক্রেডিট বাড়ান",
         description: "Already have a score? Expand to more merchants and unlock higher credit limits.",
         descriptionBn: "ইতিমধ্যে স্কোর আছে? আরও ব্যবসায়ীদের কাছে প্রসারিত করুন এবং উচ্চতর ক্রেডিট সীমা আনলক করুন।",
-        bgColor: "bg-gradient-to-br from-purple-600 to-pink-500",
+        bgColor: "bg-linear-to-br from-purple-600 to-pink-500",
         textColor: "text-white",
     },
     {
