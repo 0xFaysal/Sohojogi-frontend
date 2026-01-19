@@ -2432,7 +2432,7 @@ DELIMITER ;
 |------------|--------------|-------------|----------|
 | **U-CHT-001** | Chat with Shop | Real-time messaging with shop owners | 🔴 High |
 | **U-CHT-002** | Chat with Bank Agent | Communicate with bank representatives | 🔴 High |
-| **U-CHT-003** | Chat with Admin Support | Get help from SHOJOGI support team | 🔴 High |
+| **U-CHT-003** | Chat with Support | Get help from SHOJOGI support team | 🔴 High |
 | **U-CHT-004** | Chat History | View all past conversations | 🟡 Medium |
 | **U-CHT-005** | Send Attachments | Share images/documents in chat | 🟡 Medium |
 | **U-CHT-006** | Chat Notifications | Get notified of new messages | 🔴 High |
@@ -2450,7 +2450,7 @@ DELIMITER ;
 │  │                    💬 MESSAGES                           │   │
 │  ├─────────────────────────────────────────────────────────┤   │
 │  │                                                         │   │
-│  │  [🏪 Shops] [🏦 Banks] [👤 Admin Support]               │   │
+│  │  [🏪 Shops] [🏦 Banks] [👤 Support]               │   │
 │  │                                                         │   │
 │  │  ──── RECENT CONVERSATIONS ────────────────────────     │   │
 │  │                                                         │   │
@@ -2495,7 +2495,7 @@ DELIMITER ;
 │  CHAT RULES:                                                    │
 │  • Shop chat: Available during shop hours                       │
 │  • Bank chat: Business hours (9 AM - 5 PM)                      │
-│  • Admin support: 24/7 available                                │
+│  • Support: 24/7 available                                │
 │  • Response time SLA: Shops 2hrs, Banks 24hrs, Admin 1hr        │
 │                                                                 │
 └─────────────────────────────────────────────────────────────────┘
@@ -3167,7 +3167,7 @@ DELIMITER ;
 |------------|--------------|-------------|----------|------|
 | **S-COM-001** | Chat with Customers | Real-time messaging with customers | 🔴 High | 🆓 Free |
 | **S-COM-002** | Chat with Bank Agents | Communicate about loan disbursements | 🟡 Medium | 🆓 Free |
-| **S-COM-003** | Chat with Admin Support | Get help from SHOJOGI support | 🔴 High | 🆓 Free |
+| **S-COM-003** | Chat with Support | Get help from SHOJOGI support | 🔴 High | 🆓 Free |
 | **S-COM-004** | Bulk SMS Reminders | Send reminders to multiple customers | 🟡 Medium | 🔷 Pro |
 | **S-COM-005** | Automated Reminders | Set up auto-reminders before due date | 🔴 High | 🔷 Pro |
 | **S-COM-006** | Chat History | View past conversations | 🟡 Medium | 🆓 Free |

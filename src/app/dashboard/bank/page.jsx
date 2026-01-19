@@ -4,7 +4,10 @@ import { useState, useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import dummyData from "@/data/dummyData.json";
+import { FloatingChatButton } from "@/components/chat";
+import { useChatStore } from "@/store/chatStore";
 
 // Icons
 const DashboardIcon = () => (
@@ -76,14 +79,44 @@ const EyeIcon = () => (
 );
 
 export default function BankAgentDashboard() {
+    const router = useRouter();
     const [activeTab, setActiveTab] = useState("overview");
     const [searchQuery, setSearchQuery] = useState("");
     const [selectedApplication, setSelectedApplication] = useState(null);
+    const [showLoanOfferModal, setShowLoanOfferModal] = useState(false);
+    const [selectedUserForOffer, setSelectedUserForOffer] = useState(null);
     const containerRef = useRef(null);
+
+    // Chat store
+    const { bankInitiateConversation } = useChatStore();
 
     // Get bank agent data
     const agent = dummyData.bankAgent;
-    const { users, loanApplications } = dummyData;
+    const { users, loanApplications, banks } = dummyData;
+    const currentBank = banks.find(b => b.id === agent.bankId) || banks[0];
+
+    // Handle sending loan offer to user - redirects to chat page after
+    const handleSendLoanOffer = (user, offerDetails) => {
+        const loanOffer = {
+            amount: offerDetails.amount || 50000,
+            interestRate: offerDetails.interestRate || 12,
+            tenure: offerDetails.tenure || 12,
+            monthlyEMI: Math.round((offerDetails.amount * (1 + offerDetails.interestRate / 100)) / offerDetails.tenure),
+            message: `🎉 Congratulations ${user.firstName}! Based on your excellent credit score (${user.creditScore}), you are eligible for a special personal loan offer from ${currentBank?.bankName || 'BRAC Bank'}!`,
+        };
+        
+        bankInitiateConversation(
+            agent.bankId,
+            currentBank?.bankName || agent.bankName,
+            user.id,
+            `${user.firstName} ${user.lastName}`,
+            loanOffer
+        );
+        setShowLoanOfferModal(false);
+        setSelectedUserForOffer(null);
+        // Redirect to chat page with the user's conversation
+        router.push(`/dashboard/bank/chat?user=${user.id}`);
+    };
 
     // Filter applications assigned to this agent
     const myApplications = loanApplications.filter(app => 
@@ -183,6 +216,17 @@ export default function BankAgentDashboard() {
                             <span className="font-medium">{tab.label}</span>
                         </button>
                     ))}
+                    
+                    {/* Messages Link */}
+                    <Link
+                        href="/dashboard/bank/chat"
+                        className="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 text-text-secondary hover:bg-white/5 hover:text-text"
+                    >
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                        </svg>
+                        <span className="font-medium">Messages</span>
+                    </Link>
                 </nav>
 
                 {/* Logout */}
@@ -215,7 +259,7 @@ export default function BankAgentDashboard() {
 
             {/* Mobile Tab Bar */}
             <div className="lg:hidden fixed bottom-0 left-0 right-0 h-16 bg-surface border-t border-white/10 flex items-center justify-around z-50 overflow-x-auto">
-                {tabs.slice(0, 5).map((tab) => (
+                {tabs.slice(0, 4).map((tab) => (
                     <button
                         key={tab.id}
                         onClick={() => setActiveTab(tab.id)}
@@ -227,6 +271,16 @@ export default function BankAgentDashboard() {
                         <span className="text-xs">{tab.label.slice(0, 8)}</span>
                     </button>
                 ))}
+                {/* Messages Button */}
+                <button
+                    onClick={() => router.push('/dashboard/bank/chat')}
+                    className="flex flex-col items-center gap-1 px-3 py-2 rounded-lg transition-all text-text-secondary hover:text-blue-400"
+                >
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                    </svg>
+                    <span className="text-xs">Messages</span>
+                </button>
             </div>
 
             {/* Main Content */}
@@ -550,9 +604,20 @@ export default function BankAgentDashboard() {
                                         </div>
                                     </div>
 
-                                    <button className="w-full mt-4 py-2 bg-blue-500/20 text-blue-400 rounded-xl text-sm font-medium hover:bg-blue-500/30 transition-colors">
-                                        View Full Profile
-                                    </button>
+                                    <div className="flex gap-2 mt-4">
+                                        <button className="flex-1 py-2 bg-surface-light text-text-secondary rounded-xl text-sm font-medium hover:bg-white/10 transition-colors">
+                                            View Profile
+                                        </button>
+                                        <button 
+                                            onClick={() => {
+                                                setSelectedUserForOffer(user);
+                                                setShowLoanOfferModal(true);
+                                            }}
+                                            className="flex-1 py-2 bg-green-500/20 text-green-400 rounded-xl text-sm font-medium hover:bg-green-500/30 transition-colors"
+                                        >
+                                            Send Offer
+                                        </button>
+                                    </div>
                                 </div>
                             ))}
                         </div>
@@ -839,6 +904,91 @@ export default function BankAgentDashboard() {
                     </div>
                 </div>
             )}
+
+            {/* Loan Offer Modal */}
+            {showLoanOfferModal && selectedUserForOffer && (
+                <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+                    <div className="bg-surface rounded-2xl p-6 w-full max-w-md border border-white/10">
+                        <h3 className="text-xl font-bold mb-4">Send Loan Offer</h3>
+                        <p className="text-text-secondary mb-4">
+                            Send a personalized loan offer to <strong>{selectedUserForOffer.firstName} {selectedUserForOffer.lastName}</strong>
+                        </p>
+                        
+                        <div className="bg-surface-alt rounded-xl p-4 mb-4">
+                            <div className="flex justify-between text-sm mb-2">
+                                <span className="text-text-secondary">Credit Score</span>
+                                <span className={`font-bold ${getCreditScoreColor(selectedUserForOffer.creditScore)}`}>
+                                    {selectedUserForOffer.creditScore}
+                                </span>
+                            </div>
+                            <div className="flex justify-between text-sm">
+                                <span className="text-text-secondary">Credit Tier</span>
+                                <span className={`font-bold ${getTierColor(selectedUserForOffer.creditTier)}`}>
+                                    Tier {selectedUserForOffer.creditTier}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div className="space-y-4">
+                            <div>
+                                <label className="block text-sm text-text-secondary mb-1">Loan Amount (৳)</label>
+                                <input 
+                                    type="number" 
+                                    id="loanAmount"
+                                    defaultValue="50000"
+                                    className="w-full px-4 py-3 bg-surface-alt border border-white/10 rounded-xl focus:border-blue-500 focus:outline-none"
+                                />
+                            </div>
+                            <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label className="block text-sm text-text-secondary mb-1">Interest Rate (%)</label>
+                                    <input 
+                                        type="number" 
+                                        id="interestRate"
+                                        defaultValue="12"
+                                        className="w-full px-4 py-3 bg-surface-alt border border-white/10 rounded-xl focus:border-blue-500 focus:outline-none"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-sm text-text-secondary mb-1">Tenure (months)</label>
+                                    <input 
+                                        type="number" 
+                                        id="loanTenure"
+                                        defaultValue="12"
+                                        className="w-full px-4 py-3 bg-surface-alt border border-white/10 rounded-xl focus:border-blue-500 focus:outline-none"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="flex gap-3 mt-6">
+                            <button 
+                                onClick={() => {
+                                    setShowLoanOfferModal(false);
+                                    setSelectedUserForOffer(null);
+                                }}
+                                className="flex-1 py-3 bg-surface-light text-text-secondary rounded-xl font-medium hover:bg-white/10 transition-colors"
+                            >
+                                Cancel
+                            </button>
+                            <button 
+                                onClick={() => {
+                                    const amount = parseInt(document.getElementById('loanAmount').value) || 50000;
+                                    const interestRate = parseInt(document.getElementById('interestRate').value) || 12;
+                                    const tenure = parseInt(document.getElementById('loanTenure').value) || 12;
+                                    handleSendLoanOffer(selectedUserForOffer, { amount, interestRate, tenure });
+                                }}
+                                className="flex-1 py-3 bg-gradient-to-r from-green-500 to-emerald-500 text-white rounded-xl font-medium hover:opacity-90 transition-opacity"
+                            >
+                                Send Offer
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Support Chat */}
+            <FloatingChatButton currentUserId={agent.bankId} userType="bank" />
         </div>
     );
 }
