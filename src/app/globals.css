@@ -1,5 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Pacifico&family=Space+Grotesk:wght@500;600;700&display=swap');
 @import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
 
 
 /* ========================================
@@ -130,6 +131,16 @@ a:active, button:active, [role="button"]:active {
   min-height: 100vh;
 }
 
+/* Card overlay for dark mode */
+.card-overlay {
+  background-color: transparent;
+  transition: background-color 0.3s ease;
+}
+
+.dark .card-overlay {
+  background-color: rgba(0, 0, 0, 0.5);
+}
+
 /* Utility class for gradient text */
 .gradient-text {
   background: linear-gradient(90deg, #A855F7, #EC4899);
@@ -145,4 +156,14 @@ a:active, button:active, [role="button"]:active {
 
 .gradient-btn:hover {
   background: linear-gradient(90deg, #6D28D9, #9333EA);
+}
+
+
+
+  
+/* SplitText word animation styles */
+.word-split {
+  display: inline-block;
+  margin-right: 0.25em;
+  will-change: opacity, filter;
 }
