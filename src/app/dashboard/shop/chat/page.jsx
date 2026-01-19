@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import gsap from "gsap";
@@ -119,7 +119,7 @@ const ConversationItem = ({ conversation, currentUserId, onClick, isActive }) =>
     );
 };
 
-export default function ShopChatPage() {
+function ShopChatContent() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const customerId = searchParams.get('customer');
@@ -374,5 +374,13 @@ export default function ShopChatPage() {
                 )}
             </main>
         </div>
+    );
+}
+
+export default function ShopChatPage() {
+    return (
+        <Suspense fallback={<div>Loading...</div>}>
+            <ShopChatContent />
+        </Suspense>
     );
 }

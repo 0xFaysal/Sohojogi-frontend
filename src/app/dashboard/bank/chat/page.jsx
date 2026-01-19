@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import gsap from "gsap";
@@ -145,7 +145,7 @@ const ConversationItem = ({ conversation, currentUserId, onClick, isActive }) =>
     );
 };
 
-export default function BankChatPage() {
+function BankChatContent() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const userId = searchParams.get('user');
@@ -392,5 +392,13 @@ export default function BankChatPage() {
                 )}
             </main>
         </div>
+    );
+}
+
+export default function BankChatPage() {
+    return (
+        <Suspense fallback={<div>Loading...</div>}>
+            <BankChatContent />
+        </Suspense>
     );
 }

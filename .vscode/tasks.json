@@ -1,0 +1,32 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "append_export_bank",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-c",
+				"Add-Content -Path \"c:\\Projects\\Shohojogi\\Sohojogi-frontend\\src\\app\\dashboard\\bank\\chat\\page.jsx\" -Value \"`n`nexport default function BankChatPage() {`n    return (`n        <Suspense fallback={<div>Loading...</div>}>`n            <BankChatContent />`n        </Suspense>`n    );`n}\""
+			]
+		},
+		{
+			"label": "append_export_shop",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-c",
+				"Add-Content -Path \"c:\\Projects\\Shohojogi\\Sohojogi-frontend\\src\\app\\dashboard\\shop\\chat\\page.jsx\" -Value \"`n`nexport default function ShopChatPage() {`n    return (`n        <Suspense fallback={<div>Loading...</div>}>`n            <ShopChatContent />`n        </Suspense>`n    );`n}\""
+			]
+		},
+		{
+			"label": "append_export_user",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-c",
+				"Add-Content -Path \"c:\\Projects\\Shohojogi\\Sohojogi-frontend\\src\\app\\dashboard\\user\\chat\\page.jsx\" -Value \"`n`nexport default function UserChatPage() {`n    return (`n        <Suspense fallback={<div>Loading...</div>}>`n            <UserChatContent />`n        </Suspense>`n    );`n}\""
+			]
+		}
+	]
+}
