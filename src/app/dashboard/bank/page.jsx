@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useRef } from "react";
-import { useGSAP } from "@gsap/react";
+import {useState, useRef} from "react";
+import {useGSAP} from "@gsap/react";
 import gsap from "gsap";
 import { useRouter } from "next/navigation";
 import dummyData from "@/data/dummyData.json";
@@ -31,12 +31,12 @@ export default function BankAgentDashboard() {
     const containerRef = useRef(null);
 
     // Chat store
-    const { bankInitiateConversation } = useChatStore();
+    const {bankInitiateConversation} = useChatStore();
 
     // Get bank agent data
     const agent = dummyData.bankAgent;
-    const { users, loanApplications, banks } = dummyData;
-    const currentBank = banks.find(b => b.id === agent.bankId) || banks[0];
+    const {users, loanApplications, banks} = dummyData;
+    const currentBank = banks.find((b) => b.id === agent.bankId) || banks[0];
 
     // Handle sending loan offer to user
     const handleSendLoanOffer = (user, offerDetails) => {
@@ -57,7 +57,9 @@ export default function BankAgentDashboard() {
     const myApplications = loanApplications.filter(app => agent.assignedApplications.includes(app.id));
 
     // Calculate stats
-    const pendingApplications = myApplications.filter(app => app.status === "pending").length;
+    const pendingApplications = myApplications.filter(
+        (app) => app.status === "pending",
+    ).length;
     const approvedApplications = agent.approvedThisMonth;
     const rejectedApplications = agent.rejectedThisMonth;
     const totalApplications = myApplications.length;
@@ -69,16 +71,27 @@ export default function BankAgentDashboard() {
 
     const getStatusColor = (status) => {
         switch (status) {
-            case "approved": return "text-green-400 bg-green-500/20";
-            case "pending": return "text-yellow-400 bg-yellow-500/20";
-            case "rejected": return "text-red-400 bg-red-500/20";
-            case "under_review": return "text-blue-400 bg-blue-500/20";
-            default: return "text-gray-400 bg-gray-500/20";
+            case "approved":
+                return "text-green-400 bg-green-500/20";
+            case "pending":
+                return "text-yellow-400 bg-yellow-500/20";
+            case "rejected":
+                return "text-red-400 bg-red-500/20";
+            case "under_review":
+                return "text-blue-400 bg-blue-500/20";
+            default:
+                return "text-gray-400 bg-gray-500/20";
         }
     };
 
     const getTierColor = (tier) => {
-        const colors = { A: "text-green-400", B: "text-blue-400", C: "text-yellow-400", D: "text-orange-400", F: "text-red-400" };
+        const colors = {
+            A: "text-green-400",
+            B: "text-blue-400",
+            C: "text-yellow-400",
+            D: "text-orange-400",
+            F: "text-red-400",
+        };
         return colors[tier] || "text-gray-400";
     };
 
@@ -89,15 +102,19 @@ export default function BankAgentDashboard() {
         return "text-red-400";
     };
 
-    const filteredApplications = myApplications.filter(app =>
-        app.userName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        app.schemeName.toLowerCase().includes(searchQuery.toLowerCase())
+    const filteredApplications = myApplications.filter(
+        (app) =>
+            app.userName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            app.schemeName.toLowerCase().includes(searchQuery.toLowerCase()),
     );
 
-    const filteredUsers = users.filter(user =>
-        `${user.firstName} ${user.lastName}`.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        user.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        user.phone.includes(searchQuery)
+    const filteredUsers = users.filter(
+        (user) =>
+            `${user.firstName} ${user.lastName}`
+                .toLowerCase()
+                .includes(searchQuery.toLowerCase()) ||
+            user.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            user.phone.includes(searchQuery),
     );
 
     return (
@@ -109,23 +126,29 @@ export default function BankAgentDashboard() {
             <main className="lg:ml-64 pt-20 lg:pt-8 pb-20 lg:pb-8 px-4 lg:px-8">
                 <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-8">
                     <div>
-                        <h1 className="text-2xl lg:text-3xl font-bold">
+                        <h1 className='text-2xl lg:text-3xl font-bold'>
                             {activeTab === "overview" && "Dashboard Overview"}
-                            {activeTab === "applications" && "Loan Applications"}
+                            {activeTab === "applications" &&
+                                "Loan Applications"}
                             {activeTab === "users" && "User Lookup"}
                             {activeTab === "reports" && "Reports & Analytics"}
                             {activeTab === "settings" && "Account Settings"}
                         </h1>
-                        <p className="text-text-secondary">
-                            {activeTab === "overview" && "Monitor and manage loan applications."}
-                            {activeTab === "applications" && "Review and process loan applications."}
-                            {activeTab === "users" && "Search and verify user credit information."}
-                            {activeTab === "reports" && "View performance metrics and reports."}
-                            {activeTab === "settings" && "Manage your account settings."}
+                        <p className='text-text-secondary'>
+                            {activeTab === "overview" &&
+                                "Monitor and manage loan applications."}
+                            {activeTab === "applications" &&
+                                "Review and process loan applications."}
+                            {activeTab === "users" &&
+                                "Search and verify user credit information."}
+                            {activeTab === "reports" &&
+                                "View performance metrics and reports."}
+                            {activeTab === "settings" &&
+                                "Manage your account settings."}
                         </p>
                     </div>
-                    <div className="hidden lg:flex items-center gap-4">
-                        <button className="relative p-2 rounded-xl bg-surface-light hover:bg-white/10 transition-colors">
+                    <div className='hidden lg:flex items-center gap-4'>
+                        <button className='relative p-2 rounded-xl bg-surface-light hover:bg-white/10 transition-colors'>
                             <BellIcon />
                             <span className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 rounded-full text-xs flex items-center justify-center">{pendingApplications}</span>
                         </button>
