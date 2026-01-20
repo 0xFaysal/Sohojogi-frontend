@@ -161,9 +161,7 @@ function LoginForm() {
             <div className="flex-1 flex flex-col items-center justify-center py-12 px-4 sm:px-6 lg:px-12 bg-bg">
                 {/* Mobile Logo */}
                 <div className="login-element lg:hidden mb-8">
-                    <Link href="/">
-                        <Logo />
-                    </Link>
+                    <Logo />
                 </div>
 
                 <div className="w-full max-w-md">
