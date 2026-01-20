@@ -80,6 +80,42 @@ export const useChatStore = create(
         return newConversation;
       },
 
+      // Shop initiating conversation with user
+      shopInitiateConversation: (shopId, shopName, userId, userName) => {
+        const conversations = get().conversations;
+        // Check if conversation already exists
+        const existing = conversations.find(
+          c => c.participants.includes(shopId) && c.participants.includes(userId) && c.type === 'user-shop'
+        );
+        
+        if (existing) {
+          set({ isChatOpen: true, activeConversation: existing });
+          return existing;
+        }
+        
+        // Create new conversation
+        const newConversation = {
+          id: `conv_${Date.now()}`,
+          type: 'user-shop',
+          participants: [shopId, userId],
+          participantDetails: {
+            [shopId]: { type: 'shop', name: shopName, avatar: null },
+            [userId]: { type: 'user', name: userName, avatar: null },
+          },
+          messages: [],
+          createdAt: new Date().toISOString(),
+          lastMessage: null,
+          unreadCount: 0,
+        };
+
+        set({
+            conversations: [...conversations, newConversation],
+            activeConversation: newConversation,
+            isChatOpen: true
+        });
+        return newConversation;
+      },
+
       // Bank initiates conversation with user (Loan Offer)
       bankInitiateConversation: (bankId, bankName, userId, userName, loanOffer = null) => {
         const conversations = get().conversations;
@@ -167,6 +203,44 @@ export const useChatStore = create(
         set({ 
           conversations: [...conversations, newConversation],
           unreadCount: get().unreadCount + (message ? 1 : 0),
+        });
+        
+        return newConversation;
+      },
+
+      // Shop initiates conversation with customer (open existing or create new)
+      shopInitiateConversation: (shopId, shopName, customerId, customerName) => {
+        const conversations = get().conversations;
+        
+        // Check if conversation already exists
+        const existing = conversations.find(
+          c => c.participants.includes(shopId) && c.participants.includes(customerId) && c.type === 'user-shop'
+        );
+        
+        if (existing) {
+          set({ activeConversation: existing, isChatOpen: true });
+          return existing;
+        }
+        
+        // Create new conversation
+        const newConversation = {
+          id: `conv_${Date.now()}`,
+          type: 'user-shop',
+          participants: [shopId, customerId],
+          participantDetails: {
+            [shopId]: { type: 'shop', name: shopName, avatar: null },
+            [customerId]: { type: 'user', name: customerName, avatar: null },
+          },
+          messages: [],
+          createdAt: new Date().toISOString(),
+          lastMessage: null,
+          unreadCount: 0,
+        };
+        
+        set({ 
+          conversations: [...conversations, newConversation],
+          activeConversation: newConversation,
+          isChatOpen: true,
         });
         
         return newConversation;

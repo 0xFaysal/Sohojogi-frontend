@@ -1,7 +1,7 @@
 "use client";
 
-import {Suspense, useState, useRef, useEffect} from "react";
-import {useSearchParams, useRouter} from "next/navigation";
+import { useState, useRef, useEffect, Suspense } from "react";
+import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import gsap from "gsap";
 import {useGSAP} from "@gsap/react";
@@ -169,20 +169,6 @@ const ConversationItem = ({conversation, currentUserId, onClick, isActive}) => {
         </button>
     );
 };
-
-// Fallback component for suspense
-function ChatPageFallback() {
-    return (
-        <div className='h-screen bg-bg flex items-center justify-center'>
-            <div className='text-center'>
-                <div className='w-16 h-16 rounded-full bg-surface-alt flex items-center justify-center mx-auto mb-4 text-3xl'>
-                    💬
-                </div>
-                <p className='text-text-secondary'>Loading chat...</p>
-            </div>
-        </div>
-    );
-}
 
 function ShopChatContent() {
     const router = useRouter();
@@ -489,9 +475,10 @@ function ShopChatContent() {
         </div>
     );
 }
+
 export default function ShopChatPage() {
     return (
-        <Suspense fallback={<ChatPageFallback />}>
+        <Suspense fallback={<div>Loading...</div>}>
             <ShopChatContent />
         </Suspense>
     );
