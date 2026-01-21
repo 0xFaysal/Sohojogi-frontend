@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { Preloader } from "@/components/common/Preloader";
-import { useUIStore } from "@/store/uiStore";
+import {useState, useEffect} from "react";
+import {Preloader} from "@/components/common/Preloader";
+import {useUIStore} from "@/store/uiStore";
 
-export default function DashboardLayout({ children }) {
+export default function DashboardLayout({children}) {
     const [isLoading, setIsLoading] = useState(true);
     const setAppReady = useUIStore((state) => state.setAppReady);
 
