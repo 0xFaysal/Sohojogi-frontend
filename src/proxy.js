@@ -25,6 +25,7 @@ const BLOCKED_HEADERS = ["x-middleware-subrequest"];
 
 export default function proxy(request) {
     const {pathname} = request.nextUrl;
+    console.log("Proxy middleware invoked for path:", pathname);
 
     // SECURITY: Block middleware bypass attempts
     for (const header of BLOCKED_HEADERS) {
@@ -57,6 +58,7 @@ export default function proxy(request) {
     if (isProtectedRoute && !token) {
         console.log("[Proxy] Redirecting to login - no token found");
         const loginUrl = new URL("/auth/login", request.url);
+        loginUrl.searchParams.set("role", pathname.split("/")[2] || "user");
         loginUrl.searchParams.set("callbackUrl", pathname);
         return NextResponse.redirect(loginUrl);
     }
