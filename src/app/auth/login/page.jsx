@@ -69,8 +69,7 @@ function LoginForm() {
         setIsLoading(true);
         setError("");
 
-        // Simulate API call
-        await new Promise((resolve) => setTimeout(resolve, 1500));
+        // Simulate API call < -------------------------------->
 
         // Demo validation
         if (!formData.email || !formData.password) {

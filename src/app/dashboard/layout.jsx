@@ -1,29 +1,48 @@
-"use client";
+import {cookies, headers} from "next/headers";
+import {redirect} from "next/navigation";
+import {validateToken, getDashboardForRole, DASHBOARD_ROLES} from "@/lib/auth";
+import DashboardClientLayout from "./DashboardClientLayout";
 
-import {useState, useEffect} from "react";
-import {Preloader} from "@/components/common/Preloader";
-import {useUIStore} from "@/store/uiStore";
+export default async function DashboardLayout({children}) {
+    // Get token from cookies (server-side)
+    const cookieStore = await cookies();
+    const token = cookieStore.get("auth_token")?.value;
 
-export default function DashboardLayout({children}) {
-    const [isLoading, setIsLoading] = useState(true);
-    const setAppReady = useUIStore((state) => state.setAppReady);
+    // No token = redirect to login
+    if (!token) {
+        redirect("/auth/login");
+    }
 
-    // Always scroll to top on page load
-    useEffect(() => {
-        window.scrollTo(0, 0);
-    }, []);
+    // Validate token with backend
+    const {valid, user, error} = await validateToken(token);
 
-    const handleComplete = () => {
-        setIsLoading(false);
-        setAppReady(true);
-    };
+    if (!valid || !user) {
+        // Invalid token - clear cookies and redirect
+        console.log("[Dashboard] Invalid token:", error);
+        redirect("/auth/login?error=session_expired");
+    }
+
+    // SERVER-SIDE ROLE CHECK - prevents flash of unauthorized content
+    const headersList = await headers();
+    const pathname =
+        headersList.get("x-pathname") || headersList.get("x-invoke-path") || "";
+
+    // Check role-based access on server
+    for (const [dashPath, allowedRoles] of Object.entries(DASHBOARD_ROLES)) {
+        if (pathname.startsWith(dashPath)) {
+            if (!allowedRoles.includes(user.role)) {
+                // Redirect to their correct dashboard
+                const correctDashboard = getDashboardForRole(user.role);
+                console.log(
+                    `[Dashboard] Role mismatch: ${user.role} cannot access ${dashPath}, redirecting to ${correctDashboard}`,
+                );
+                redirect(correctDashboard);
+            }
+            break;
+        }
+    }
 
     return (
-        <>
-            {isLoading && <Preloader onComplete={handleComplete} />}
-            <div className={isLoading ? "invisible" : "visible"}>
-                {children}
-            </div>
-        </>
+        <DashboardClientLayout user={user}>{children}</DashboardClientLayout>
     );
 }

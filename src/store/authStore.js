@@ -1,212 +1,145 @@
 import {create} from "zustand";
 import {persist} from "zustand/middleware";
 
-// Helper to set auth cookies
-const setAuthCookies = (token, userRole) => {
-    if (typeof window === "undefined") return;
+const BACKEND_URL =
+    process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5000";
 
-    try {
-        // Set token cookie with proper options
-        document.cookie = `auth_token=${token}; path=/; max-age=${7 * 24 * 60 * 60}; SameSite=Lax`;
-        // Set role cookie
-        document.cookie = `user_role=${userRole}; path=/; max-age=${7 * 24 * 60 * 60}; SameSite=Lax`;
-        console.log("[Auth] Cookies set:", {
-            token: token?.substring(0, 10) + "...",
-            userRole,
-        });
-    } catch (error) {
-        console.error("[Auth] Failed to set cookies:", error);
-    }
+// Set cookies (role cookie only - token should be HttpOnly from backend)
+const setRoleCookie = (userRole) => {
+    if (typeof window === "undefined") return;
+    const isSecure = window.location.protocol === "https:";
+    const secureFlag = isSecure ? "; Secure" : "";
+    document.cookie = `user_role=${userRole}; path=/; max-age=${7 * 24 * 60 * 60}; SameSite=Strict${secureFlag}`;
 };
 
-// Helper to clear auth cookies
-const clearAuthCookies = () => {
+const clearCookies = () => {
     if (typeof window === "undefined") return;
-
-    try {
-        document.cookie = "auth_token=; path=/; max-age=0; SameSite=Lax";
-        document.cookie = "user_role=; path=/; max-age=0; SameSite=Lax";
-        console.log("[Auth] Cookies cleared");
-    } catch (error) {
-        console.error("[Auth] Failed to clear cookies:", error);
-    }
+    document.cookie = "auth_token=; path=/; max-age=0";
+    document.cookie = "user_role=; path=/; max-age=0";
 };
 
 export const useAuthStore = create(
     persist(
         (set, get) => ({
-            // State
             user: null,
-            token: null,
             isAuthenticated: false,
             isLoading: false,
             error: null,
-            userRole: null, // 'user', 'shop', 'bank', 'admin'
 
-            // Actions
             setUser: (user) =>
                 set({
                     user,
                     isAuthenticated: !!user,
-                    userRole: user?.role || null,
-                    error: null,
-                }),
-
-            setToken: (token) =>
-                set({
-                    token,
-                    isAuthenticated: !!token,
                     error: null,
                 }),
 
             setLoading: (isLoading) => set({isLoading}),
-
             setError: (error) => set({error}),
-
             clearError: () => set({error: null}),
 
-            // Login action
             login: async (email, password, role) => {
                 set({isLoading: true, error: null});
                 try {
-                    // Simulate API call
-                    await new Promise((resolve) => setTimeout(resolve, 1000));
+                    const response = await fetch(
+                        `${BACKEND_URL}/api/auth/login`,
+                        {
+                            method: "POST",
+                            headers: {"Content-Type": "application/json"},
+                            credentials: "include", // Important for HttpOnly cookies
+                            body: JSON.stringify({email, password, role}),
+                        },
+                    );
 
-                    // Mock validation
-                    if (!email || !password) {
-                        throw new Error("Email and password are required");
+                    const data = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(data.message || "Login failed");
                     }
 
-                    // Mock user data
-                    const mockUser = {
-                        id: `${role}-${Date.now()}`,
-                        email,
-                        name: email.split("@")[0],
-                        role,
-                        avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${email}`,
-                        createdAt: new Date().toISOString(),
-                    };
-
-                    // Mock token
-                    const mockToken = `token_${Date.now()}_${Math.random()}`;
-
-                    // Set cookies for middleware
-                    setAuthCookies(mockToken, role);
+                    setRoleCookie(data.user.role);
 
                     set({
-                        user: mockUser,
-                        token: mockToken,
+                        user: data.user,
                         isAuthenticated: true,
-                        userRole: role,
                         isLoading: false,
                         error: null,
                     });
 
-                    return {success: true, user: mockUser};
+                    return {success: true, user: data.user};
                 } catch (err) {
-                    const errorMessage = err.message || "Login failed";
                     set({
                         isLoading: false,
-                        error: errorMessage,
+                        error: err.message,
                         isAuthenticated: false,
                     });
-                    return {success: false, error: errorMessage};
+                    return {success: false, error: err.message};
                 }
             },
 
-            // Logout action
-            logout: () => {
-                clearAuthCookies();
+            logout: async () => {
+                try {
+                    await fetch(`${BACKEND_URL}/api/auth/logout`, {
+                        method: "POST",
+                        credentials: "include",
+                    });
+                } catch (e) {
+                    // Continue with local logout even if API fails
+                }
+                clearCookies();
                 set({
                     user: null,
-                    token: null,
                     isAuthenticated: false,
-                    userRole: null,
                     error: null,
                     isLoading: false,
                 });
             },
 
-            // Register action
             register: async (email, password, name, role) => {
                 set({isLoading: true, error: null});
                 try {
-                    // Simulate API call
-                    await new Promise((resolve) => setTimeout(resolve, 1500));
+                    const response = await fetch(
+                        `${BACKEND_URL}/api/auth/register`,
+                        {
+                            method: "POST",
+                            headers: {"Content-Type": "application/json"},
+                            credentials: "include",
+                            body: JSON.stringify({email, password, name, role}),
+                        },
+                    );
 
-                    // Mock validation
-                    if (!email || !password || !name) {
-                        throw new Error("All fields are required");
+                    const data = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(data.message || "Registration failed");
                     }
 
-                    if (password.length < 6) {
-                        throw new Error(
-                            "Password must be at least 6 characters",
-                        );
-                    }
-
-                    // Mock user data
-                    const mockUser = {
-                        id: `${role}-${Date.now()}`,
-                        email,
-                        name,
-                        role,
-                        avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${email}`,
-                        createdAt: new Date().toISOString(),
-                    };
-
-                    // Mock token
-                    const mockToken = `token_${Date.now()}_${Math.random()}`;
-
-                    // Set cookies for middleware
-                    setAuthCookies(mockToken, role);
+                    setRoleCookie(data.user.role);
 
                     set({
-                        user: mockUser,
-                        token: mockToken,
+                        user: data.user,
                         isAuthenticated: true,
-                        userRole: role,
                         isLoading: false,
                         error: null,
                     });
 
-                    return {success: true, user: mockUser};
+                    return {success: true, user: data.user};
                 } catch (err) {
-                    const errorMessage = err.message || "Registration failed";
                     set({
                         isLoading: false,
-                        error: errorMessage,
+                        error: err.message,
                         isAuthenticated: false,
                     });
-                    return {success: false, error: errorMessage};
+                    return {success: false, error: err.message};
                 }
             },
 
-            // Check if user has specific role
-            hasRole: (role) => {
-                const state = get();
-                return state.userRole === role;
-            },
-
-            // Check if user is authenticated
-            checkAuth: () => {
-                const state = get();
-                return state.isAuthenticated && !!state.token && !!state.user;
-            },
-
-            // Initialize auth from storage
-            initializeAuth: () => {
-                const state = get();
-                return state.isAuthenticated;
-            },
+            hasRole: (role) => get().user?.role === role,
         }),
         {
             name: "auth-storage",
             partialize: (state) => ({
                 user: state.user,
-                token: state.token,
                 isAuthenticated: state.isAuthenticated,
-                userRole: state.userRole,
             }),
         },
     ),

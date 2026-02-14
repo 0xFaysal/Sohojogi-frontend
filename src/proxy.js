@@ -1,5 +1,16 @@
 import {NextResponse} from "next/server";
 
+/**
+ * SECURITY NOTE:
+ * This proxy only does QUICK checks (token existence, role cookies).
+ * REAL validation happens in:
+ * 1. Dashboard layout.jsx - validates token with backend API
+ * 2. API routes - validate token before processing requests
+ *
+ * The proxy cannot make async API calls reliably, so it acts as a
+ * first-line filter to redirect obvious unauthorized requests quickly.
+ */
+
 // Protected routes that require authentication
 const protectedRoutes = ["/dashboard"];
 
@@ -25,7 +36,6 @@ const BLOCKED_HEADERS = ["x-middleware-subrequest"];
 
 export default function proxy(request) {
     const {pathname} = request.nextUrl;
-    console.log("Proxy middleware invoked for path:", pathname);
 
     // SECURITY: Block middleware bypass attempts
     for (const header of BLOCKED_HEADERS) {
@@ -41,10 +51,12 @@ export default function proxy(request) {
     const token = request.cookies.get("auth_token")?.value;
     const userRole = request.cookies.get("user_role")?.value;
 
-    // Debug log (remove in production)
-    console.log(
-        `[Proxy] Path: ${pathname}, Token: ${token ? "Present" : "Missing"}, Role: ${userRole || "none"}`,
-    );
+    // Debug log - only in development
+    if (process.env.NODE_ENV === "development") {
+        console.log(
+            `[Proxy] Path: ${pathname}, Token: ${token ? "Present" : "Missing"}, Role: ${userRole || "none"}`,
+        );
+    }
 
     // Check if route is protected
     const isProtectedRoute = protectedRoutes.some((route) =>
@@ -88,12 +100,16 @@ export default function proxy(request) {
     // Redirect to dashboard if accessing auth routes with valid token
     if (isAuthRoute && token) {
         const dashboardUrl = `/dashboard/${userRole || "user"}`;
-        console.log(`[Proxy] Redirecting to ${dashboardUrl}`);
+        if (process.env.NODE_ENV === "development") {
+            console.log(`[Proxy] Redirecting to ${dashboardUrl}`);
+        }
         return NextResponse.redirect(new URL(dashboardUrl, request.url));
     }
 
-    // Allow request to proceed
-    return NextResponse.next();
+    // Allow request to proceed - add pathname header for server-side role check
+    const response = NextResponse.next();
+    response.headers.set("x-pathname", pathname);
+    return response;
 }
 
 export const config = {

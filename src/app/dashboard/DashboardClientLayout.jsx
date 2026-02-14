@@ -1,0 +1,72 @@
+"use client";
+
+import {useState, useEffect} from "react";
+import {usePathname, useRouter} from "next/navigation";
+import {Preloader} from "@/components/common/Preloader";
+import {useUIStore} from "@/store/uiStore";
+import {useAuthStore} from "@/store/authStore";
+
+// Role-based access control
+const DASHBOARD_ROLES = {
+    "/dashboard/admin": ["admin"],
+    "/dashboard/bank": ["bank"],
+    "/dashboard/shop": ["shop"],
+    "/dashboard/user": ["user"],
+};
+
+export default function DashboardClientLayout({children, user}) {
+    const [isLoading, setIsLoading] = useState(true);
+    const setAppReady = useUIStore((state) => state.setAppReady);
+    const setUser = useAuthStore((state) => state.setUser);
+    const pathname = usePathname();
+    const router = useRouter();
+
+    // Sync user from server to client store
+    useEffect(() => {
+        if (user) {
+            setUser(user);
+        }
+    }, [user, setUser]);
+
+    // Role-based access check on client
+    useEffect(() => {
+        if (!user) return;
+
+        // Check which dashboard the user is trying to access
+        for (const [dashPath, allowedRoles] of Object.entries(
+            DASHBOARD_ROLES,
+        )) {
+            if (pathname.startsWith(dashPath)) {
+                if (!allowedRoles.includes(user.role)) {
+                    // Redirect to their own dashboard
+                    const userDashboard = `/dashboard/${user.role}`;
+                    console.log(
+                        `[Auth] Role mismatch: ${user.role} cannot access ${dashPath}`,
+                    );
+                    router.replace(userDashboard);
+                    return;
+                }
+                break;
+            }
+        }
+    }, [pathname, user, router]);
+
+    // Scroll to top on page load
+    useEffect(() => {
+        window.scrollTo(0, 0);
+    }, []);
+
+    const handleComplete = () => {
+        setIsLoading(false);
+        setAppReady(true);
+    };
+
+    return (
+        <>
+            {isLoading && <Preloader onComplete={handleComplete} />}
+            <div className={isLoading ? "invisible" : "visible"}>
+                {children}
+            </div>
+        </>
+    );
+}
