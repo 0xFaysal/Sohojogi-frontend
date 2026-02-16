@@ -1,21 +1,24 @@
 import {create} from "zustand";
 import {persist} from "zustand/middleware";
+import api from "@/services/api";
 
-const BACKEND_URL =
-    process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5000";
-
-// Set cookies (role cookie only - token should be HttpOnly from backend)
-const setRoleCookie = (userRole) => {
+// Cookie helpers
+const setCookie = (name, value, maxAge = 7 * 24 * 60 * 60) => {
     if (typeof window === "undefined") return;
     const isSecure = window.location.protocol === "https:";
     const secureFlag = isSecure ? "; Secure" : "";
-    document.cookie = `user_role=${userRole}; path=/; max-age=${7 * 24 * 60 * 60}; SameSite=Strict${secureFlag}`;
+    document.cookie = `${name}=${value}; path=/; max-age=${maxAge}; SameSite=Strict${secureFlag}`;
 };
+
+const setRoleCookie = (userRole) => setCookie("user_role", userRole);
+const setAuthTokenCookie = (token) => setCookie("auth_token", token, 15 * 60); // 15 min (access token expiry)
+const setRefreshTokenCookie = (token) => setCookie("refresh_token", token);
 
 const clearCookies = () => {
     if (typeof window === "undefined") return;
     document.cookie = "auth_token=; path=/; max-age=0";
     document.cookie = "user_role=; path=/; max-age=0";
+    document.cookie = "refresh_token=; path=/; max-age=0";
 };
 
 export const useAuthStore = create(
@@ -37,35 +40,29 @@ export const useAuthStore = create(
             setError: (error) => set({error}),
             clearError: () => set({error: null}),
 
-            login: async (email, password, role) => {
+            login: async (identifier, password) => {
                 set({isLoading: true, error: null});
                 try {
-                    const response = await fetch(
-                        `${BACKEND_URL}/api/auth/login`,
-                        {
-                            method: "POST",
-                            headers: {"Content-Type": "application/json"},
-                            credentials: "include", // Important for HttpOnly cookies
-                            body: JSON.stringify({email, password, role}),
-                        },
-                    );
-
-                    const data = await response.json();
-
-                    if (!response.ok) {
-                        throw new Error(data.message || "Login failed");
-                    }
-
-                    setRoleCookie(data.user.role);
-
-                    set({
-                        user: data.user,
-                        isAuthenticated: true,
-                        isLoading: false,
-                        error: null,
+                    const {data, error} = await api.post("/user/login", {
+                        identifier,
+                        password,
                     });
 
-                    return {success: true, user: data.user};
+                    if (error) {
+                        throw new Error(error);
+                    }
+
+                    const responseData = data?.data || data;
+
+                    set({isLoading: false, error: null});
+
+                    // Backend sends 2FA OTP — return info for redirect to OTP page
+                    return {
+                        success: true,
+                        otpSent: responseData.otp_sent,
+                        userId: responseData.user_id,
+                        email: responseData.email,
+                    };
                 } catch (err) {
                     set({
                         isLoading: false,
@@ -78,14 +75,14 @@ export const useAuthStore = create(
 
             logout: async () => {
                 try {
-                    await fetch(`${BACKEND_URL}/api/auth/logout`, {
-                        method: "POST",
-                        credentials: "include",
-                    });
+                    await api.post("/user/logout");
                 } catch (e) {
                     // Continue with local logout even if API fails
                 }
                 clearCookies();
+                if (typeof window !== "undefined") {
+                    localStorage.removeItem("session_id");
+                }
                 set({
                     user: null,
                     isAuthenticated: false,
@@ -94,43 +91,32 @@ export const useAuthStore = create(
                 });
             },
 
-            register: async (email, password, name, role) => {
-                set({isLoading: true, error: null});
-                try {
-                    const response = await fetch(
-                        `${BACKEND_URL}/api/auth/register`,
-                        {
-                            method: "POST",
-                            headers: {"Content-Type": "application/json"},
-                            credentials: "include",
-                            body: JSON.stringify({email, password, name, role}),
-                        },
-                    );
+            /**
+             * Set auth state from OTP verification response
+             * Called after successful registration or login OTP verify
+             * @param {object} data - The response data from verify-otp API
+             * @param {string} role - User role (user, shop, bank, admin)
+             */
+            setAuthFromVerification: (data, role = "user") => {
+                const {user, access_token, refresh_token, session_id} = data;
 
-                    const data = await response.json();
+                // Set cookies for proxy/middleware auth checks
+                if (access_token) setAuthTokenCookie(access_token);
+                if (refresh_token) setRefreshTokenCookie(refresh_token);
+                setRoleCookie(role);
 
-                    if (!response.ok) {
-                        throw new Error(data.message || "Registration failed");
-                    }
-
-                    setRoleCookie(data.user.role);
-
-                    set({
-                        user: data.user,
-                        isAuthenticated: true,
-                        isLoading: false,
-                        error: null,
-                    });
-
-                    return {success: true, user: data.user};
-                } catch (err) {
-                    set({
-                        isLoading: false,
-                        error: err.message,
-                        isAuthenticated: false,
-                    });
-                    return {success: false, error: err.message};
+                // Store session_id in localStorage for reference
+                if (session_id && typeof window !== "undefined") {
+                    localStorage.setItem("session_id", session_id);
                 }
+
+                // Update Zustand store
+                set({
+                    user: {...user, role},
+                    isAuthenticated: true,
+                    isLoading: false,
+                    error: null,
+                });
             },
 
             hasRole: (role) => get().user?.role === role,

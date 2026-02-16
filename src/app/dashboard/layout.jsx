@@ -4,17 +4,18 @@ import {validateToken, getDashboardForRole, DASHBOARD_ROLES} from "@/lib/auth";
 import DashboardClientLayout from "./DashboardClientLayout";
 
 export default async function DashboardLayout({children}) {
-    // Get token from cookies (server-side)
+    // Get tokens from cookies (server-side)
     const cookieStore = await cookies();
     const token = cookieStore.get("auth_token")?.value;
+    const refreshToken = cookieStore.get("refresh_token")?.value;
 
     // No token = redirect to login
-    if (!token) {
+    if (!token && !refreshToken) {
         redirect("/auth/login");
     }
 
     // Validate token with backend
-    const {valid, user, error} = await validateToken(token);
+    const {valid, user, error} = await validateToken(token, refreshToken);
 
     if (!valid || !user) {
         // Invalid token - clear cookies and redirect
