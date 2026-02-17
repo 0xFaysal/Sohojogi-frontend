@@ -96,10 +96,15 @@ class ApiService {
             }
 
             if (!response.ok) {
+                // Build a user-friendly error from field-level validation errors
+                let errorMsg = data?.message || `Request failed (${response.status})`;
+                if (Array.isArray(data?.errors) && data.errors.length > 0) {
+                    errorMsg = data.errors.map((e) => e.message).join(". ");
+                }
+
                 return {
                     data,
-                    error:
-                        data?.message || `Request failed (${response.status})`,
+                    error: errorMsg,
                     status: response.status,
                 };
             }

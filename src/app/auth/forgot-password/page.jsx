@@ -5,8 +5,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
+import { toast } from "react-toastify";
 import { useLang } from "@/hooks/useLang";
 import { Logo } from "@/components/common/Logo";
+import api from "@/services/api";
 
 gsap.registerPlugin(useGSAP);
 
@@ -18,7 +20,6 @@ function ForgotPasswordForm() {
     const [step, setStep] = useState(1); // 1: Enter email, 2: Success message
     const [email, setEmail] = useState("");
     const [isLoading, setIsLoading] = useState(false);
-    const [error, setError] = useState("");
 
     useGSAP(() => {
         gsap.set(".forgot-element", {
@@ -44,26 +45,38 @@ function ForgotPasswordForm() {
         e.preventDefault();
 
         if (!email) {
-            setError(t("auth.errorRequired"));
+            toast.error(t("auth.errorRequired") || "Please enter your email");
             return;
         }
 
         if (!isValidEmail(email)) {
-            setError(t("auth.errorInvalidEmail"));
+            toast.error(t("auth.errorInvalidEmail") || "Please enter a valid email");
             return;
         }
 
         setIsLoading(true);
-        setError("");
 
-        // Simulate API call
-        await new Promise(resolve => setTimeout(resolve, 1500));
+        try {
+            const { data, error: apiError } = await api.post("/user/forgot-password", {
+                identifier: email,
+                channel: "EMAIL",
+            });
 
-        console.log("Forgot password request:", { email });
-        setIsLoading(false);
+            if (apiError) {
+                toast.error(apiError || t("auth.errorNetwork"));
+                return;
+            }
 
-        // Navigate to OTP verification
-        router.push(`/auth/verify-otp?type=forgot-password&email=${encodeURIComponent(email)}`);
+            // Backend sends OTP + reset token to user's email
+            // Navigate to OTP verification page
+            router.push(
+                `/auth/verify-otp?type=forgot-password&email=${encodeURIComponent(email)}&role=user`
+            );
+        } catch {
+            toast.error(t("auth.errorNetwork") || "Network error. Please try again.");
+        } finally {
+            setIsLoading(false);
+        }
     };
 
     return (
@@ -156,13 +169,6 @@ function ForgotPasswordForm() {
                         </p>
                     </div>
 
-                    {/* Error Message */}
-                    {error && (
-                        <div className="forgot-element mb-6 p-4 bg-red-100 dark:bg-red-900/30 border border-red-300 dark:border-red-800 rounded-xl text-red-600 dark:text-red-400 text-sm text-center">
-                            {error}
-                        </div>
-                    )}
-
                     {/* Form */}
                     <form onSubmit={handleSubmit} className="space-y-6">
                         {/* Email Input */}
@@ -181,7 +187,6 @@ function ForgotPasswordForm() {
                                     value={email}
                                     onChange={(e) => {
                                         setEmail(e.target.value);
-                                        setError("");
                                     }}
                                     placeholder={t("auth.emailPlaceholder")}
                                     className="w-full pl-12 pr-4 py-3 bg-surface border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"

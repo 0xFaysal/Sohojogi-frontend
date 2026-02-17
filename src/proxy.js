@@ -99,6 +99,20 @@ export default function proxy(request) {
 
     // Redirect to dashboard if accessing auth routes with valid token
     if (isAuthRoute && token) {
+        // Don't redirect back to dashboard if explicitly sent here with an error
+        // (e.g., session_expired from dashboard layout token validation).
+        // This prevents infinite redirect loops: dashboard→login→dashboard→…
+        const hasError = request.nextUrl.searchParams.has("error");
+        if (hasError) {
+            // Clear stale cookies and let user through to login page
+            const response = NextResponse.next();
+            response.cookies.delete("auth_token");
+            response.cookies.delete("refresh_token");
+            response.cookies.delete("user_role");
+            response.headers.set("x-pathname", pathname);
+            return response;
+        }
+
         const dashboardUrl = `/dashboard/${userRole || "user"}`;
         if (process.env.NODE_ENV === "development") {
             console.log(`[Proxy] Redirecting to ${dashboardUrl}`);

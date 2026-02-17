@@ -15,13 +15,19 @@ export default async function DashboardLayout({children}) {
     }
 
     // Validate token with backend
-    const {valid, user, error} = await validateToken(token, refreshToken);
+    const {valid, user, error, newAccessToken} = await validateToken(
+        token,
+        refreshToken,
+    );
 
     if (!valid || !user) {
-        // Invalid token - clear cookies and redirect
+        // Invalid token - redirect to login (proxy will clear cookies)
         console.log("[Dashboard] Invalid token:", error);
         redirect("/auth/login?error=session_expired");
     }
+
+    // Update access token cookie if refreshed — done client-side
+    // (cookies().set() is not allowed in Server Components in Next.js 16+)
 
     // SERVER-SIDE ROLE CHECK - prevents flash of unauthorized content
     const headersList = await headers();
@@ -44,6 +50,15 @@ export default async function DashboardLayout({children}) {
     }
 
     return (
-        <DashboardClientLayout user={user}>{children}</DashboardClientLayout>
+        <DashboardClientLayout
+            user={user}
+            newAccessToken={
+                newAccessToken && newAccessToken !== token
+                    ? newAccessToken
+                    : null
+            }
+        >
+            {children}
+        </DashboardClientLayout>
     );
 }

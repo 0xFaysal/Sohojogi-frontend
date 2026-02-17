@@ -29,7 +29,8 @@ export async function validateToken(accessToken, refreshToken) {
         );
 
         if (error) {
-            return {valid: false, user: null, error: "Invalid token"};
+            console.error("[Auth] refresh-token failed:", { error, status, data });
+            return {valid: false, user: null, error};
         }
 
         const responseData = data?.data || data;

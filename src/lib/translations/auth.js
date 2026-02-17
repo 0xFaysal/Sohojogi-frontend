@@ -55,6 +55,15 @@ const auth = {
             shopBenefit1: "Digital khata management",
             shopBenefit2: "Instant customer verification",
             shopBenefit3: "Reduce bad debt with credit insights",
+            bankBenefit1: "Review loan applications",
+            bankBenefit2: "Manage customer credit reports",
+            bankBenefit3: "Secure banking operations",
+            bankNoAccount: "Need an account?",
+            adminBenefit1: "Manage users, shops & agents",
+            adminBenefit2: "Approve registrations & verifications",
+            adminBenefit3: "Platform analytics & reports",
+            adminAccessNote:
+                "Admin access is restricted. Contact the system administrator if you need help.",
 
             // Form Fields
             email: "Email Address",
@@ -207,6 +216,7 @@ const auth = {
             errorNidBackRequired: "NID back image is required",
             errorRegistration: "Registration failed",
             errorNetwork: "Network error. Please try again.",
+            errorInvalidResetLink: "Invalid reset link. Please request a new password reset.",
             errorShopNameMin: "Shop name must be at least 3 characters",
             errorShopAddressMin: "Shop address must be at least 10 characters",
             errorTinCertRequired: "TIN certificate image is required",
@@ -352,6 +362,15 @@ const auth = {
             shopBenefit1: "ডিজিটাল খাতা ব্যবস্থাপনা",
             shopBenefit2: "তাৎক্ষণিক গ্রাহক যাচাইকরণ",
             shopBenefit3: "ক্রেডিট ইনসাইট দিয়ে খারাপ ঋণ কমান",
+            bankBenefit1: "ঋণ আবেদন পর্যালোচনা করুন",
+            bankBenefit2: "গ্রাহকের ক্রেডিট রিপোর্ট পরিচালনা করুন",
+            bankBenefit3: "নিরাপদ ব্যাংকিং কার্যক্রম",
+            bankNoAccount: "অ্যাকাউন্ট দরকার?",
+            adminBenefit1: "ব্যবহারকারী, দোকান ও এজেন্ট পরিচালনা",
+            adminBenefit2: "নিবন্ধন ও যাচাইকরণ অনুমোদন",
+            adminBenefit3: "প্ল্যাটফর্ম বিশ্লেষণ ও প্রতিবেদন",
+            adminAccessNote:
+                "অ্যাডমিন অ্যাক্সেস সীমিত। সাহায্যের প্রয়োজন হলে সিস্টেম প্রশাসকের সাথে যোগাযোগ করুন।",
 
             // Form Fields
             email: "ইমেইল ঠিকানা",
@@ -505,6 +524,7 @@ const auth = {
             errorNidBackRequired: "এনআইডি পেছনের ছবি প্রয়োজন",
             errorRegistration: "রেজিস্ট্রেশন ব্যর্থ হয়েছে",
             errorNetwork: "নেটওয়ার্ক ত্রুটি। আবার চেষ্টা করুন।",
+            errorInvalidResetLink: "অবৈধ রিসেট লিঙ্ক। অনুগ্রহ করে নতুন পাসওয়ার্ড রিসেট অনুরোধ করুন।",
             errorShopNameMin: "দোকানের নাম কমপক্ষে ৩ অক্ষর হতে হবে",
             errorShopAddressMin: "দোকানের ঠিকানা কমপক্ষে ১০ অক্ষর হতে হবে",
             errorTinCertRequired: "টিআইএন সার্টিফিকেটের ছবি প্রয়োজন",

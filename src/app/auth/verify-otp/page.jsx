@@ -362,7 +362,9 @@ function OTPVerificationForm() {
                         href={
                             type === "forgot-password"
                                 ? "/auth/forgot-password"
-                                : "/auth/register"
+                                : type === "login"
+                                  ? `/auth/login?role=${role}`
+                                  : "/auth/register"
                         }
                         className='otp-element inline-flex items-center gap-2 text-text-secondary hover:text-text mb-6 transition-colors'
                     >

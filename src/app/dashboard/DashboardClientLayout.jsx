@@ -14,12 +14,25 @@ const DASHBOARD_ROLES = {
     "/dashboard/user": ["user"],
 };
 
-export default function DashboardClientLayout({children, user}) {
+export default function DashboardClientLayout({
+    children,
+    user,
+    newAccessToken,
+}) {
     const [isLoading, setIsLoading] = useState(true);
     const setAppReady = useUIStore((state) => state.setAppReady);
     const setUser = useAuthStore((state) => state.setUser);
     const pathname = usePathname();
     const router = useRouter();
+
+    // Update access token cookie if server refreshed it
+    useEffect(() => {
+        if (newAccessToken && typeof document !== "undefined") {
+            const isSecure = window.location.protocol === "https:";
+            const secureFlag = isSecure ? "; Secure" : "";
+            document.cookie = `auth_token=${newAccessToken}; path=/; max-age=${15 * 60}; SameSite=Strict${secureFlag}`;
+        }
+    }, [newAccessToken]);
 
     // Sync user from server to client store
     useEffect(() => {
