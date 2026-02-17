@@ -1,10 +1,11 @@
 "use client";
 
-import {useState, useRef} from "react";
-import {useGSAP} from "@gsap/react";
+import { useState, useRef } from "react";
+import { useRouter } from "next/navigation";
+import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import dummyData from "@/data/dummyData.json";
-import {BellIcon} from "@/components/dashboard/shared";
+import { BellIcon, NotificationModal } from "@/components/dashboard/shared";
 import {
     AdminSidebar,
     AdminMobileHeader,
@@ -19,9 +20,11 @@ import {
 } from "@/components/dashboard/admin";
 
 export default function AdminDashboard() {
+    const router = useRouter();
     const [activeTab, setActiveTab] = useState("overview");
     const [searchQuery, setSearchQuery] = useState("");
     const [selectedTier, setSelectedTier] = useState("all");
+    const [showNotifications, setShowNotifications] = useState(false);
     const containerRef = useRef(null);
 
     // Get data from dummyData
@@ -172,7 +175,13 @@ export default function AdminDashboard() {
             <AdminSidebar activeTab={activeTab} setActiveTab={setActiveTab} />
 
             {/* Mobile Header */}
-            <AdminMobileHeader pendingVerifications={pendingVerifications} />
+            <AdminMobileHeader 
+                pendingVerifications={pendingVerifications} 
+                activeTab={activeTab}
+                setActiveTab={setActiveTab}
+                onNotificationClick={() => setShowNotifications(true)}
+                router={router}
+            />
 
             {/* Mobile Tab Bar */}
             <AdminMobileTabBar
@@ -212,8 +221,11 @@ export default function AdminDashboard() {
                                 "Configure platform settings."}
                         </p>
                     </div>
-                    <div className='hidden lg:flex items-center gap-4'>
-                        <button className='relative p-2 rounded-xl bg-surface-light hover:bg-white/10 transition-colors'>
+                    <div className="hidden lg:flex items-center gap-4">
+                        <button 
+                            onClick={() => setShowNotifications(true)}
+                            className="relative p-2 rounded-xl bg-surface-light hover:bg-white/10 transition-colors"
+                        >
                             <BellIcon />
                             <span className='absolute -top-1 -right-1 w-5 h-5 bg-red-500 rounded-full text-xs flex items-center justify-center'>
                                 {pendingVerifications.length}
@@ -269,6 +281,8 @@ export default function AdminDashboard() {
 
                 {activeTab === "settings" && <AdminSettingsTab />}
             </main>
+
+            <NotificationModal showModal={showNotifications} setShowModal={setShowNotifications} userType="admin" />
         </div>
     );
 }

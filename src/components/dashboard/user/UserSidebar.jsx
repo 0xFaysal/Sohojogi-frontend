@@ -25,8 +25,15 @@ export function UserSidebar({ activeTab, setActiveTab, user, getTierColor }) {
                 <Logo />
             </div>
 
-            {/* User Info */}
-            <div className="dash-element mb-8 p-4 bg-surface-alt rounded-xl">
+            {/* User Info - Clickable to open profile */}
+            <button 
+                onClick={() => setActiveTab("profile")}
+                className={`dash-element mb-8 p-4 w-full text-left rounded-xl transition-all ${
+                    activeTab === "profile" 
+                        ? "bg-linear-to-r from-purple-500/20 to-pink-500/20 border border-purple-500/30" 
+                        : "bg-surface-alt hover:bg-surface-alt/80"
+                }`}
+            >
                 <div className="flex items-center gap-3 mb-3">
                     <div className="w-12 h-12 rounded-full bg-linear-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white font-bold text-lg">
                         {user.firstName[0]}{user.lastName[0]}
@@ -42,7 +49,11 @@ export function UserSidebar({ activeTab, setActiveTab, user, getTierColor }) {
                         Tier {user.creditTier}
                     </span>
                 </div>
-            </div>
+                <p className="text-xs text-purple-400 mt-2 flex items-center gap-1">
+                    <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" /></svg>
+                    Click to view profile
+                </p>
+            </button>
 
             {/* Navigation */}
             <nav className="space-y-2">
