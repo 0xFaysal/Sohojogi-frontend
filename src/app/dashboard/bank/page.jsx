@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import dummyData from "@/data/dummyData.json";
 import { FloatingChatButton } from "@/components/chat";
 import { useChatStore } from "@/store/chatStore";
-import { BellIcon } from "@/components/dashboard/shared";
+import { BellIcon, NotificationModal } from "@/components/dashboard/shared";
 import {
     BankSidebar,
     BankMobileHeader,
@@ -27,6 +27,7 @@ export default function BankAgentDashboard() {
     const [searchQuery, setSearchQuery] = useState("");
     const [selectedApplication, setSelectedApplication] = useState(null);
     const [showLoanOfferModal, setShowLoanOfferModal] = useState(false);
+    const [showNotifications, setShowNotifications] = useState(false);
     const [selectedUserForOffer, setSelectedUserForOffer] = useState(null);
     const containerRef = useRef(null);
 
@@ -120,7 +121,14 @@ export default function BankAgentDashboard() {
     return (
         <div ref={containerRef} className="min-h-screen bg-background text-text">
             <BankSidebar activeTab={activeTab} setActiveTab={setActiveTab} agent={agent} />
-            <BankMobileHeader agent={agent} pendingApplications={pendingApplications} />
+            <BankMobileHeader 
+                agent={agent} 
+                pendingApplications={pendingApplications} 
+                activeTab={activeTab}
+                setActiveTab={setActiveTab}
+                onNotificationClick={() => setShowNotifications(true)}
+                router={router}
+            />
             <BankMobileTabBar activeTab={activeTab} setActiveTab={setActiveTab} router={router} />
 
             <main className="lg:ml-64 pt-20 lg:pt-8 pb-20 lg:pb-8 px-4 lg:px-8">
@@ -148,7 +156,10 @@ export default function BankAgentDashboard() {
                         </p>
                     </div>
                     <div className='hidden lg:flex items-center gap-4'>
-                        <button className='relative p-2 rounded-xl bg-surface-light hover:bg-white/10 transition-colors'>
+                        <button 
+                            onClick={() => setShowNotifications(true)}
+                            className='relative p-2 rounded-xl bg-surface-light hover:bg-white/10 transition-colors'
+                        >
                             <BellIcon />
                             <span className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 rounded-full text-xs flex items-center justify-center">{pendingApplications}</span>
                         </button>
@@ -164,6 +175,7 @@ export default function BankAgentDashboard() {
 
             <ApplicationDetailModal selectedApplication={selectedApplication} setSelectedApplication={setSelectedApplication} getCreditScoreColor={getCreditScoreColor} getTierColor={getTierColor} />
             <LoanOfferModal showModal={showLoanOfferModal} selectedUserForOffer={selectedUserForOffer} setShowLoanOfferModal={setShowLoanOfferModal} setSelectedUserForOffer={setSelectedUserForOffer} handleSendLoanOffer={handleSendLoanOffer} getCreditScoreColor={getCreditScoreColor} getTierColor={getTierColor} />
+            <NotificationModal showModal={showNotifications} setShowModal={setShowNotifications} userType="bank" userData={agent} />
             <FloatingChatButton currentUserId={agent.bankId} userType="bank" />
         </div>
     );
