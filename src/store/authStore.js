@@ -7,12 +7,16 @@ const setCookie = (name, value, maxAge = 7 * 24 * 60 * 60) => {
     if (typeof window === "undefined") return;
     const isSecure = window.location.protocol === "https:";
     const secureFlag = isSecure ? "; Secure" : "";
-    document.cookie = `${name}=${value}; path=/; max-age=${maxAge}; SameSite=Strict${secureFlag}`;
+    // If maxAge is 0, set a session cookie (deleted when browser closes)
+    const ageStr = maxAge > 0 ? `; max-age=${maxAge}` : "";
+    document.cookie = `${name}=${value}; path=/${ageStr}; SameSite=Strict${secureFlag}`;
 };
 
-const setRoleCookie = (userRole) => setCookie("user_role", userRole);
+const setRoleCookie = (userRole, rememberMe = false) =>
+    setCookie("user_role", userRole, rememberMe ? 7 * 24 * 60 * 60 : 0);
 const setAuthTokenCookie = (token) => setCookie("auth_token", token, 15 * 60); // 15 min (access token expiry)
-const setRefreshTokenCookie = (token) => setCookie("refresh_token", token);
+const setRefreshTokenCookie = (token, rememberMe = false) =>
+    setCookie("refresh_token", token, rememberMe ? 7 * 24 * 60 * 60 : 0);
 
 const clearCookies = () => {
     if (typeof window === "undefined") return;
@@ -96,14 +100,15 @@ export const useAuthStore = create(
              * Called after successful registration or login OTP verify
              * @param {object} data - The response data from verify-otp API
              * @param {string} role - User role (user, shop, bank, admin)
+             * @param {boolean} rememberMe - Whether to persist cookies across browser sessions
              */
-            setAuthFromVerification: (data, role = "user") => {
+            setAuthFromVerification: (data, role = "user", rememberMe = false) => {
                 const {user, access_token, refresh_token, session_id} = data;
 
                 // Set cookies for proxy/middleware auth checks
                 if (access_token) setAuthTokenCookie(access_token);
-                if (refresh_token) setRefreshTokenCookie(refresh_token);
-                setRoleCookie(role);
+                if (refresh_token) setRefreshTokenCookie(refresh_token, rememberMe);
+                setRoleCookie(role, rememberMe);
 
                 // Store session_id in localStorage for reference
                 if (session_id && typeof window !== "undefined") {

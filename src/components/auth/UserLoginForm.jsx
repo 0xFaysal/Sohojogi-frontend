@@ -92,7 +92,8 @@ export default function UserLoginForm() {
                         ) +
                         "&user_id=" +
                         encodeURIComponent(responseData.user_id || "") +
-                        "&role=user",
+                        "&role=user" +
+                        (formData.remember ? "&remember=1" : ""),
                 );
             } else {
                 // Direct login (if 2FA disabled)

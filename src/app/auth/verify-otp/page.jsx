@@ -28,6 +28,7 @@ function OTPVerificationForm() {
     const phone = searchParams.get("phone") || "";
     const role = searchParams.get("role") || "user";
     const userId = searchParams.get("user_id") || "";
+    const rememberMe = searchParams.get("remember") === "1";
 
     const [otp, setOtp] = useState(["", "", "", "", "", ""]);
     const [isLoading, setIsLoading] = useState(false);
@@ -200,6 +201,7 @@ function OTPVerificationForm() {
                       identifier: !userId ? email || phone : undefined,
                       otp_code: otpCode,
                       purpose: purposeMap[type] || "REGISTRATION",
+                      remember_me: type === "login" ? rememberMe : undefined,
                   };
 
             const {data, error: apiErr} = await api.post(
@@ -233,7 +235,8 @@ function OTPVerificationForm() {
                 router.push(`/auth/login?role=shop&verified=true&pending=true`);
             } else if (responseData?.access_token && responseData?.user) {
                 // Registration or Login OTP verify — save credentials & redirect to dashboard
-                setAuthFromVerification(responseData, role);
+                const isRemember = responseData.remember_me ?? rememberMe;
+                setAuthFromVerification(responseData, role, isRemember);
                 router.push(`/dashboard/${role}`);
             } else {
                 // Fallback: verification succeeded but no tokens
