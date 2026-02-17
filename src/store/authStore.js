@@ -102,12 +102,17 @@ export const useAuthStore = create(
              * @param {string} role - User role (user, shop, bank, admin)
              * @param {boolean} rememberMe - Whether to persist cookies across browser sessions
              */
-            setAuthFromVerification: (data, role = "user", rememberMe = false) => {
+            setAuthFromVerification: (
+                data,
+                role = "user",
+                rememberMe = false,
+            ) => {
                 const {user, access_token, refresh_token, session_id} = data;
 
                 // Set cookies for proxy/middleware auth checks
                 if (access_token) setAuthTokenCookie(access_token);
-                if (refresh_token) setRefreshTokenCookie(refresh_token, rememberMe);
+                if (refresh_token)
+                    setRefreshTokenCookie(refresh_token, rememberMe);
                 setRoleCookie(role, rememberMe);
 
                 // Store session_id in localStorage for reference
