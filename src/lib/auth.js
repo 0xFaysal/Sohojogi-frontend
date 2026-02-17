@@ -19,8 +19,20 @@ export async function validateToken(accessToken, refreshToken, role = "user") {
     }
 
     // Choose endpoint based on role
-    const refreshEndpoint =
-        role === "shop" ? "/shop/refresh-token" : "/user/refresh-token";
+    let refreshEndpoint;
+    switch (role) {
+        case "shop":
+            refreshEndpoint = "/shop/refresh-token";
+            break;
+        case "admin":
+            refreshEndpoint = "/admin/refresh-token";
+            break;
+        case "bank":
+            refreshEndpoint = "/bank/refresh-token";
+            break;
+        default:
+            refreshEndpoint = "/user/refresh-token";
+    }
 
     try {
         // Use refresh token to validate session and get user data
@@ -45,9 +57,16 @@ export async function validateToken(accessToken, refreshToken, role = "user") {
 
         const responseData = data?.data || data;
 
+        // Normalize: admin endpoint returns admin object, not user
+        const user =
+            responseData.user ||
+            responseData.admin ||
+            responseData.bank ||
+            null;
+
         return {
             valid: true,
-            user: responseData.user || null,
+            user,
             newAccessToken: responseData.access_token || null,
             error: null,
         };
@@ -87,10 +106,10 @@ export function hasRole(user, requiredRoles) {
  * Allowed roles for each dashboard
  */
 export const DASHBOARD_ROLES = {
-    "/dashboard/admin": ["admin"],
-    "/dashboard/bank": ["bank"],
-    "/dashboard/shop": ["shop"],
-    "/dashboard/user": ["user"],
+    "/dashboard/admin": ["admin", "SUPER_ADMIN", "ADMIN", "MODERATOR"],
+    "/dashboard/bank": ["bank", "BANK"],
+    "/dashboard/shop": ["shop", "SHOP"],
+    "/dashboard/user": ["user", "USER"],
 };
 
 /**
@@ -101,9 +120,15 @@ export const DASHBOARD_ROLES = {
 export function getDashboardForRole(role) {
     const dashboards = {
         admin: "/dashboard/admin",
+        SUPER_ADMIN: "/dashboard/admin",
+        ADMIN: "/dashboard/admin",
+        MODERATOR: "/dashboard/admin",
         bank: "/dashboard/bank",
+        BANK: "/dashboard/bank",
         shop: "/dashboard/shop",
+        SHOP: "/dashboard/shop",
         user: "/dashboard/user",
+        USER: "/dashboard/user",
     };
     return dashboards[role] || "/dashboard/user";
 }

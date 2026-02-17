@@ -8,11 +8,28 @@ import {useAuthStore} from "@/store/authStore";
 
 // Role-based access control
 const DASHBOARD_ROLES = {
-    "/dashboard/admin": ["admin"],
-    "/dashboard/bank": ["bank"],
-    "/dashboard/shop": ["shop"],
-    "/dashboard/user": ["user"],
+    "/dashboard/admin": ["admin", "SUPER_ADMIN", "ADMIN", "MODERATOR"],
+    "/dashboard/bank": ["bank", "BANK"],
+    "/dashboard/shop": ["shop", "SHOP"],
+    "/dashboard/user": ["user", "USER"],
 };
+
+// Map backend roles to dashboard paths
+function getDashboardForRole(role) {
+    const dashboards = {
+        admin: "/dashboard/admin",
+        SUPER_ADMIN: "/dashboard/admin",
+        ADMIN: "/dashboard/admin",
+        MODERATOR: "/dashboard/admin",
+        bank: "/dashboard/bank",
+        BANK: "/dashboard/bank",
+        shop: "/dashboard/shop",
+        SHOP: "/dashboard/shop",
+        user: "/dashboard/user",
+        USER: "/dashboard/user",
+    };
+    return dashboards[role] || "/dashboard/user";
+}
 
 export default function DashboardClientLayout({
     children,
@@ -52,7 +69,7 @@ export default function DashboardClientLayout({
             if (pathname.startsWith(dashPath)) {
                 if (!allowedRoles.includes(user.role)) {
                     // Redirect to their own dashboard
-                    const userDashboard = `/dashboard/${user.role}`;
+                    const userDashboard = getDashboardForRole(user.role);
                     console.log(
                         `[Auth] Role mismatch: ${user.role} cannot access ${dashPath}`,
                     );

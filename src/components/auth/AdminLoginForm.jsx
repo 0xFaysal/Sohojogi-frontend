@@ -74,7 +74,7 @@ export default function AdminLoginForm() {
             const responseData = data?.data || data;
 
             // Backend sends 2FA OTP — redirect to OTP page
-            if (responseData?.otp_sent) {
+            if (responseData?.requires_2fa) {
                 router.push(
                     "/auth/verify-otp?type=login" +
                         "&email=" +

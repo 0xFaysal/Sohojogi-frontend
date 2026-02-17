@@ -125,25 +125,35 @@ function OTPVerificationForm() {
 
         try {
             const isShop = role === "shop";
-            const resendEndpoint = isShop
-                ? "/shop/resend-otp"
-                : "/user/resend-otp";
+            const isAdmin = role === "admin";
 
-            const resendPayload = isShop
-                ? {
-                      shop_id: userId,
-                      purpose: type === "login" ? "LOGIN" : "REGISTRATION",
-                  }
-                : {
-                      identifier: email || phone || userId,
-                      purpose:
-                          type === "forgot-password"
-                              ? "PASSWORD_RESET"
-                              : type === "login"
-                                ? "LOGIN"
-                                : "REGISTRATION",
-                      channel: email ? "EMAIL" : "SMS",
-                  };
+            let resendEndpoint;
+            let resendPayload;
+
+            if (isAdmin) {
+                resendEndpoint = "/admin/resend-otp";
+                resendPayload = {
+                    identifier: userId,
+                };
+            } else if (isShop) {
+                resendEndpoint = "/shop/resend-otp";
+                resendPayload = {
+                    shop_id: userId,
+                    purpose: type === "login" ? "LOGIN" : "REGISTRATION",
+                };
+            } else {
+                resendEndpoint = "/user/resend-otp";
+                resendPayload = {
+                    identifier: email || phone || userId,
+                    purpose:
+                        type === "forgot-password"
+                            ? "PASSWORD_RESET"
+                            : type === "login"
+                              ? "LOGIN"
+                              : "REGISTRATION",
+                    channel: email ? "EMAIL" : "SMS",
+                };
+            }
 
             const {data, error: apiErr} = await api.post(
                 resendEndpoint,
@@ -185,25 +195,37 @@ function OTPVerificationForm() {
             };
 
             const isShop = role === "shop";
-            const verifyEndpoint = isShop
-                ? "/shop/verify-otp"
-                : "/user/verify-otp";
+            const isAdmin = role === "admin";
 
-            const verifyPayload = isShop
-                ? {
-                      shop_id: userId,
-                      otp_code: otpCode,
-                      purpose: purposeMap[type] || "REGISTRATION",
-                      remember_me: type === "login" ? rememberMe : undefined,
-                  }
-                : {
-                      entity_type: "USER",
-                      entity_id: userId || undefined,
-                      identifier: !userId ? email || phone : undefined,
-                      otp_code: otpCode,
-                      purpose: purposeMap[type] || "REGISTRATION",
-                      remember_me: type === "login" ? rememberMe : undefined,
-                  };
+            let verifyEndpoint;
+            let verifyPayload;
+
+            if (isAdmin) {
+                verifyEndpoint = "/admin/verify-otp";
+                verifyPayload = {
+                    identifier: userId,
+                    otp: otpCode,
+                    purpose: "2FA",
+                };
+            } else if (isShop) {
+                verifyEndpoint = "/shop/verify-otp";
+                verifyPayload = {
+                    shop_id: userId,
+                    otp_code: otpCode,
+                    purpose: purposeMap[type] || "REGISTRATION",
+                    remember_me: type === "login" ? rememberMe : undefined,
+                };
+            } else {
+                verifyEndpoint = "/user/verify-otp";
+                verifyPayload = {
+                    entity_type: "USER",
+                    entity_id: userId || undefined,
+                    identifier: !userId ? email || phone : undefined,
+                    otp_code: otpCode,
+                    purpose: purposeMap[type] || "REGISTRATION",
+                    remember_me: type === "login" ? rememberMe : undefined,
+                };
+            }
 
             const {data, error: apiErr} = await api.post(
                 verifyEndpoint,
@@ -236,12 +258,18 @@ function OTPVerificationForm() {
                 router.push(`/auth/login?role=shop&verified=true&pending=true`);
             } else if (
                 responseData?.access_token &&
-                (responseData?.user || responseData?.shop)
+                (responseData?.user ||
+                    responseData?.shop ||
+                    responseData?.admin)
             ) {
                 // Registration or Login OTP verify — save credentials & redirect to dashboard
                 // Normalize: shop response has `shop` key instead of `user`
                 if (responseData.shop && !responseData.user) {
                     responseData.user = responseData.shop;
+                }
+                // Normalize: admin response has `admin` key instead of `user`
+                if (responseData.admin && !responseData.user) {
+                    responseData.user = responseData.admin;
                 }
                 const isRemember = responseData.remember_me ?? rememberMe;
                 setAuthFromVerification(responseData, role, isRemember);
