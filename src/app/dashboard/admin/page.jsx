@@ -186,15 +186,7 @@ export default function AdminDashboard() {
                 )}
 
                 {activeTab === "users" && (
-                    <AdminUsersTab 
-                        filteredUsers={filteredUsers}
-                        searchQuery={searchQuery}
-                        setSearchQuery={setSearchQuery}
-                        selectedTier={selectedTier}
-                        setSelectedTier={setSelectedTier}
-                        getTierColor={getTierColor}
-                        getStatusColor={getStatusColor}
-                    />
+                    <AdminUsersTab />
                 )}
 
                 {activeTab === "shops" && (

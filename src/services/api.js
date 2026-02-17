@@ -21,9 +21,98 @@
 const BASE_URL =
     process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5000/api/v1";
 
+// ---- Cookie helpers (client-side only) ----
+
+function getCookie(name) {
+    if (typeof document === "undefined") return null;
+    const match = document.cookie.match(
+        new RegExp("(?:^|; )" + name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "=([^;]*)"),
+    );
+    return match ? decodeURIComponent(match[1]) : null;
+}
+
+function setAuthTokenCookie(token) {
+    if (typeof document === "undefined") return;
+    const isSecure = window.location.protocol === "https:";
+    const secureFlag = isSecure ? "; Secure" : "";
+    document.cookie = `auth_token=${token}; path=/; max-age=${15 * 60}; SameSite=Strict${secureFlag}`;
+}
+
+// ---- Refresh endpoint mapping ----
+
+const REFRESH_ENDPOINTS = {
+    user: "/user/refresh-token",
+    admin: "/admin/refresh-token",
+    SUPER_ADMIN: "/admin/refresh-token",
+    ADMIN: "/admin/refresh-token",
+    MODERATOR: "/admin/refresh-token",
+    shop: "/shop/refresh-token",
+    bank: "/bank/refresh-token",
+};
+
+// Endpoints that should NOT trigger an auto-refresh on 401
+const SKIP_REFRESH_PATTERNS = [
+    "/refresh-token",
+    "/login",
+    "/verify-otp",
+    "/register",
+];
+
 class ApiService {
     constructor(baseURL) {
         this.baseURL = baseURL;
+        // Mutex: only one refresh in-flight at a time
+        this._refreshPromise = null;
+    }
+
+    /**
+     * Attempt to refresh the access token using the stored refresh_token cookie.
+     * Returns true on success, false on failure.
+     */
+    async _tryRefreshToken() {
+        // If a refresh is already in progress, piggyback on it
+        if (this._refreshPromise) {
+            return this._refreshPromise;
+        }
+
+        this._refreshPromise = (async () => {
+            try {
+                const refreshToken = getCookie("refresh_token");
+                const role = getCookie("user_role");
+
+                if (!refreshToken || !role) return false;
+
+                const refreshEndpoint = REFRESH_ENDPOINTS[role];
+                if (!refreshEndpoint) return false;
+
+                const res = await fetch(`${this.baseURL}${refreshEndpoint}`, {
+                    method: "POST",
+                    headers: {"Content-Type": "application/json"},
+                    credentials: "include",
+                    body: JSON.stringify({refresh_token: refreshToken}),
+                });
+
+                if (!res.ok) return false;
+
+                const json = await res.json();
+                const newAccessToken =
+                    json?.data?.access_token || json?.access_token;
+
+                if (!newAccessToken) return false;
+
+                // Persist new access token cookie (15 min)
+                setAuthTokenCookie(newAccessToken);
+                return true;
+            } catch {
+                return false;
+            }
+        })();
+
+        try {
+            return await this._refreshPromise;
+        } finally {
+            this._refreshPromise = null;
+        }
     }
 
     /**
@@ -37,6 +126,7 @@ class ApiService {
      * @param {boolean}          options.credentials  — include cookies (default true)
      * @param {RequestCache}     options.cache        — fetch cache strategy
      * @param {string}           options.token        — Bearer token for server-side calls
+     * @param {boolean}          options._isRetry     — (internal) prevent infinite retry loops
      * @returns {Promise<{data: any, error: string|null, status: number}>}
      */
     async request(endpoint, options = {}) {
@@ -47,6 +137,7 @@ class ApiService {
             credentials = true,
             cache,
             token,
+            _isRetry = false,
         } = options;
 
         // Build headers
@@ -58,9 +149,14 @@ class ApiService {
             reqHeaders["Content-Type"] = "application/json";
         }
 
-        // Server-side auth token
+        // Auth token: explicit token (server-side) or from cookie (client-side)
         if (token) {
             reqHeaders["Authorization"] = `Bearer ${token}`;
+        } else if (typeof document !== "undefined") {
+            const cookieToken = getCookie("auth_token");
+            if (cookieToken) {
+                reqHeaders["Authorization"] = `Bearer ${cookieToken}`;
+            }
         }
 
         // Build fetch config
@@ -96,6 +192,23 @@ class ApiService {
             }
 
             if (!response.ok) {
+                // --- Auto-refresh on 401 ---
+                const shouldSkipRefresh =
+                    _isRetry ||
+                    typeof document === "undefined" ||
+                    SKIP_REFRESH_PATTERNS.some((p) => endpoint.includes(p));
+
+                if (response.status === 401 && !shouldSkipRefresh) {
+                    const refreshed = await this._tryRefreshToken();
+                    if (refreshed) {
+                        // Retry the original request once with the new token
+                        return this.request(endpoint, {
+                            ...options,
+                            _isRetry: true,
+                        });
+                    }
+                }
+
                 // Build a user-friendly error from field-level validation errors
                 let errorMsg =
                     data?.message || `Request failed (${response.status})`;
