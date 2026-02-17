@@ -85,12 +85,18 @@ export function UserMobileHeader({ user, activeTab, setActiveTab, onNotification
                             </button>
                         </div>
                         
-                        {/* User Info */}
-                        <div className="flex items-center gap-4">
+                        {/* User Info - Clickable to view full profile */}
+                        <button 
+                            onClick={() => {
+                                setActiveTab("profile");
+                                setShowProfileSidebar(false);
+                            }}
+                            className="w-full flex items-center gap-4 p-3 -mx-3 rounded-xl hover:bg-white/5 transition-colors text-left"
+                        >
                             <div className="w-14 h-14 rounded-full bg-linear-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white text-xl font-bold">
                                 {user.firstName[0]}
                             </div>
-                            <div>
+                            <div className="flex-1">
                                 <p className="font-semibold">{user.firstName} {user.lastName}</p>
                                 <div className="flex items-center gap-2 mt-1">
                                     <span className={`text-sm font-medium ${getTierColor(user.creditTier)}`}>
@@ -99,8 +105,9 @@ export function UserMobileHeader({ user, activeTab, setActiveTab, onNotification
                                     <span className="text-text-secondary text-sm">•</span>
                                     <span className="text-sm text-text-secondary">{user.creditScore} pts</span>
                                 </div>
+                                <p className="text-xs text-purple-400 mt-1">Tap to view full profile →</p>
                             </div>
-                        </div>
+                        </button>
                     </div>
 
                     {/* Notifications Button */}

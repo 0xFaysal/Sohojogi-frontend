@@ -15,6 +15,7 @@ import {
     UserTransactionsTab,
     UserShopsTab,
     UserSettingsTab,
+    UserDetailsTab,
 } from "@/components/dashboard/user";
 
 export default function UserDashboard() {
@@ -173,6 +174,8 @@ export default function UserDashboard() {
                 )}
 
                 {activeTab === "settings" && <UserSettingsTab user={user} />}
+
+                {activeTab === "profile" && <UserDetailsTab user={user} getTierColor={getTierColor} />}
             </main>
 
             {/* Notification Modal */}
