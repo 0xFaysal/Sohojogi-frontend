@@ -123,17 +123,31 @@ function OTPVerificationForm() {
         setSuccess("");
 
         try {
-            const identifier = email || phone || userId;
-            const {data, error: apiErr} = await api.post("/user/resend-otp", {
-                identifier,
-                purpose:
-                    type === "forgot-password"
-                        ? "PASSWORD_RESET"
-                        : type === "login"
-                          ? "LOGIN"
-                          : "REGISTRATION",
-                channel: email ? "EMAIL" : "SMS",
-            });
+            const isShop = role === "shop";
+            const resendEndpoint = isShop
+                ? "/shop/resend-otp"
+                : "/user/resend-otp";
+
+            const resendPayload = isShop
+                ? {
+                      shop_id: userId,
+                      purpose: type === "login" ? "LOGIN" : "REGISTRATION",
+                  }
+                : {
+                      identifier: email || phone || userId,
+                      purpose:
+                          type === "forgot-password"
+                              ? "PASSWORD_RESET"
+                              : type === "login"
+                                ? "LOGIN"
+                                : "REGISTRATION",
+                      channel: email ? "EMAIL" : "SMS",
+                  };
+
+            const {data, error: apiErr} = await api.post(
+                resendEndpoint,
+                resendPayload,
+            );
 
             if (apiErr) {
                 setError(apiErr);
@@ -169,13 +183,29 @@ function OTPVerificationForm() {
                 login: "LOGIN",
             };
 
-            const {data, error: apiErr} = await api.post("/user/verify-otp", {
-                entity_type: "USER",
-                entity_id: userId || undefined,
-                identifier: !userId ? email || phone : undefined,
-                otp_code: otpCode,
-                purpose: purposeMap[type] || "REGISTRATION",
-            });
+            const isShop = role === "shop";
+            const verifyEndpoint = isShop
+                ? "/shop/verify-otp"
+                : "/user/verify-otp";
+
+            const verifyPayload = isShop
+                ? {
+                      shop_id: userId,
+                      otp_code: otpCode,
+                      purpose: purposeMap[type] || "REGISTRATION",
+                  }
+                : {
+                      entity_type: "USER",
+                      entity_id: userId || undefined,
+                      identifier: !userId ? email || phone : undefined,
+                      otp_code: otpCode,
+                      purpose: purposeMap[type] || "REGISTRATION",
+                  };
+
+            const {data, error: apiErr} = await api.post(
+                verifyEndpoint,
+                verifyPayload,
+            );
 
             if (apiErr) {
                 setError(apiErr);
@@ -194,12 +224,19 @@ function OTPVerificationForm() {
                 router.push(
                     `/auth/reset-password?email=${encodeURIComponent(email)}&token=${encodeURIComponent(resetToken)}`,
                 );
+            } else if (
+                role === "shop" &&
+                responseData?.verified &&
+                !responseData?.access_token
+            ) {
+                // Shop email verified — no tokens returned, awaiting admin approval
+                router.push(`/auth/login?role=shop&verified=true&pending=true`);
             } else if (responseData?.access_token && responseData?.user) {
                 // Registration or Login OTP verify — save credentials & redirect to dashboard
                 setAuthFromVerification(responseData, role);
                 router.push(`/dashboard/${role}`);
             } else {
-                // Fallback: verification succeeded but no tokens (shouldn't happen normally)
+                // Fallback: verification succeeded but no tokens
                 router.push(`/auth/login?role=${role}&verified=true`);
             }
         } catch {

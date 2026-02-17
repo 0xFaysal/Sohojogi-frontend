@@ -37,6 +37,10 @@ function LoginForm() {
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState("");
 
+    // Check for verified / pending approval status from query params
+    const isVerified = searchParams.get("verified") === "true";
+    const isPendingApproval = searchParams.get("pending") === "true";
+
     useGSAP(
         () => {
             gsap.set(".login-element", {
@@ -238,6 +242,31 @@ function LoginForm() {
                             {t("auth.signInSubtitle")}
                         </p>
                     </div>
+
+                    {/* Success / Pending Approval Banner */}
+                    {isPendingApproval && (
+                        <div className='login-element mb-6 p-4 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-xl shadow-sm'>
+                            <div className='flex items-start gap-3'>
+                                <span className='text-2xl shrink-0'>⏳</span>
+                                <div>
+                                    <p className='font-semibold text-amber-900 dark:text-amber-200 text-sm'>
+                                        {t("auth.shopPendingTitle") ||
+                                            "Email Verified — Awaiting Approval"}
+                                    </p>
+                                    <p className='text-amber-800 dark:text-amber-300 text-xs mt-1'>
+                                        {t("auth.shopPendingText") ||
+                                            "Your shop email has been verified. An admin will review and approve your registration within 24-48 hours. You'll be notified by email once approved."}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                    {isVerified && !isPendingApproval && (
+                        <div className='login-element mb-6 p-4 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-xl shadow-sm text-emerald-800 dark:text-emerald-300 text-sm'>
+                            {t("auth.verifiedSuccess") ||
+                                "Account verified successfully! You can now sign in."}
+                        </div>
+                    )}
 
                     {/* Error Message */}
                     {error && (

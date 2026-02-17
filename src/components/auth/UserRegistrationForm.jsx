@@ -631,6 +631,8 @@ export default function UserRegistrationForm() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        // Prevent submission on non-final steps (Enter key in inputs triggers form submit)
+        if (step < totalSteps) return;
         if (!validateStep()) return;
 
         setIsLoading(true);
@@ -1474,6 +1476,7 @@ export default function UserRegistrationForm() {
 
                             {step < totalSteps ? (
                                 <button
+                                    key='next-btn'
                                     type='button'
                                     onClick={handleNext}
                                     className='flex-1 py-4 bg-linear-to-r from-purple-600 to-pink-600 text-white font-semibold rounded-xl transition-all duration-300 shadow-lg hover:shadow-xl hover:-translate-y-0.5'
@@ -1482,6 +1485,7 @@ export default function UserRegistrationForm() {
                                 </button>
                             ) : (
                                 <button
+                                    key='submit-btn'
                                     type='submit'
                                     disabled={isLoading}
                                     className='flex-1 py-4 bg-linear-to-r from-purple-600 to-pink-600 text-white font-semibold rounded-xl transition-all duration-300 shadow-lg hover:shadow-xl hover:-translate-y-0.5 disabled:opacity-70 disabled:cursor-not-allowed disabled:hover:translate-y-0'

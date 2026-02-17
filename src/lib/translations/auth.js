@@ -211,6 +211,13 @@ const auth = {
             errorShopAddressMin: "Shop address must be at least 10 characters",
             errorTinCertRequired: "TIN certificate image is required",
             errorTradeLicenseImageRequired: "Trade license image is required",
+            errorInvalidTradeLicense:
+                "Trade license must be 5-50 alphanumeric characters or hyphens",
+            errorDetailedAddress:
+                "Detailed address must be at least 10 characters",
+            ownerNotFound: "No verified user found with this username",
+            ownerFound: "Verified user found",
+            loading: "Loading...",
 
             // OTP Verification
             verifyAccount: "Verify Your Account",
@@ -232,6 +239,13 @@ const auth = {
             otpResent: "A new verification code has been sent!",
             didntReceiveOtp: "Didn't receive the code?",
             contactSupport: "Contact Support",
+
+            // Shop approval
+            shopPendingTitle: "Email Verified — Awaiting Approval",
+            shopPendingText:
+                "Your shop email has been verified. An admin will review and approve your registration within 24-48 hours. You'll be notified by email once approved.",
+            verifiedSuccess:
+                "Account verified successfully! You can now sign in.",
 
             // Forgot Password
             forgotPasswordTitle: "Forgot Password?",
@@ -495,6 +509,13 @@ const auth = {
             errorShopAddressMin: "দোকানের ঠিকানা কমপক্ষে ১০ অক্ষর হতে হবে",
             errorTinCertRequired: "টিআইএন সার্টিফিকেটের ছবি প্রয়োজন",
             errorTradeLicenseImageRequired: "ট্রেড লাইসেন্সের ছবি প্রয়োজন",
+            errorInvalidTradeLicense:
+                "ট্রেড লাইসেন্স ৫-৫০ আলফানিউমেরিক অক্ষর বা হাইফেন হতে হবে",
+            errorDetailedAddress: "বিস্তারিত ঠিকানা কমপক্ষে ১০ অক্ষর হতে হবে",
+            ownerNotFound:
+                "এই ইউজারনেমে কোনো যাচাইকৃত ব্যবহারকারী পাওয়া যায়নি",
+            ownerFound: "যাচাইকৃত ব্যবহারকারী পাওয়া গেছে",
+            loading: "লোড হচ্ছে...",
 
             // OTP Verification
             verifyAccount: "আপনার অ্যাকাউন্ট যাচাই করুন",
@@ -516,6 +537,13 @@ const auth = {
             otpResent: "একটি নতুন যাচাইকরণ কোড পাঠানো হয়েছে!",
             didntReceiveOtp: "কোড পাননি?",
             contactSupport: "সাপোর্টে যোগাযোগ করুন",
+
+            // Shop approval
+            shopPendingTitle: "ইমেইল যাচাই সম্পন্ন — অনুমোদনের অপেক্ষায়",
+            shopPendingText:
+                "আপনার দোকানের ইমেইল যাচাই হয়েছে। একজন অ্যাডমিন ২৪-৪৮ ঘণ্টার মধ্যে আপনার রেজিস্ট্রেশন পর্যালোচনা ও অনুমোদন করবেন। অনুমোদিত হলে আপনাকে ইমেইলে জানানো হবে।",
+            verifiedSuccess:
+                "অ্যাকাউন্ট সফলভাবে যাচাই হয়েছে! আপনি এখন সাইন ইন করতে পারেন।",
 
             // Forgot Password
             forgotPasswordTitle: "পাসওয়ার্ড ভুলে গেছেন?",
