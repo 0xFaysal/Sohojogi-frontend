@@ -15,6 +15,7 @@ import {
     getPostOffices,
 } from "@/data/bangladeshGeo";
 import api from "@/services/api";
+import {toast} from "react-toastify";
 
 gsap.registerPlugin(useGSAP);
 
@@ -29,7 +30,6 @@ export default function UserRegistrationForm() {
     const [step, setStep] = useState(1);
     const [showPassword, setShowPassword] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
-    const [error, setError] = useState("");
 
     // Availability check state
     const [availability, setAvailability] = useState({
@@ -340,7 +340,6 @@ export default function UserRegistrationForm() {
     const handleBasicInfoChange = (e) => {
         const {name, value} = e.target;
         setBasicInfo((prev) => ({...prev, [name]: value}));
-        setError("");
 
         // Trigger availability check for specific fields
         if (name === "username") checkAvailability("username", value);
@@ -367,7 +366,6 @@ export default function UserRegistrationForm() {
 
         setPresentAddress(updated);
         if (sameAsPresentAddress) setPermanentAddress(updated);
-        setError("");
     };
 
     const handlePermanentAddressChange = (e) => {
@@ -387,7 +385,6 @@ export default function UserRegistrationForm() {
         }
 
         setPermanentAddress(updated);
-        setError("");
     };
 
     const handleSameAddressToggle = (e) => {
@@ -401,7 +398,6 @@ export default function UserRegistrationForm() {
     const handleNidChange = (e) => {
         const {name, value} = e.target;
         setNidData((prev) => ({...prev, [name]: value}));
-        setError("");
 
         // Trigger NID availability check
         if (name === "nidNumber") checkAvailability("nid_number", value);
@@ -413,14 +409,14 @@ export default function UserRegistrationForm() {
             if (!file) return;
 
             if (!ALLOWED_FILE_TYPES.includes(file.type)) {
-                setError(
+                toast.error(
                     t("auth.errorImageType") ||
                         "Only JPG/PNG images are allowed",
                 );
                 return;
             }
             if (file.size > MAX_FILE_SIZE) {
-                setError(
+                toast.error(
                     t("auth.errorImageSize") || "Image must be less than 5MB",
                 );
                 return;
@@ -437,7 +433,6 @@ export default function UserRegistrationForm() {
                 }
             };
             reader.readAsDataURL(file);
-            setError("");
         },
         [t],
     );
@@ -478,54 +473,54 @@ export default function UserRegistrationForm() {
                 !dateOfBirth ||
                 !basicInfo.gender
             ) {
-                setError(t("auth.errorRequired"));
+                toast.error(t("auth.errorRequired"));
                 return false;
             }
             if (!termsAccepted) {
-                setError(
+                toast.error(
                     t("auth.errorTerms") ||
                         "Please agree to the terms and conditions",
                 );
                 return false;
             }
             if (firstName.length < 2) {
-                setError(
+                toast.error(
                     t("auth.errorFirstNameMin") ||
                         "First name must be at least 2 characters",
                 );
                 return false;
             }
             if (lastName.length < 2) {
-                setError(
+                toast.error(
                     t("auth.errorLastNameMin") ||
                         "Last name must be at least 2 characters",
                 );
                 return false;
             }
             if (!isValidUsername(username)) {
-                setError(
+                toast.error(
                     t("auth.errorInvalidUsername") ||
                         "Username must be 4-20 characters, alphanumeric or underscore",
                 );
                 return false;
             }
             if (!isValidEmail(email)) {
-                setError(t("auth.errorInvalidEmail"));
+                toast.error(t("auth.errorInvalidEmail"));
                 return false;
             }
             if (!isValidPassword(password)) {
-                setError(
+                toast.error(
                     t("auth.errorPasswordWeak") ||
                         "Password must be 8+ chars with uppercase, number, and special character",
                 );
                 return false;
             }
             if (password !== confirmPassword) {
-                setError(t("auth.errorPasswordMatch"));
+                toast.error(t("auth.errorPasswordMatch"));
                 return false;
             }
             if (!isValidPhone(phone)) {
-                setError(t("auth.errorInvalidPhone"));
+                toast.error(t("auth.errorInvalidPhone"));
                 return false;
             }
             // Check age >= 18
@@ -535,7 +530,7 @@ export default function UserRegistrationForm() {
             const m = today.getMonth() - dob.getMonth();
             if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) age--;
             if (age < 18) {
-                setError(
+                toast.error(
                     t("auth.errorAgeMin") ||
                         "You must be at least 18 years old",
                 );
@@ -551,14 +546,14 @@ export default function UserRegistrationForm() {
                 !postOffice ||
                 !detailedAddress
             ) {
-                setError(
+                toast.error(
                     t("auth.errorAddressRequired") ||
                         "All present address fields are required",
                 );
                 return false;
             }
             if (detailedAddress.length < 10) {
-                setError(
+                toast.error(
                     t("auth.errorDetailedAddressMin") ||
                         "Detailed address must be at least 10 characters",
                 );
@@ -574,14 +569,14 @@ export default function UserRegistrationForm() {
                     !perm.postOffice ||
                     !perm.detailedAddress
                 ) {
-                    setError(
+                    toast.error(
                         t("auth.errorPermanentAddressRequired") ||
                             "All permanent address fields are required",
                     );
                     return false;
                 }
                 if (perm.detailedAddress.length < 10) {
-                    setError(
+                    toast.error(
                         t("auth.errorDetailedAddressMin") ||
                             "Detailed address must be at least 10 characters",
                     );
@@ -590,24 +585,24 @@ export default function UserRegistrationForm() {
             }
         } else if (step === 3) {
             if (!nidData.nidNumber) {
-                setError(t("auth.errorRequired"));
+                toast.error(t("auth.errorRequired"));
                 return false;
             }
             if (!isValidNID(nidData.nidNumber)) {
-                setError(
+                toast.error(
                     t("auth.errorInvalidNID") || "NID must be 10 or 17 digits",
                 );
                 return false;
             }
             if (!nidFrontImage) {
-                setError(
+                toast.error(
                     t("auth.errorNidFrontRequired") ||
                         "NID front image is required",
                 );
                 return false;
             }
             if (!nidBackImage) {
-                setError(
+                toast.error(
                     t("auth.errorNidBackRequired") ||
                         "NID back image is required",
                 );
@@ -620,13 +615,11 @@ export default function UserRegistrationForm() {
     const handleNext = () => {
         if (validateStep()) {
             setStep(step + 1);
-            setError("");
         }
     };
 
     const handleBack = () => {
         setStep(step - 1);
-        setError("");
     };
 
     const handleSubmit = async (e) => {
@@ -636,7 +629,6 @@ export default function UserRegistrationForm() {
         if (!validateStep()) return;
 
         setIsLoading(true);
-        setError("");
 
         try {
             const formData = new FormData();
@@ -693,7 +685,7 @@ export default function UserRegistrationForm() {
             );
 
             if (apiError) {
-                setError(
+                toast.error(
                     apiError ||
                         t("auth.errorRegistration") ||
                         "Registration failed",
@@ -712,7 +704,7 @@ export default function UserRegistrationForm() {
                     "&role=user",
             );
         } catch (err) {
-            setError(
+            toast.error(
                 t("auth.errorNetwork") || "Network error. Please try again.",
             );
         } finally {
@@ -982,13 +974,6 @@ export default function UserRegistrationForm() {
                         />
                     </div>
 
-                    {/* Error Message */}
-                    {error && (
-                        <div className='register-element mb-6 p-4 bg-red-100 dark:bg-red-900/30 border border-red-300 dark:border-red-800 rounded-xl text-red-600 dark:text-red-400 text-sm'>
-                            {error}
-                        </div>
-                    )}
-
                     {/* Form */}
                     <form onSubmit={handleSubmit}>
                         {/* ===== STEP 1: BASIC INFO ===== */}
@@ -1217,7 +1202,6 @@ export default function UserRegistrationForm() {
                                                 setTermsAccepted(
                                                     e.target.checked,
                                                 );
-                                                setError("");
                                             }}
                                             className='w-5 h-5 mt-0.5 rounded border-border text-purple-500 focus:ring-purple-500'
                                         />

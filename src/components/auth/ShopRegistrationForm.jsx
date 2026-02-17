@@ -9,6 +9,7 @@ import {useGSAP} from "@gsap/react";
 import {useLang} from "@/hooks/useLang";
 import {Logo} from "@/components/common/Logo";
 import api from "@/services/api";
+import {toast} from "react-toastify";
 import {
     getDivisions,
     getDistricts,
@@ -30,7 +31,6 @@ export default function ShopRegistrationForm() {
     const [step, setStep] = useState(1);
     const [showPassword, setShowPassword] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
-    const [error, setError] = useState("");
     const [termsAccepted, setTermsAccepted] = useState(false);
 
     // Page 1: Shop Information
@@ -68,6 +68,8 @@ export default function ShopRegistrationForm() {
         business_email: {checking: false, available: null, message: ""},
         business_phone: {checking: false, available: null, message: ""},
         owner_username: {checking: false, available: null, message: ""},
+        tin_number: {checking: false, available: null, message: ""},
+        trade_license_number: {checking: false, available: null, message: ""},
     });
 
     // Shop types fetched from backend (or static fallback)
@@ -197,6 +199,32 @@ export default function ShopRegistrationForm() {
                 }));
                 return;
             }
+            if (field === "tin_number" && !isValidTIN(value)) {
+                setAvailability((prev) => ({
+                    ...prev,
+                    [field]: {
+                        checking: false,
+                        available: false,
+                        message:
+                            t("auth.errorInvalidTIN") ||
+                            "TIN must be exactly 12 digits",
+                    },
+                }));
+                return;
+            }
+            if (field === "trade_license_number" && !isValidTradeLicense(value)) {
+                setAvailability((prev) => ({
+                    ...prev,
+                    [field]: {
+                        checking: false,
+                        available: false,
+                        message:
+                            t("auth.errorInvalidTradeLicense") ||
+                            "5-50 alphanumeric characters or hyphens",
+                    },
+                }));
+                return;
+            }
 
             setAvailability((prev) => ({
                 ...prev,
@@ -240,15 +268,34 @@ export default function ShopRegistrationForm() {
                             }));
                         }
                     } else {
-                        // For email/phone — clear checking (backend catches duplicates on submit)
-                        setAvailability((prev) => ({
-                            ...prev,
-                            [field]: {
-                                checking: false,
-                                available: null,
-                                message: "",
-                            },
-                        }));
+                        // For email, phone, TIN, trade license — check shop availability
+                        const {data, error: apiErr} = await api.post(
+                            "/shop/check-availability",
+                            {[field]: value},
+                        );
+                        if (apiErr) {
+                            setAvailability((prev) => ({
+                                ...prev,
+                                [field]: {
+                                    checking: false,
+                                    available: null,
+                                    message: "",
+                                },
+                            }));
+                            return;
+                        }
+                        const result = data?.data || data;
+                        const fieldResult = result?.[field];
+                        if (fieldResult) {
+                            setAvailability((prev) => ({
+                                ...prev,
+                                [field]: {
+                                    checking: false,
+                                    available: fieldResult.available,
+                                    message: fieldResult.message || "",
+                                },
+                            }));
+                        }
                     }
                 } catch {
                     setAvailability((prev) => ({
@@ -358,7 +405,6 @@ export default function ShopRegistrationForm() {
     const handleShopInfoChange = (e) => {
         const {name, value} = e.target;
         setShopInfo((prev) => ({...prev, [name]: value}));
-        setError("");
 
         if (name === "businessEmail")
             checkAvailability("business_email", value);
@@ -369,10 +415,13 @@ export default function ShopRegistrationForm() {
     const handleOwnerDocsChange = (e) => {
         const {name, value} = e.target;
         setOwnerDocs((prev) => ({...prev, [name]: value}));
-        setError("");
 
         if (name === "ownerUsername")
             checkAvailability("owner_username", value);
+        if (name === "tinNumber")
+            checkAvailability("tin_number", value);
+        if (name === "tradeLicenseNumber")
+            checkAvailability("trade_license_number", value);
     };
 
     const handleAddressChange = (e) => {
@@ -392,7 +441,6 @@ export default function ShopRegistrationForm() {
         }
 
         setShopAddress(updated);
-        setError("");
     };
 
     const handleImageUpload = useCallback(
@@ -401,14 +449,14 @@ export default function ShopRegistrationForm() {
             if (!file) return;
 
             if (!ALLOWED_FILE_TYPES.includes(file.type)) {
-                setError(
+                toast.error(
                     t("auth.errorImageType") ||
                         "Only JPG/PNG images are allowed",
                 );
                 return;
             }
             if (file.size > MAX_FILE_SIZE) {
-                setError(
+                toast.error(
                     t("auth.errorImageSize") || "Image must be less than 5MB",
                 );
                 return;
@@ -425,7 +473,6 @@ export default function ShopRegistrationForm() {
                 }
             };
             reader.readAsDataURL(file);
-            setError("");
         },
         [t],
     );
@@ -461,49 +508,49 @@ export default function ShopRegistrationForm() {
                 !businessPhone ||
                 !shopTypeId
             ) {
-                setError(t("auth.errorRequired") || "All fields are required");
+                toast.error(t("auth.errorRequired") || "All fields are required");
                 return false;
             }
             if (shopName.length < 3) {
-                setError(
+                toast.error(
                     t("auth.errorShopNameMin") ||
                         "Shop name must be at least 3 characters",
                 );
                 return false;
             }
             if (!isValidEmail(businessEmail)) {
-                setError(t("auth.errorInvalidEmail") || "Enter a valid email");
+                toast.error(t("auth.errorInvalidEmail") || "Enter a valid email");
                 return false;
             }
             if (!isValidPassword(password)) {
-                setError(
+                toast.error(
                     t("auth.errorPasswordWeak") ||
                         "Password must be 8+ chars with uppercase, lowercase, number, and special character",
                 );
                 return false;
             }
             if (password !== confirmPassword) {
-                setError(
+                toast.error(
                     t("auth.errorPasswordMatch") || "Passwords do not match",
                 );
                 return false;
             }
             if (!isValidPhone(businessPhone)) {
-                setError(
+                toast.error(
                     t("auth.errorInvalidPhone") ||
                         "Enter a valid Bangladeshi phone number (e.g. 01712345678)",
                 );
                 return false;
             }
             if (!division || !district || !thana) {
-                setError(
+                toast.error(
                     t("auth.errorAddressRequired") ||
                         "Please select division, district, and thana",
                 );
                 return false;
             }
             if (!detailedAddress || detailedAddress.length < 10) {
-                setError(
+                toast.error(
                     t("auth.errorDetailedAddress") ||
                         "Detailed address must be at least 10 characters",
                 );
@@ -513,11 +560,11 @@ export default function ShopRegistrationForm() {
             const {ownerUsername, tinNumber, tradeLicenseNumber} = ownerDocs;
 
             if (!ownerUsername || !tinNumber || !tradeLicenseNumber) {
-                setError(t("auth.errorRequired") || "All fields are required");
+                toast.error(t("auth.errorRequired") || "All fields are required");
                 return false;
             }
             if (!isValidUsername(ownerUsername)) {
-                setError(
+                toast.error(
                     t("auth.errorInvalidUsername") ||
                         "Username: 4-30 chars, letters/numbers/underscore only",
                 );
@@ -527,42 +574,42 @@ export default function ShopRegistrationForm() {
                 availability.owner_username.available === false &&
                 !availability.owner_username.checking
             ) {
-                setError(
+                toast.error(
                     t("auth.ownerNotFound") ||
                         "No verified user found with this username",
                 );
                 return false;
             }
             if (!isValidTIN(tinNumber)) {
-                setError(
+                toast.error(
                     t("auth.errorInvalidTIN") ||
                         "TIN must be exactly 12 digits",
                 );
                 return false;
             }
             if (!isValidTradeLicense(tradeLicenseNumber)) {
-                setError(
+                toast.error(
                     t("auth.errorInvalidTradeLicense") ||
                         "Trade license must be 5-50 alphanumeric characters",
                 );
                 return false;
             }
             if (!tinCertImage) {
-                setError(
+                toast.error(
                     t("auth.errorTinCertRequired") ||
                         "TIN certificate image is required",
                 );
                 return false;
             }
             if (!tradeLicenseImage) {
-                setError(
+                toast.error(
                     t("auth.errorTradeLicenseImageRequired") ||
                         "Trade license image is required",
                 );
                 return false;
             }
             if (!termsAccepted) {
-                setError(
+                toast.error(
                     t("auth.errorTerms") ||
                         "You must accept the terms and conditions",
                 );
@@ -575,13 +622,11 @@ export default function ShopRegistrationForm() {
     const handleNext = () => {
         if (validateStep()) {
             setStep(step + 1);
-            setError("");
         }
     };
 
     const handleBack = () => {
         setStep(step - 1);
-        setError("");
     };
 
     // --- Submit ---
@@ -592,7 +637,6 @@ export default function ShopRegistrationForm() {
         if (!validateStep()) return;
 
         setIsLoading(true);
-        setError("");
 
         try {
             const formData = new FormData();
@@ -639,7 +683,7 @@ export default function ShopRegistrationForm() {
             );
 
             if (apiError) {
-                setError(
+                toast.error(
                     apiError ||
                         t("auth.errorRegistration") ||
                         "Registration failed",
@@ -658,7 +702,7 @@ export default function ShopRegistrationForm() {
                     "&role=shop",
             );
         } catch {
-            setError(
+            toast.error(
                 t("auth.errorNetwork") || "Network error. Please try again.",
             );
         } finally {
@@ -889,13 +933,6 @@ export default function ShopRegistrationForm() {
                             style={{width: `${(step / totalSteps) * 100}%`}}
                         />
                     </div>
-
-                    {/* Error */}
-                    {error && (
-                        <div className='register-element mb-6 p-4 bg-red-100 dark:bg-red-900/30 border border-red-300 dark:border-red-800 rounded-xl text-red-600 dark:text-red-400 text-sm'>
-                            {error}
-                        </div>
-                    )}
 
                     <form onSubmit={handleSubmit}>
                         {/* ===== STEP 1: SHOP INFORMATION ===== */}
@@ -1178,8 +1215,9 @@ export default function ShopRegistrationForm() {
                                             "Enter 12-digit TIN number"
                                         }
                                         maxLength={12}
-                                        className='w-full px-4 py-3 bg-surface border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all'
+                                        className={`w-full px-4 py-3 bg-surface border ${getInputBorderClass("tin_number")} rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all`}
                                     />
+                                    <AvailabilityHint field='tin_number' />
                                 </div>
 
                                 {/* Trade License */}
@@ -1198,8 +1236,9 @@ export default function ShopRegistrationForm() {
                                             t("auth.tradeLicensePlaceholder") ||
                                             "Enter trade license number"
                                         }
-                                        className='w-full px-4 py-3 bg-surface border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all'
+                                        className={`w-full px-4 py-3 bg-surface border ${getInputBorderClass("trade_license_number")} rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all`}
                                     />
+                                    <AvailabilityHint field='trade_license_number' />
                                 </div>
 
                                 {/* TIN Certificate Upload */}
