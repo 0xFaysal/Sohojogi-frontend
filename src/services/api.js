@@ -26,7 +26,11 @@ const BASE_URL =
 function getCookie(name) {
     if (typeof document === "undefined") return null;
     const match = document.cookie.match(
-        new RegExp("(?:^|; )" + name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "=([^;]*)"),
+        new RegExp(
+            "(?:^|; )" +
+                name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") +
+                "=([^;]*)",
+        ),
     );
     return match ? decodeURIComponent(match[1]) : null;
 }
