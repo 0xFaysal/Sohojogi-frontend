@@ -6,7 +6,7 @@ export function NewBakiModal({ showModal, setShowModal, customers }) {
     if (!showModal) return null;
 
     return (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[100] p-4">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-100 p-4">
             <div className="bg-surface rounded-2xl p-6 w-full max-w-md border border-white/10">
                 <div className="flex justify-between items-center mb-6">
                     <h3 className="text-xl font-bold">Create New Baki</h3>
@@ -71,7 +71,7 @@ export function AddItemModal({ showModal, setShowModal, newItem, setNewItem, han
     if (!showModal) return null;
 
     return (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[100] p-4">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-100 p-4">
             <div className="bg-surface rounded-2xl p-6 w-full max-w-md border border-white/10">
                 <div className="flex justify-between items-center mb-6">
                     <h3 className="text-xl font-bold">Add New Item</h3>

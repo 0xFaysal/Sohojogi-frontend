@@ -6,7 +6,7 @@ import gsap from "gsap";
 import {useRouter} from "next/navigation";
 import dummyData from "@/data/dummyData.json";
 import {FloatingChatButton} from "@/components/chat";
-import {BellIcon} from "@/components/dashboard/shared";
+import {BellIcon, NotificationModal} from "@/components/dashboard/shared";
 import {
     UserSidebar,
     UserMobileHeader,
@@ -20,6 +20,7 @@ import {
 export default function UserDashboard() {
     const router = useRouter();
     const [activeTab, setActiveTab] = useState("overview");
+    const [showNotifications, setShowNotifications] = useState(false);
     const containerRef = useRef(null);
 
     // Get user data from dummyData
@@ -94,7 +95,14 @@ export default function UserDashboard() {
             />
 
             {/* Mobile Header */}
-            <UserMobileHeader user={user} />
+            <UserMobileHeader 
+                user={user} 
+                activeTab={activeTab}
+                setActiveTab={setActiveTab}
+                onNotificationClick={() => setShowNotifications(true)}
+                notificationCount={pendingPayments}
+                router={router}
+            />
 
             {/* Mobile Tab Bar */}
             <UserMobileTabBar
@@ -126,7 +134,10 @@ export default function UserDashboard() {
                         </p>
                     </div>
                     <div className='hidden lg:flex items-center gap-4'>
-                        <button className='relative p-2 rounded-xl bg-surface-light hover:bg-white/10 transition-colors'>
+                        <button 
+                            onClick={() => setShowNotifications(true)}
+                            className='relative p-2 rounded-xl bg-surface-light hover:bg-white/10 transition-colors'
+                        >
                             <BellIcon />
                             <span className='absolute -top-1 -right-1 w-5 h-5 bg-red-500 rounded-full text-xs flex items-center justify-center'>
                                 {pendingPayments}
@@ -163,6 +174,14 @@ export default function UserDashboard() {
 
                 {activeTab === "settings" && <UserSettingsTab user={user} />}
             </main>
+
+            {/* Notification Modal */}
+            <NotificationModal 
+                showModal={showNotifications} 
+                setShowModal={setShowNotifications} 
+                userType="user" 
+                userData={user} 
+            />
 
             {/* Floating Chat Button */}
             <FloatingChatButton currentUserId={user.id} userType='user' />

@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import dummyData from "@/data/dummyData.json";
 import { FloatingChatButton } from "@/components/chat";
 import { useChatStore } from "@/store/chatStore";
-import { BellIcon } from "@/components/dashboard/shared";
+import { BellIcon, NotificationModal } from "@/components/dashboard/shared";
 import {
     ShopSidebar,
     ShopMobileHeader,
@@ -28,6 +28,7 @@ export default function ShopDashboard() {
     const [searchQuery, setSearchQuery] = useState("");
     const [showNewBakiModal, setShowNewBakiModal] = useState(false);
     const [showAddItemModal, setShowAddItemModal] = useState(false);
+    const [showNotifications, setShowNotifications] = useState(false);
     const containerRef = useRef(null);
     
     // POS System State
@@ -124,7 +125,15 @@ export default function ShopDashboard() {
     return (
         <div ref={containerRef} className="min-h-screen bg-background text-text">
             <ShopSidebar activeTab={activeTab} setActiveTab={setActiveTab} shop={shop} getCategoryEmoji={getCategoryEmoji} setShowNewBakiModal={setShowNewBakiModal} />
-            <ShopMobileHeader shop={shop} getCategoryEmoji={getCategoryEmoji} />
+            <ShopMobileHeader 
+                shop={shop} 
+                getCategoryEmoji={getCategoryEmoji} 
+                activeTab={activeTab}
+                setActiveTab={setActiveTab}
+                onNotificationClick={() => setShowNotifications(true)}
+                notificationCount={customers.filter(c => c.currentBaki > 0).length}
+                router={router}
+            />
             <ShopMobileTabBar activeTab={activeTab} setActiveTab={setActiveTab} router={router} />
 
             <main className="lg:ml-64 pt-20 lg:pt-8 pb-20 lg:pb-8 px-4 lg:px-8">
@@ -148,7 +157,10 @@ export default function ShopDashboard() {
                         </p>
                     </div>
                     <div className="hidden lg:flex items-center gap-4">
-                        <button className="relative p-2 rounded-xl bg-surface-light hover:bg-white/10 transition-colors">
+                        <button 
+                            onClick={() => setShowNotifications(true)}
+                            className="relative p-2 rounded-xl bg-surface-light hover:bg-white/10 transition-colors"
+                        >
                             <BellIcon />
                             <span className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 rounded-full text-xs flex items-center justify-center">{customers.filter(c => c.currentBaki > 0).length}</span>
                         </button>
@@ -165,6 +177,7 @@ export default function ShopDashboard() {
 
             <NewBakiModal showModal={showNewBakiModal} setShowModal={setShowNewBakiModal} customers={customers} />
             <AddItemModal showModal={showAddItemModal} setShowModal={setShowAddItemModal} newItem={newItem} setNewItem={setNewItem} handleAddItem={handleAddItem} />
+            <NotificationModal showModal={showNotifications} setShowModal={setShowNotifications} userType="shop" userData={shop} />
             <FloatingChatButton currentUserId={shop.id} userType="shop" />
         </div>
     );
