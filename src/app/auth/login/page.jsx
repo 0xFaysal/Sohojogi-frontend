@@ -12,7 +12,10 @@ function LoginRouter() {
 
     const role = useMemo(() => {
         const roleParam = searchParams.get("role");
-        if (roleParam && ["user", "shop", "bank", "admin"].includes(roleParam)) {
+        if (
+            roleParam &&
+            ["user", "shop", "bank", "admin"].includes(roleParam)
+        ) {
             return roleParam;
         }
         return "user";

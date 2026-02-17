@@ -67,8 +67,9 @@ export default function ShopLoginForm() {
 
         try {
             const {data, error: apiError} = await api.post("/shop/login", {
-                business_email: formData.businessEmail,
+                identifier: formData.businessEmail,
                 password: formData.password,
+                remember_me: formData.remember,
             });
 
             if (apiError) {
@@ -88,7 +89,8 @@ export default function ShopLoginForm() {
                         ) +
                         "&user_id=" +
                         encodeURIComponent(responseData.shop_id || "") +
-                        "&role=shop",
+                        "&role=shop" +
+                        (formData.remember ? "&remember=1" : ""),
                 );
             } else {
                 // Direct login (if 2FA disabled)
@@ -239,26 +241,31 @@ export default function ShopLoginForm() {
 
                     {/* Pending Approval Banner */}
                     {isPendingApproval && (
-                        <div className='login-element mb-6 p-4 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-xl shadow-sm'>
-                            <div className='flex items-start gap-3'>
-                                <span className='text-2xl shrink-0'>⏳</span>
-                                <div>
-                                    <p className='font-semibold text-amber-900 dark:text-amber-200 text-sm'>
-                                        {t("auth.shopPendingTitle") ||
-                                            "Email Verified — Awaiting Approval"}
-                                    </p>
-                                    <p className='text-amber-800 dark:text-amber-300 text-xs mt-1'>
-                                        {t("auth.shopPendingText") ||
-                                            "Your shop email has been verified. An admin will review and approve your registration within 24-48 hours. You'll be notified by email once approved."}
-                                    </p>
-                                </div>
+                        <div className='login-element mb-6 rounded-xl overflow-hidden shadow-md border border-white/20 dark:border-white/10'>
+                            <div className='bg-gradient-to-r from-blue-600 to-cyan-600 px-4 py-2.5 flex items-center gap-2'>
+                                <span className='text-lg'>⏳</span>
+                                <p className='font-semibold text-white text-sm'>
+                                    {t("auth.shopPendingTitle") ||
+                                        "Email Verified — Awaiting Approval"}
+                                </p>
+                            </div>
+                            <div className='px-4 py-3 bg-white dark:bg-surface'>
+                                <p className='text-text-secondary text-xs leading-relaxed'>
+                                    {t("auth.shopPendingText") ||
+                                        "Your shop email has been verified. An admin will review and approve your registration within 24-48 hours. You'll be notified by email once approved."}
+                                </p>
                             </div>
                         </div>
                     )}
                     {isVerified && !isPendingApproval && (
-                        <div className='login-element mb-6 p-4 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-xl shadow-sm text-emerald-800 dark:text-emerald-300 text-sm'>
-                            {t("auth.verifiedSuccess") ||
-                                "Account verified successfully! You can now sign in."}
+                        <div className='login-element mb-6 rounded-xl overflow-hidden shadow-md border border-white/20 dark:border-white/10'>
+                            <div className='bg-gradient-to-r from-emerald-500 to-green-600 px-4 py-3 flex items-center gap-2'>
+                                <span className='text-lg'>✅</span>
+                                <p className='font-semibold text-white text-sm'>
+                                    {t("auth.verifiedSuccess") ||
+                                        "Account verified successfully! You can now sign in."}
+                                </p>
+                            </div>
                         </div>
                     )}
 

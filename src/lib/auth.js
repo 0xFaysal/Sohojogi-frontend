@@ -7,19 +7,25 @@ import api from "@/services/api";
  * Validate token with backend API
  * Call this in Server Components or API routes
  * Uses refresh_token to get fresh user data from backend
+ * Chooses the correct endpoint based on role (user vs shop vs bank)
  * @param {string} accessToken - The access token (auth_token cookie)
  * @param {string} refreshToken - The refresh token (refresh_token cookie)
+ * @param {string} role - The user role from user_role cookie
  * @returns {Promise<{valid: boolean, user: object|null, error: string|null}>}
  */
-export async function validateToken(accessToken, refreshToken) {
+export async function validateToken(accessToken, refreshToken, role = "user") {
     if (!accessToken && !refreshToken) {
         return {valid: false, user: null, error: "No token provided"};
     }
 
+    // Choose endpoint based on role
+    const refreshEndpoint =
+        role === "shop" ? "/shop/refresh-token" : "/user/refresh-token";
+
     try {
         // Use refresh token to validate session and get user data
         const {data, error, status} = await api.post(
-            "/user/refresh-token",
+            refreshEndpoint,
             {refresh_token: refreshToken},
             {
                 token: accessToken, // Send access token as Bearer for additional context
@@ -29,7 +35,11 @@ export async function validateToken(accessToken, refreshToken) {
         );
 
         if (error) {
-            console.error("[Auth] refresh-token failed:", { error, status, data });
+            console.error("[Auth] refresh-token failed:", {
+                error,
+                status,
+                data,
+            });
             return {valid: false, user: null, error};
         }
 

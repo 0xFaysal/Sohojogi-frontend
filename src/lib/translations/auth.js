@@ -216,7 +216,8 @@ const auth = {
             errorNidBackRequired: "NID back image is required",
             errorRegistration: "Registration failed",
             errorNetwork: "Network error. Please try again.",
-            errorInvalidResetLink: "Invalid reset link. Please request a new password reset.",
+            errorInvalidResetLink:
+                "Invalid reset link. Please request a new password reset.",
             errorShopNameMin: "Shop name must be at least 3 characters",
             errorShopAddressMin: "Shop address must be at least 10 characters",
             errorTinCertRequired: "TIN certificate image is required",
@@ -524,7 +525,8 @@ const auth = {
             errorNidBackRequired: "এনআইডি পেছনের ছবি প্রয়োজন",
             errorRegistration: "রেজিস্ট্রেশন ব্যর্থ হয়েছে",
             errorNetwork: "নেটওয়ার্ক ত্রুটি। আবার চেষ্টা করুন।",
-            errorInvalidResetLink: "অবৈধ রিসেট লিঙ্ক। অনুগ্রহ করে নতুন পাসওয়ার্ড রিসেট অনুরোধ করুন।",
+            errorInvalidResetLink:
+                "অবৈধ রিসেট লিঙ্ক। অনুগ্রহ করে নতুন পাসওয়ার্ড রিসেট অনুরোধ করুন।",
             errorShopNameMin: "দোকানের নাম কমপক্ষে ৩ অক্ষর হতে হবে",
             errorShopAddressMin: "দোকানের ঠিকানা কমপক্ষে ১০ অক্ষর হতে হবে",
             errorTinCertRequired: "টিআইএন সার্টিফিকেটের ছবি প্রয়োজন",

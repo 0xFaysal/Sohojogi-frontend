@@ -8,16 +8,18 @@ export default async function DashboardLayout({children}) {
     const cookieStore = await cookies();
     const token = cookieStore.get("auth_token")?.value;
     const refreshToken = cookieStore.get("refresh_token")?.value;
+    const role = cookieStore.get("user_role")?.value || "user";
 
     // No token = redirect to login
     if (!token && !refreshToken) {
         redirect("/auth/login");
     }
 
-    // Validate token with backend
+    // Validate token with backend (uses role-specific endpoint)
     const {valid, user, error, newAccessToken} = await validateToken(
         token,
         refreshToken,
+        role,
     );
 
     if (!valid || !user) {

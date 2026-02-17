@@ -53,8 +53,7 @@ export default function AdminLoginForm() {
 
         if (!formData.email || !formData.password) {
             toast.error(
-                t("auth.errorRequired") ||
-                    "Please fill in all required fields",
+                t("auth.errorRequired") || "Please fill in all required fields",
             );
             return;
         }

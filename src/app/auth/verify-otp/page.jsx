@@ -194,6 +194,7 @@ function OTPVerificationForm() {
                       shop_id: userId,
                       otp_code: otpCode,
                       purpose: purposeMap[type] || "REGISTRATION",
+                      remember_me: type === "login" ? rememberMe : undefined,
                   }
                 : {
                       entity_type: "USER",
@@ -233,8 +234,15 @@ function OTPVerificationForm() {
             ) {
                 // Shop email verified — no tokens returned, awaiting admin approval
                 router.push(`/auth/login?role=shop&verified=true&pending=true`);
-            } else if (responseData?.access_token && responseData?.user) {
+            } else if (
+                responseData?.access_token &&
+                (responseData?.user || responseData?.shop)
+            ) {
                 // Registration or Login OTP verify — save credentials & redirect to dashboard
+                // Normalize: shop response has `shop` key instead of `user`
+                if (responseData.shop && !responseData.user) {
+                    responseData.user = responseData.shop;
+                }
                 const isRemember = responseData.remember_me ?? rememberMe;
                 setAuthFromVerification(responseData, role, isRemember);
                 router.push(`/dashboard/${role}`);
