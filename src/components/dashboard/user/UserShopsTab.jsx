@@ -6,15 +6,6 @@ export function UserShopsTab({ trustedShops, user }) {
 
     return (
         <div className="space-y-6">
-            <div className="dash-element">
-                <h1 className="text-2xl font-bold mb-2" style={{ fontFamily: "var(--font-logo)" }}>
-                    Trusted Shops
-                </h1>
-                <p className="text-text-secondary">
-                    Shops where you can use your Sohojogi credit.
-                </p>
-            </div>
-
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {trustedShops.map((shop) => (
                     <div key={shop.id} className="dash-element p-6 bg-surface rounded-2xl border border-border hover:border-purple-500/50 transition-all">
