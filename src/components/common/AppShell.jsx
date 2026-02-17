@@ -1,12 +1,12 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { usePathname } from "next/navigation";
-import { ToastContainer } from "react-toastify";
+import {useState, useEffect} from "react";
+import {usePathname} from "next/navigation";
+import {ToastContainer} from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import { Preloader } from "@/components/common/Preloader";
-import { Navbar } from "@/components/layout/Navbar";
-import { Footer } from "@/components/layout/Footer";
+import {Preloader} from "@/components/common/Preloader";
+import {Navbar} from "@/components/layout/Navbar";
+import {Footer} from "@/components/layout/Footer";
 import {useUIStore} from "@/store/uiStore";
 
 export function AppShell({children}) {
@@ -30,14 +30,14 @@ export function AppShell({children}) {
     return (
         <>
             <ToastContainer
-                position="top-right"
+                position='top-right'
                 autoClose={4000}
                 hideProgressBar={false}
                 newestOnTop
                 closeOnClick
                 pauseOnFocusLoss={false}
                 pauseOnHover
-                theme="colored"
+                theme='colored'
             />
             {isLoading && <Preloader onComplete={handleComplete} />}
             <div className={isLoading ? "invisible" : "visible"}>

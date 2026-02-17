@@ -212,7 +212,10 @@ export default function ShopRegistrationForm() {
                 }));
                 return;
             }
-            if (field === "trade_license_number" && !isValidTradeLicense(value)) {
+            if (
+                field === "trade_license_number" &&
+                !isValidTradeLicense(value)
+            ) {
                 setAvailability((prev) => ({
                     ...prev,
                     [field]: {
@@ -418,8 +421,7 @@ export default function ShopRegistrationForm() {
 
         if (name === "ownerUsername")
             checkAvailability("owner_username", value);
-        if (name === "tinNumber")
-            checkAvailability("tin_number", value);
+        if (name === "tinNumber") checkAvailability("tin_number", value);
         if (name === "tradeLicenseNumber")
             checkAvailability("trade_license_number", value);
     };
@@ -508,7 +510,9 @@ export default function ShopRegistrationForm() {
                 !businessPhone ||
                 !shopTypeId
             ) {
-                toast.error(t("auth.errorRequired") || "All fields are required");
+                toast.error(
+                    t("auth.errorRequired") || "All fields are required",
+                );
                 return false;
             }
             if (shopName.length < 3) {
@@ -519,7 +523,9 @@ export default function ShopRegistrationForm() {
                 return false;
             }
             if (!isValidEmail(businessEmail)) {
-                toast.error(t("auth.errorInvalidEmail") || "Enter a valid email");
+                toast.error(
+                    t("auth.errorInvalidEmail") || "Enter a valid email",
+                );
                 return false;
             }
             if (!isValidPassword(password)) {
@@ -560,7 +566,9 @@ export default function ShopRegistrationForm() {
             const {ownerUsername, tinNumber, tradeLicenseNumber} = ownerDocs;
 
             if (!ownerUsername || !tinNumber || !tradeLicenseNumber) {
-                toast.error(t("auth.errorRequired") || "All fields are required");
+                toast.error(
+                    t("auth.errorRequired") || "All fields are required",
+                );
                 return false;
             }
             if (!isValidUsername(ownerUsername)) {
