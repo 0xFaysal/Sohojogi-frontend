@@ -1,12 +1,12 @@
 "use client";
 
-import { useState, useRef } from "react";
-import { useGSAP } from "@gsap/react";
+import {useState, useRef} from "react";
+import {useGSAP} from "@gsap/react";
 import gsap from "gsap";
-import { useRouter } from "next/navigation";
+import {useRouter} from "next/navigation";
 import dummyData from "@/data/dummyData.json";
-import { FloatingChatButton } from "@/components/chat";
-import { BellIcon } from "@/components/dashboard/shared";
+import {FloatingChatButton} from "@/components/chat";
+import {BellIcon} from "@/components/dashboard/shared";
 import {
     UserSidebar,
     UserMobileHeader,
@@ -14,7 +14,7 @@ import {
     UserOverviewTab,
     UserTransactionsTab,
     UserShopsTab,
-    UserSettingsTab
+    UserSettingsTab,
 } from "@/components/dashboard/user";
 
 export default function UserDashboard() {
@@ -30,34 +30,46 @@ export default function UserDashboard() {
     const userTransactions = user.transactions || [];
 
     // Get trusted shops
-    const trustedShops = shops.filter(shop => 
-        user.trustedShops.includes(shop.id)
+    const trustedShops = shops.filter((shop) =>
+        user.trustedShops.includes(shop.id),
     );
 
     // Calculate stats
     const totalSpent = userTransactions.reduce((acc, t) => acc + t.amount, 0);
-    const pendingPayments = userTransactions.filter(t => t.status === "pending").length;
+    const pendingPayments = userTransactions.filter(
+        (t) => t.status === "pending",
+    ).length;
 
     // Animation
     useGSAP(() => {
         gsap.fromTo(
             ".dashboard-card",
-            { opacity: 0, y: 20 },
-            { opacity: 1, y: 0, duration: 0.5, stagger: 0.1 }
+            {opacity: 0, y: 20},
+            {opacity: 1, y: 0, duration: 0.5, stagger: 0.1},
         );
     }, [activeTab]);
 
     const getStatusColor = (status) => {
         switch (status) {
-            case "paid": return "text-green-400 bg-green-500/20";
-            case "pending": return "text-yellow-400 bg-yellow-500/20";
-            case "overdue": return "text-red-400 bg-red-500/20";
-            default: return "text-gray-400 bg-gray-500/20";
+            case "paid":
+                return "text-green-400 bg-green-500/20";
+            case "pending":
+                return "text-yellow-400 bg-yellow-500/20";
+            case "overdue":
+                return "text-red-400 bg-red-500/20";
+            default:
+                return "text-gray-400 bg-gray-500/20";
         }
     };
 
     const getTierColor = (tier) => {
-        const colors = { A: "text-green-400", B: "text-blue-400", C: "text-yellow-400", D: "text-orange-400", F: "text-red-400" };
+        const colors = {
+            A: "text-green-400",
+            B: "text-blue-400",
+            C: "text-yellow-400",
+            D: "text-orange-400",
+            F: "text-red-400",
+        };
         return colors[tier] || "text-gray-400";
     };
 
@@ -69,11 +81,14 @@ export default function UserDashboard() {
     };
 
     return (
-        <div ref={containerRef} className="min-h-screen bg-background text-text">
+        <div
+            ref={containerRef}
+            className='min-h-screen bg-background text-text'
+        >
             {/* Sidebar - Desktop */}
-            <UserSidebar 
-                activeTab={activeTab} 
-                setActiveTab={setActiveTab} 
+            <UserSidebar
+                activeTab={activeTab}
+                setActiveTab={setActiveTab}
                 user={user}
                 getTierColor={getTierColor}
             />
@@ -82,34 +97,38 @@ export default function UserDashboard() {
             <UserMobileHeader user={user} />
 
             {/* Mobile Tab Bar */}
-            <UserMobileTabBar 
-                activeTab={activeTab} 
+            <UserMobileTabBar
+                activeTab={activeTab}
                 setActiveTab={setActiveTab}
                 router={router}
             />
 
             {/* Main Content */}
-            <main className="lg:ml-64 pt-20 lg:pt-8 pb-20 lg:pb-8 px-4 lg:px-8">
+            <main className='lg:ml-64 pt-20 lg:pt-8 pb-20 lg:pb-8 px-4 lg:px-8'>
                 {/* Header */}
-                <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-8">
+                <div className='flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-8'>
                     <div>
-                        <h1 className="text-2xl lg:text-3xl font-bold">
+                        <h1 className='text-2xl lg:text-3xl font-bold'>
                             {activeTab === "overview" && "Dashboard Overview"}
                             {activeTab === "transactions" && "My Transactions"}
                             {activeTab === "shops" && "Trusted Shops"}
                             {activeTab === "settings" && "Account Settings"}
                         </h1>
-                        <p className="text-text-secondary">
-                            {activeTab === "overview" && `Welcome back, ${user.firstName}! Here's your credit summary.`}
-                            {activeTab === "transactions" && "View and manage your transaction history."}
-                            {activeTab === "shops" && "Shops you've purchased from on credit."}
-                            {activeTab === "settings" && "Manage your account preferences."}
+                        <p className='text-text-secondary'>
+                            {activeTab === "overview" &&
+                                `Welcome back, ${user.firstName}! Here's your credit summary.`}
+                            {activeTab === "transactions" &&
+                                "View and manage your transaction history."}
+                            {activeTab === "shops" &&
+                                "Shops you've purchased from on credit."}
+                            {activeTab === "settings" &&
+                                "Manage your account preferences."}
                         </p>
                     </div>
-                    <div className="hidden lg:flex items-center gap-4">
-                        <button className="relative p-2 rounded-xl bg-surface-light hover:bg-white/10 transition-colors">
+                    <div className='hidden lg:flex items-center gap-4'>
+                        <button className='relative p-2 rounded-xl bg-surface-light hover:bg-white/10 transition-colors'>
                             <BellIcon />
-                            <span className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 rounded-full text-xs flex items-center justify-center">
+                            <span className='absolute -top-1 -right-1 w-5 h-5 bg-red-500 rounded-full text-xs flex items-center justify-center'>
                                 {pendingPayments}
                             </span>
                         </button>
@@ -118,7 +137,7 @@ export default function UserDashboard() {
 
                 {/* Tab Content */}
                 {activeTab === "overview" && (
-                    <UserOverviewTab 
+                    <UserOverviewTab
                         user={user}
                         userTransactions={userTransactions}
                         totalSpent={totalSpent}
@@ -132,26 +151,21 @@ export default function UserDashboard() {
                 )}
 
                 {activeTab === "transactions" && (
-                    <UserTransactionsTab 
+                    <UserTransactionsTab
                         userTransactions={userTransactions}
                         getStatusColor={getStatusColor}
                     />
                 )}
 
                 {activeTab === "shops" && (
-                    <UserShopsTab 
-                        trustedShops={trustedShops}
-                        user={user}
-                    />
+                    <UserShopsTab trustedShops={trustedShops} user={user} />
                 )}
 
-                {activeTab === "settings" && (
-                    <UserSettingsTab user={user} />
-                )}
+                {activeTab === "settings" && <UserSettingsTab user={user} />}
             </main>
 
             {/* Floating Chat Button */}
-            <FloatingChatButton currentUserId={user.id} userType="user" />
+            <FloatingChatButton currentUserId={user.id} userType='user' />
         </div>
     );
 }
