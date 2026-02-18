@@ -62,7 +62,7 @@ export default function BankLoginForm() {
 
         try {
             const {data, error: apiError} = await api.post("/bank/login", {
-                email: formData.email,
+                identifier: formData.email,
                 password: formData.password,
             });
 
@@ -74,7 +74,7 @@ export default function BankLoginForm() {
             const responseData = data?.data || data;
 
             // Backend sends 2FA OTP — redirect to OTP page
-            if (responseData?.otp_sent) {
+            if (responseData?.requires_2fa || responseData?.otp_sent) {
                 router.push(
                     "/auth/verify-otp?type=login" +
                         "&email=" +
@@ -82,7 +82,9 @@ export default function BankLoginForm() {
                             responseData.email || formData.email,
                         ) +
                         "&user_id=" +
-                        encodeURIComponent(responseData.agent_id || "") +
+                        encodeURIComponent(
+                            responseData.bank_id || responseData.agent_id || "",
+                        ) +
                         "&role=bank",
                 );
             } else {
