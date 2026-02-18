@@ -6,7 +6,6 @@ import gsap from "gsap";
 import { useRouter } from "next/navigation";
 import dummyData from "@/data/dummyData.json";
 import { FloatingChatButton } from "@/components/chat";
-import { useChatStore } from "@/store/chatStore";
 import { BellIcon, NotificationModal } from "@/components/dashboard/shared";
 import {
     BankSidebar,
@@ -31,9 +30,6 @@ export default function BankAgentDashboard() {
     const [selectedUserForOffer, setSelectedUserForOffer] = useState(null);
     const containerRef = useRef(null);
 
-    // Chat store
-    const {bankInitiateConversation} = useChatStore();
-
     // Get bank agent data
     const agent = dummyData.bankAgent;
     const {users, loanApplications, banks} = dummyData;
@@ -41,17 +37,9 @@ export default function BankAgentDashboard() {
 
     // Handle sending loan offer to user
     const handleSendLoanOffer = (user, offerDetails) => {
-        const loanOffer = {
-            amount: offerDetails.amount || 50000,
-            interestRate: offerDetails.interestRate || 12,
-            tenure: offerDetails.tenure || 12,
-            monthlyEMI: Math.round((offerDetails.amount * (1 + offerDetails.interestRate / 100)) / offerDetails.tenure),
-            message: `Congratulations ${user.firstName}! Based on your excellent credit score (${user.creditScore}), you are eligible for a special personal loan offer from ${currentBank?.bankName || 'BRAC Bank'}!`,
-        };
-        bankInitiateConversation(agent.bankId, currentBank?.bankName || agent.bankName, user.id, `${user.firstName} ${user.lastName}`, loanOffer);
         setShowLoanOfferModal(false);
         setSelectedUserForOffer(null);
-        router.push(`/dashboard/bank/chat?user=${user.id}`);
+        router.push(`/dashboard/bank/chat?target_type=USER&target_id=${user.id}`);
     };
 
     // Filter applications assigned to this agent

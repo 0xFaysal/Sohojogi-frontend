@@ -6,7 +6,6 @@ import gsap from "gsap";
 import { useRouter } from "next/navigation";
 import dummyData from "@/data/dummyData.json";
 import { FloatingChatButton } from "@/components/chat";
-import { useChatStore } from "@/store/chatStore";
 import { BellIcon, NotificationModal } from "@/components/dashboard/shared";
 import {
     ShopSidebar,
@@ -49,9 +48,6 @@ export default function ShopDashboard() {
     const [orders, setOrders] = useState([]);
     const [newItem, setNewItem] = useState({ name: "", barcode: "", price: "", stock: "", category: "grocery" });
     
-    // Chat store
-    const { shopInitiateConversation } = useChatStore();
-
     // Get shop data from dummyData
     const shop = dummyData.shops[0];
 
@@ -118,8 +114,7 @@ export default function ShopDashboard() {
     };
 
     const handleMessageCustomer = (customer) => {
-        shopInitiateConversation(shop.id, shop.shopName, customer.userId, customer.name);
-        router.push(`/dashboard/shop/chat?customer=${customer.userId}`);
+        router.push(`/dashboard/shop/chat?target_type=USER&target_id=${customer.userId}`);
     };
 
     return (

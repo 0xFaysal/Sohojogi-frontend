@@ -1,441 +1,329 @@
-import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { create } from "zustand";
+import api from "@/services/api";
+import socketClient from "@/services/socket";
 
-// Chat Store for managing conversations across the platform
-export const useChatStore = create(
-  persist(
-    (set, get) => ({
-      // All conversations
-      conversations: [],
-      
-      // Currently active conversation
-      activeConversation: null,
-      
-      // Chat modal state
-      isChatOpen: false,
-      
-      // Unread messages count
-      unreadCount: 0,
+/**
+ * Chat Store — Real API + Socket.io
+ * ==================================
+ * Manages conversations, messages, unread counts.
+ * All data flows through the backend API.
+ * Real-time updates via Socket.io events.
+ */
+export const useChatStore = create((set, get) => ({
+    // State
+    conversations: [],
+    activeConversation: null, // { id, participant }
+    messages: [], // messages for active conversation
+    totalUnread: 0,
+    loading: false,
+    messagesLoading: false,
+    error: null,
+    pagination: { page: 1, totalPages: 1, total: 0 },
+    msgPagination: { page: 1, totalPages: 1, total: 0 },
+    isChatOpen: false,
+    typingUsers: {}, // { conversationId: { sender_type, sender_id, timeout } }
 
-      // Open chat modal
-      openChat: (conversationId = null) => {
-        if (conversationId) {
-          const conversation = get().conversations.find(c => c.id === conversationId);
-          set({ isChatOpen: true, activeConversation: conversation || null });
-          // Mark messages as read
-          if (conversation) {
-            get().markAsRead(conversationId);
-          }
-        } else {
-          set({ isChatOpen: true });
-        }
-      },
+    // ──────── Socket.io Setup ────────
 
-      // Close chat modal
-      closeChat: () => set({ isChatOpen: false, activeConversation: null }),
+    /**
+     * Initialize socket listeners for chat events.
+     * Call once when the dashboard mounts.
+     */
+    initSocketListeners: () => {
+        // New message received
+        const handleNewMessage = (data) => {
+            const { conversation_id, message } = data;
+            const state = get();
 
-      // Set active conversation
-      setActiveConversation: (conversation) => {
-        set({ activeConversation: conversation });
-        if (conversation) {
-          get().markAsRead(conversation.id);
-        }
-      },
+            // If this conversation is active, append message
+            if (state.activeConversation?.id === conversation_id) {
+                set({ messages: [...state.messages, message] });
+                // Mark as read since user is viewing
+                api.get(
+                    `/chat/conversations/${conversation_id}/messages?limit=1`,
+                );
+            }
 
-      // Start new conversation with a shop (User initiates)
-      startConversationWithShop: (userId, shopId, shopName, shopAvatar) => {
-        const conversations = get().conversations;
-        
-        // Check if conversation already exists
-        const existing = conversations.find(
-          c => c.participants.includes(userId) && c.participants.includes(shopId) && c.type === 'user-shop'
-        );
-        
-        if (existing) {
-          set({ activeConversation: existing, isChatOpen: true });
-          return existing;
-        }
-        
-        // Create new conversation
-        const newConversation = {
-          id: `conv_${Date.now()}`,
-          type: 'user-shop',
-          participants: [userId, shopId],
-          participantDetails: {
-            [userId]: { type: 'user', name: 'You', avatar: null },
-            [shopId]: { type: 'shop', name: shopName, avatar: shopAvatar },
-          },
-          messages: [],
-          createdAt: new Date().toISOString(),
-          lastMessage: null,
-          unreadCount: 0,
+            // Update conversation list
+            set({
+                conversations: state.conversations.map((c) =>
+                    c.id === conversation_id
+                        ? {
+                              ...c,
+                              last_message: message.message_content,
+                              last_message_type: message.message_type,
+                              last_message_at: message.created_at,
+                              unread_count:
+                                  state.activeConversation?.id ===
+                                  conversation_id
+                                      ? 0
+                                      : (c.unread_count || 0) + 1,
+                          }
+                        : c,
+                ),
+            });
+
+            // Update total unread
+            if (state.activeConversation?.id !== conversation_id) {
+                set({ totalUnread: state.totalUnread + 1 });
+            }
         };
-        
-        set({ 
-          conversations: [...conversations, newConversation],
-          activeConversation: newConversation,
-          isChatOpen: true,
+
+        // Typing indicator
+        const handleTyping = (data) => {
+            const { conversation_id, sender_type, sender_id, is_typing } =
+                data;
+            const key = conversation_id;
+            const state = get();
+
+            if (is_typing) {
+                if (state.typingUsers[key]?.timeout) {
+                    clearTimeout(state.typingUsers[key].timeout);
+                }
+                const timeout = setTimeout(() => {
+                    const s = get();
+                    const updated = { ...s.typingUsers };
+                    delete updated[key];
+                    set({ typingUsers: updated });
+                }, 3000);
+
+                set({
+                    typingUsers: {
+                        ...state.typingUsers,
+                        [key]: { sender_type, sender_id, timeout },
+                    },
+                });
+            } else {
+                const updated = { ...state.typingUsers };
+                if (updated[key]?.timeout) clearTimeout(updated[key].timeout);
+                delete updated[key];
+                set({ typingUsers: updated });
+            }
+        };
+
+        socketClient.on("new_message", handleNewMessage);
+        socketClient.on("typing", handleTyping);
+
+        // Store refs for cleanup
+        set({
+            _socketHandlers: { handleNewMessage, handleTyping },
         });
-        
-        return newConversation;
-      },
+    },
 
-      // Shop initiating conversation with user
-      shopInitiateConversation: (shopId, shopName, userId, userName) => {
-        const conversations = get().conversations;
-        // Check if conversation already exists
-        const existing = conversations.find(
-          c => c.participants.includes(shopId) && c.participants.includes(userId) && c.type === 'user-shop'
-        );
-        
-        if (existing) {
-          set({ isChatOpen: true, activeConversation: existing });
-          return existing;
+    /**
+     * Clean up socket listeners
+     */
+    cleanupSocketListeners: () => {
+        const handlers = get()._socketHandlers;
+        if (handlers) {
+            socketClient.off("new_message", handlers.handleNewMessage);
+            socketClient.off("typing", handlers.handleTyping);
         }
-        
-        // Create new conversation
-        const newConversation = {
-          id: `conv_${Date.now()}`,
-          type: 'user-shop',
-          participants: [shopId, userId],
-          participantDetails: {
-            [shopId]: { type: 'shop', name: shopName, avatar: null },
-            [userId]: { type: 'user', name: userName, avatar: null },
-          },
-          messages: [],
-          createdAt: new Date().toISOString(),
-          lastMessage: null,
-          unreadCount: 0,
-        };
+    },
+
+    // ──────── API Actions ────────
+
+    /**
+     * Fetch all conversations for current user
+     */
+    fetchConversations: async (filters = {}) => {
+        set({ loading: true, error: null });
+        const query = new URLSearchParams();
+        if (filters.filterType) query.set("filterType", filters.filterType);
+        if (filters.hasUnread) query.set("hasUnread", "true");
+        query.set("page", String(filters.page || 1));
+        query.set("limit", String(filters.limit || 30));
+
+        const { data, error } = await api.get(
+            `/chat/conversations?${query.toString()}`,
+        );
+
+        if (error) {
+            set({ loading: false, error });
+            return;
+        }
 
         set({
-            conversations: [...conversations, newConversation],
-            activeConversation: newConversation,
-            isChatOpen: true
-        });
-        return newConversation;
-      },
-
-      // Bank initiates conversation with user (Loan Offer)
-      bankInitiateConversation: (bankId, bankName, userId, userName, loanOffer = null) => {
-        const conversations = get().conversations;
-        
-        // Check if conversation already exists
-        const existing = conversations.find(
-          c => c.participants.includes(bankId) && c.participants.includes(userId) && c.type === 'bank-user'
-        );
-        
-        if (existing) {
-          // Add loan offer message if provided
-          if (loanOffer) {
-            get().sendMessage(existing.id, bankId, loanOffer.message, 'loan-offer', loanOffer);
-          }
-          return existing;
-        }
-        
-        // Create new conversation with initial loan offer
-        const newConversation = {
-          id: `conv_${Date.now()}`,
-          type: 'bank-user',
-          participants: [bankId, userId],
-          participantDetails: {
-            [bankId]: { type: 'bank', name: bankName, avatar: null },
-            [userId]: { type: 'user', name: userName, avatar: null },
-          },
-          messages: loanOffer ? [{
-            id: `msg_${Date.now()}`,
-            senderId: bankId,
-            content: loanOffer.message,
-            type: 'loan-offer',
-            loanDetails: loanOffer,
-            timestamp: new Date().toISOString(),
-            read: false,
-          }] : [],
-          createdAt: new Date().toISOString(),
-          lastMessage: loanOffer ? loanOffer.message : null,
-          unreadCount: loanOffer ? 1 : 0,
-        };
-        
-        set({ 
-          conversations: [...conversations, newConversation],
-          unreadCount: get().unreadCount + (loanOffer ? 1 : 0),
-        });
-        
-        return newConversation;
-      },
-
-      // Bank initiates conversation with shop
-      bankInitiateConversationWithShop: (bankId, bankName, shopId, shopName, message = null) => {
-        const conversations = get().conversations;
-        
-        const existing = conversations.find(
-          c => c.participants.includes(bankId) && c.participants.includes(shopId) && c.type === 'bank-shop'
-        );
-        
-        if (existing) {
-          if (message) {
-            get().sendMessage(existing.id, bankId, message, 'text');
-          }
-          return existing;
-        }
-        
-        const newConversation = {
-          id: `conv_${Date.now()}`,
-          type: 'bank-shop',
-          participants: [bankId, shopId],
-          participantDetails: {
-            [bankId]: { type: 'bank', name: bankName, avatar: null },
-            [shopId]: { type: 'shop', name: shopName, avatar: null },
-          },
-          messages: message ? [{
-            id: `msg_${Date.now()}`,
-            senderId: bankId,
-            content: message,
-            type: 'text',
-            timestamp: new Date().toISOString(),
-            read: false,
-          }] : [],
-          createdAt: new Date().toISOString(),
-          lastMessage: message || null,
-          unreadCount: message ? 1 : 0,
-        };
-        
-        set({ 
-          conversations: [...conversations, newConversation],
-          unreadCount: get().unreadCount + (message ? 1 : 0),
-        });
-        
-        return newConversation;
-      },
-
-      // Shop initiates conversation with customer (open existing or create new)
-      shopInitiateConversation: (shopId, shopName, customerId, customerName) => {
-        const conversations = get().conversations;
-        
-        // Check if conversation already exists
-        const existing = conversations.find(
-          c => c.participants.includes(shopId) && c.participants.includes(customerId) && c.type === 'user-shop'
-        );
-        
-        if (existing) {
-          set({ activeConversation: existing, isChatOpen: true });
-          return existing;
-        }
-        
-        // Create new conversation
-        const newConversation = {
-          id: `conv_${Date.now()}`,
-          type: 'user-shop',
-          participants: [shopId, customerId],
-          participantDetails: {
-            [shopId]: { type: 'shop', name: shopName, avatar: null },
-            [customerId]: { type: 'user', name: customerName, avatar: null },
-          },
-          messages: [],
-          createdAt: new Date().toISOString(),
-          lastMessage: null,
-          unreadCount: 0,
-        };
-        
-        set({ 
-          conversations: [...conversations, newConversation],
-          activeConversation: newConversation,
-          isChatOpen: true,
-        });
-        
-        return newConversation;
-      },
-
-      // Shop sends message to its customer
-      shopMessageCustomer: (shopId, shopName, customerId, customerName, message) => {
-        const conversations = get().conversations;
-        
-        const existing = conversations.find(
-          c => c.participants.includes(shopId) && c.participants.includes(customerId) && c.type === 'user-shop'
-        );
-        
-        if (existing) {
-          get().sendMessage(existing.id, shopId, message, 'text');
-          return existing;
-        }
-        
-        // Create new conversation
-        const newConversation = {
-          id: `conv_${Date.now()}`,
-          type: 'user-shop',
-          participants: [shopId, customerId],
-          participantDetails: {
-            [shopId]: { type: 'shop', name: shopName, avatar: null },
-            [customerId]: { type: 'user', name: customerName, avatar: null },
-          },
-          messages: [{
-            id: `msg_${Date.now()}`,
-            senderId: shopId,
-            content: message,
-            type: 'text',
-            timestamp: new Date().toISOString(),
-            read: false,
-          }],
-          createdAt: new Date().toISOString(),
-          lastMessage: message,
-          unreadCount: 1,
-        };
-        
-        set({ 
-          conversations: [...conversations, newConversation],
-          unreadCount: get().unreadCount + 1,
-        });
-        
-        return newConversation;
-      },
-
-      // Send message in a conversation
-      sendMessage: (conversationId, senderId, content, type = 'text', extraData = null) => {
-        const conversations = get().conversations.map(conv => {
-          if (conv.id === conversationId) {
-            const newMessage = {
-              id: `msg_${Date.now()}`,
-              senderId,
-              content,
-              type,
-              ...(extraData && { loanDetails: extraData }),
-              timestamp: new Date().toISOString(),
-              read: false,
-            };
-            return {
-              ...conv,
-              messages: [...conv.messages, newMessage],
-              lastMessage: content,
-              lastMessageTime: new Date().toISOString(),
-            };
-          }
-          return conv;
-        });
-        
-        set({ conversations });
-        
-        // Update active conversation if it's the one being modified
-        const active = get().activeConversation;
-        if (active && active.id === conversationId) {
-          set({ activeConversation: conversations.find(c => c.id === conversationId) });
-        }
-      },
-
-      // Mark conversation as read
-      markAsRead: (conversationId) => {
-        const conversations = get().conversations.map(conv => {
-          if (conv.id === conversationId) {
-            const unreadMessages = conv.messages.filter(m => !m.read).length;
-            return {
-              ...conv,
-              messages: conv.messages.map(m => ({ ...m, read: true })),
-              unreadCount: 0,
-            };
-          }
-          return conv;
-        });
-        
-        // Recalculate total unread count
-        const totalUnread = conversations.reduce((acc, conv) => acc + conv.unreadCount, 0);
-        
-        set({ conversations, unreadCount: totalUnread });
-      },
-
-      // Get conversations for a specific user/shop/bank
-      getConversationsFor: (entityId) => {
-        return get().conversations.filter(c => c.participants.includes(entityId));
-      },
-
-      // Get unread count for entity
-      getUnreadCountFor: (entityId) => {
-        return get().conversations
-          .filter(c => c.participants.includes(entityId))
-          .reduce((acc, conv) => acc + conv.unreadCount, 0);
-      },
-
-      // Initialize with demo data
-      initDemoData: () => {
-        const demoConversations = [
-          {
-            id: 'conv_demo_001',
-            type: 'user-shop',
-            participants: ['user_001', 'shop_001'],
-            participantDetails: {
-              'user_001': { type: 'user', name: 'Rahim Uddin', avatar: null },
-              'shop_001': { type: 'shop', name: 'Karim Grocery', avatar: null },
+            conversations: data?.data?.conversations || [],
+            totalUnread: data?.data?.total_unread || 0,
+            pagination: data?.data?.pagination || {
+                page: 1,
+                totalPages: 1,
+                total: 0,
             },
-            messages: [
-              {
-                id: 'msg_demo_001',
-                senderId: 'user_001',
-                content: 'আসসালামু আলাইকুম, আমার এই মাসের বাকি কত?',
-                type: 'text',
-                timestamp: '2024-12-20T10:30:00Z',
-                read: true,
-              },
-              {
-                id: 'msg_demo_002',
-                senderId: 'shop_001',
-                content: 'ওয়ালাইকুম আসসালাম। আপনার বাকি ৳1,500 আছে।',
-                type: 'text',
-                timestamp: '2024-12-20T10:32:00Z',
-                read: true,
-              },
-              {
-                id: 'msg_demo_003',
-                senderId: 'user_001',
-                content: 'ধন্যবাদ, আমি শনিবার পরিশোধ করব।',
-                type: 'text',
-                timestamp: '2024-12-20T10:35:00Z',
-                read: true,
-              },
-            ],
-            createdAt: '2024-12-20T10:30:00Z',
-            lastMessage: 'ধন্যবাদ, আমি শনিবার পরিশোধ করব।',
-            lastMessageTime: '2024-12-20T10:35:00Z',
-            unreadCount: 0,
-          },
-          {
-            id: 'conv_demo_002',
-            type: 'bank-user',
-            participants: ['bank_002', 'user_001'],
-            participantDetails: {
-              'bank_002': { type: 'bank', name: 'BRAC Bank', avatar: null },
-              'user_001': { type: 'user', name: 'Rahim Uddin', avatar: null },
-            },
-            messages: [
-              {
-                id: 'msg_demo_004',
-                senderId: 'bank_002',
-                content: '🎉 Congratulations! Based on your excellent credit score (720), you are eligible for a special personal loan offer!',
-                type: 'loan-offer',
-                loanDetails: {
-                  amount: 50000,
-                  interestRate: 12,
-                  tenure: 12,
-                  monthlyEMI: 4440,
-                  message: '🎉 Congratulations! Based on your excellent credit score (720), you are eligible for a special personal loan offer!',
-                },
-                timestamp: '2024-12-22T14:00:00Z',
-                read: false,
-              },
-            ],
-            createdAt: '2024-12-22T14:00:00Z',
-            lastMessage: '🎉 Congratulations! Based on your excellent credit score...',
-            lastMessageTime: '2024-12-22T14:00:00Z',
-            unreadCount: 1,
-          },
-        ];
-        
-        set({ conversations: demoConversations, unreadCount: 1 });
-      },
-    }),
-    {
-      name: 'chat-storage',
-      partialize: (state) => ({ 
-        conversations: state.conversations,
-        unreadCount: state.unreadCount,
-      }),
-    }
-  )
-);
+            loading: false,
+        });
+    },
+
+    /**
+     * Start or get conversation with a target
+     * @param {string} targetType - USER | SHOP | BANK | ADMIN
+     * @param {string} targetId - UUID
+     * @returns {object|null} conversation
+     */
+    startConversation: async (targetType, targetId) => {
+        set({ loading: true, error: null });
+        const { data, error } = await api.post("/chat/conversations", {
+            target_type: targetType,
+            target_id: targetId,
+        });
+
+        if (error) {
+            set({ loading: false, error });
+            return null;
+        }
+
+        const conv = data?.data;
+        if (conv) {
+            // Refresh conversations list
+            await get().fetchConversations();
+
+            // Set as active
+            const activeConv = {
+                id: conv.conversation_id,
+                participant: conv.participant,
+            };
+            set({ activeConversation: activeConv, loading: false });
+
+            // Fetch messages
+            await get().fetchMessages(conv.conversation_id);
+            return activeConv;
+        }
+
+        set({ loading: false });
+        return null;
+    },
+
+    /**
+     * Fetch messages for a conversation
+     */
+    fetchMessages: async (conversationId, page = 1) => {
+        set({ messagesLoading: true });
+        const { data, error } = await api.get(
+            `/chat/conversations/${conversationId}/messages?page=${page}&limit=50`,
+        );
+
+        if (error) {
+            set({ messagesLoading: false, error });
+            return;
+        }
+
+        const msgs = data?.data?.messages || [];
+        const pagination = data?.data?.pagination || {
+            page: 1,
+            totalPages: 1,
+            total: 0,
+        };
+
+        if (page === 1) {
+            set({
+                messages: msgs,
+                msgPagination: pagination,
+                messagesLoading: false,
+            });
+        } else {
+            // Prepend older messages
+            set({
+                messages: [...msgs, ...get().messages],
+                msgPagination: pagination,
+                messagesLoading: false,
+            });
+        }
+
+        // Update unread count for this conversation in the list
+        set({
+            conversations: get().conversations.map((c) =>
+                c.id === conversationId ? { ...c, unread_count: 0 } : c,
+            ),
+            totalUnread: Math.max(
+                0,
+                get().totalUnread -
+                    (get().conversations.find((c) => c.id === conversationId)
+                        ?.unread_count || 0),
+            ),
+        });
+    },
+
+    /**
+     * Send a message
+     */
+    sendMessage: async (conversationId, content, type = "TEXT") => {
+        const { data, error } = await api.post(
+            `/chat/conversations/${conversationId}/messages`,
+            { content, type },
+        );
+
+        if (error) {
+            set({ error });
+            return null;
+        }
+
+        const msg = data?.data;
+        if (msg) {
+            // Add to messages
+            set({ messages: [...get().messages, msg] });
+
+            // Update conversation in list
+            set({
+                conversations: get().conversations.map((c) =>
+                    c.id === conversationId
+                        ? {
+                              ...c,
+                              last_message: msg.message_content,
+                              last_message_type: msg.message_type,
+                              last_message_at: msg.created_at,
+                          }
+                        : c,
+                ),
+            });
+        }
+
+        return msg;
+    },
+
+    /**
+     * Send typing indicator
+     */
+    sendTyping: (conversationId, isTyping) => {
+        api.post(`/chat/conversations/${conversationId}/typing`, {
+            is_typing: isTyping,
+        });
+    },
+
+    /**
+     * Set active conversation and load its messages
+     */
+    setActiveConversation: async (conversation) => {
+        if (!conversation) {
+            set({ activeConversation: null, messages: [] });
+            return;
+        }
+
+        set({ activeConversation: conversation });
+        await get().fetchMessages(conversation.id);
+    },
+
+    /**
+     * Load older messages (pagination)
+     */
+    loadMoreMessages: async () => {
+        const { activeConversation, msgPagination } = get();
+        if (
+            !activeConversation ||
+            msgPagination.page >= msgPagination.totalPages
+        )
+            return;
+        await get().fetchMessages(
+            activeConversation.id,
+            msgPagination.page + 1,
+        );
+    },
+
+    // ──────── UI Actions ────────
+
+    openChat: () => set({ isChatOpen: true }),
+    closeChat: () =>
+        set({ isChatOpen: false, activeConversation: null, messages: [] }),
+
+    clearError: () => set({ error: null }),
+}));
