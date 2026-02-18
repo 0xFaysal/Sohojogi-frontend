@@ -1,7 +1,7 @@
 "use client";
 
-import {Suspense, useState, useRef, useEffect} from "react";
-import {useSearchParams, useRouter} from "next/navigation";
+import { useState, useRef, useEffect, Suspense } from "react";
+import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import gsap from "gsap";
 import {useGSAP} from "@gsap/react";
