@@ -116,16 +116,6 @@ export function UserDetailsTab({ user, getTierColor }) {
 
     return (
         <div className="space-y-6 max-w-4xl">
-            {/* Header */}
-            <div className="dash-element">
-                <h1 className="text-2xl font-bold mb-2" style={{ fontFamily: "var(--font-logo)" }}>
-                    Account Details
-                </h1>
-                <p className="text-text-secondary">
-                    Your complete account information. For security reasons, this information cannot be edited directly.
-                </p>
-            </div>
-
             {/* Profile Card */}
             <div className="dash-element p-6 bg-surface rounded-2xl border border-border">
                 <div className="flex flex-col md:flex-row md:items-start gap-6">

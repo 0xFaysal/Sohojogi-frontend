@@ -3,17 +3,6 @@
 export function UserTransactionsTab({ userTransactions, getStatusColor }) {
     return (
         <div className="space-y-6">
-            <div className="dash-element flex items-center justify-between">
-                <h1 className="text-2xl font-bold" style={{ fontFamily: "var(--font-logo)" }}>
-                    Transactions
-                </h1>
-                <select className="px-4 py-2 bg-surface border border-border rounded-xl text-sm">
-                    <option>All Time</option>
-                    <option>This Month</option>
-                    <option>Last 7 Days</option>
-                </select>
-            </div>
-
             {/* Transaction List */}
             <div className="dash-element bg-surface rounded-2xl border border-border overflow-hidden">
                 <div className="hidden md:grid grid-cols-5 gap-4 p-4 bg-surface-alt text-sm font-medium text-text-secondary">
