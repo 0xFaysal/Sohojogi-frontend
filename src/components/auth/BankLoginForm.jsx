@@ -82,7 +82,9 @@ export default function BankLoginForm() {
                             responseData.email || formData.email,
                         ) +
                         "&user_id=" +
-                        encodeURIComponent(responseData.bank_id || responseData.agent_id || "") +
+                        encodeURIComponent(
+                            responseData.bank_id || responseData.agent_id || "",
+                        ) +
                         "&role=bank",
                 );
             } else {
