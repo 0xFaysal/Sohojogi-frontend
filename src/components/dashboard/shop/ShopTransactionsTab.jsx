@@ -19,18 +19,28 @@ export function ShopTransactionsTab({getStatusColor}) {
             const result = await fetchSales({
                 page: 1,
                 limit: 20,
-                ...(statusFilter !== "all" ? {sale_status: statusFilter.toUpperCase()} : {}),
-                ...(paymentFilter !== "all" ? {payment_status: paymentFilter.toUpperCase()} : {}),
+                ...(statusFilter !== "all"
+                    ? {sale_status: statusFilter.toUpperCase()}
+                    : {}),
+                ...(paymentFilter !== "all"
+                    ? {payment_status: paymentFilter.toUpperCase()}
+                    : {}),
             });
             if (!cancelled && result) {
                 setSales(result.sales || []);
-                setTotal(result.pagination?.total_items || result.pagination?.total || 0);
+                setTotal(
+                    result.pagination?.total_items ||
+                        result.pagination?.total ||
+                        0,
+                );
                 setPage(1);
                 setLoading(false);
             }
         };
         load();
-        return () => { cancelled = true; };
+        return () => {
+            cancelled = true;
+        };
     }, [statusFilter, paymentFilter, fetchSales]);
 
     const handlePageChange = async (newPage) => {
@@ -39,31 +49,45 @@ export function ShopTransactionsTab({getStatusColor}) {
         const result = await fetchSales({
             page: newPage,
             limit: 20,
-            ...(statusFilter !== "all" ? {sale_status: statusFilter.toUpperCase()} : {}),
-            ...(paymentFilter !== "all" ? {payment_status: paymentFilter.toUpperCase()} : {}),
+            ...(statusFilter !== "all"
+                ? {sale_status: statusFilter.toUpperCase()}
+                : {}),
+            ...(paymentFilter !== "all"
+                ? {payment_status: paymentFilter.toUpperCase()}
+                : {}),
         });
         if (result) {
             setSales(result.sales || []);
-            setTotal(result.pagination?.total_items || result.pagination?.total || 0);
+            setTotal(
+                result.pagination?.total_items || result.pagination?.total || 0,
+            );
         }
         setLoading(false);
     };
 
     const getPaymentStatusColor = (status) => {
         switch (status) {
-            case "PAID": return "bg-green-500/20 text-green-400";
-            case "PARTIAL": return "bg-yellow-500/20 text-yellow-400";
-            case "PENDING": return "bg-orange-500/20 text-orange-400";
-            default: return "bg-gray-500/20 text-gray-400";
+            case "PAID":
+                return "bg-green-500/20 text-green-400";
+            case "PARTIAL":
+                return "bg-yellow-500/20 text-yellow-400";
+            case "PENDING":
+                return "bg-orange-500/20 text-orange-400";
+            default:
+                return "bg-gray-500/20 text-gray-400";
         }
     };
 
     const getSaleStatusColor = (status) => {
         switch (status) {
-            case "COMPLETED": return "bg-green-500/20 text-green-400";
-            case "VOIDED": return "bg-red-500/20 text-red-400";
-            case "REFUNDED": return "bg-blue-500/20 text-blue-400";
-            default: return "bg-gray-500/20 text-gray-400";
+            case "COMPLETED":
+                return "bg-green-500/20 text-green-400";
+            case "VOIDED":
+                return "bg-red-500/20 text-red-400";
+            case "REFUNDED":
+                return "bg-blue-500/20 text-blue-400";
+            default:
+                return "bg-gray-500/20 text-gray-400";
         }
     };
 
@@ -72,7 +96,9 @@ export function ShopTransactionsTab({getStatusColor}) {
             {/* Filters */}
             <div className='flex flex-wrap gap-3'>
                 <div className='flex gap-2'>
-                    <span className='text-text-secondary text-sm self-center mr-1'>Sale:</span>
+                    <span className='text-text-secondary text-sm self-center mr-1'>
+                        Sale:
+                    </span>
                     {["all", "completed", "voided", "refunded"].map((s) => (
                         <button
                             key={s}
@@ -88,7 +114,9 @@ export function ShopTransactionsTab({getStatusColor}) {
                     ))}
                 </div>
                 <div className='flex gap-2'>
-                    <span className='text-text-secondary text-sm self-center mr-1'>Payment:</span>
+                    <span className='text-text-secondary text-sm self-center mr-1'>
+                        Payment:
+                    </span>
                     {["all", "paid", "partial", "pending"].map((m) => (
                         <button
                             key={m}
@@ -128,8 +156,12 @@ export function ShopTransactionsTab({getStatusColor}) {
                         <table className='w-full'>
                             <thead>
                                 <tr className='text-left text-text-secondary text-sm bg-surface-light'>
-                                    <th className='p-4 font-medium'>Sale Code</th>
-                                    <th className='p-4 font-medium'>Customer</th>
+                                    <th className='p-4 font-medium'>
+                                        Sale Code
+                                    </th>
+                                    <th className='p-4 font-medium'>
+                                        Customer
+                                    </th>
                                     <th className='p-4 font-medium'>Items</th>
                                     <th className='p-4 font-medium'>Amount</th>
                                     <th className='p-4 font-medium'>Payment</th>
@@ -149,17 +181,24 @@ export function ShopTransactionsTab({getStatusColor}) {
                                         <td className='p-4'>
                                             <div className='flex items-center gap-2'>
                                                 <div className='w-8 h-8 rounded-full bg-linear-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white text-xs font-bold'>
-                                                    {(sale.customer?.name || "W")
+                                                    {(
+                                                        sale.customer?.name ||
+                                                        "W"
+                                                    )
                                                         .charAt(0)
                                                         .toUpperCase()}
                                                 </div>
                                                 <div>
                                                     <span className='text-sm'>
-                                                        {sale.customer?.name || "Walk-in"}
+                                                        {sale.customer?.name ||
+                                                            "Walk-in"}
                                                     </span>
                                                     {sale.customer?.phone && (
                                                         <p className='text-text-secondary text-xs'>
-                                                            {sale.customer.phone}
+                                                            {
+                                                                sale.customer
+                                                                    .phone
+                                                            }
                                                         </p>
                                                     )}
                                                 </div>
@@ -170,33 +209,48 @@ export function ShopTransactionsTab({getStatusColor}) {
                                         </td>
                                         <td className='p-4'>
                                             <p className='font-medium text-green-400'>
-                                                ৳{parseFloat(sale.total_amount || 0).toLocaleString()}
+                                                ৳
+                                                {parseFloat(
+                                                    sale.total_amount || 0,
+                                                ).toLocaleString()}
                                             </p>
                                             {sale.discount_amount > 0 && (
                                                 <p className='text-text-secondary text-xs'>
-                                                    -৳{parseFloat(sale.discount_amount).toLocaleString()} disc.
+                                                    -৳
+                                                    {parseFloat(
+                                                        sale.discount_amount,
+                                                    ).toLocaleString()}{" "}
+                                                    disc.
                                                 </p>
                                             )}
                                         </td>
                                         <td className='p-4'>
-                                            <span className={`px-2 py-1 rounded-lg text-xs font-medium ${getPaymentStatusColor(sale.payment_status)}`}>
+                                            <span
+                                                className={`px-2 py-1 rounded-lg text-xs font-medium ${getPaymentStatusColor(sale.payment_status)}`}
+                                            >
                                                 {sale.payment_status}
                                             </span>
                                         </td>
                                         <td className='p-4'>
-                                            <span className={`px-2 py-1 rounded-lg text-xs font-medium ${getSaleStatusColor(sale.sale_status)}`}>
+                                            <span
+                                                className={`px-2 py-1 rounded-lg text-xs font-medium ${getSaleStatusColor(sale.sale_status)}`}
+                                            >
                                                 {sale.sale_status}
                                             </span>
                                         </td>
                                         <td className='p-4 text-text-secondary text-sm'>
-                                            {new Date(sale.created_at).toLocaleDateString("en-GB", {
+                                            {new Date(
+                                                sale.created_at,
+                                            ).toLocaleDateString("en-GB", {
                                                 day: "2-digit",
                                                 month: "short",
                                                 year: "numeric",
                                             })}
                                             <br />
                                             <span className='text-xs'>
-                                                {new Date(sale.created_at).toLocaleTimeString("en-GB", {
+                                                {new Date(
+                                                    sale.created_at,
+                                                ).toLocaleTimeString("en-GB", {
                                                     hour: "2-digit",
                                                     minute: "2-digit",
                                                 })}
