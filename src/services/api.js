@@ -84,10 +84,24 @@ class ApiService {
                 const refreshToken = getCookie("refresh_token");
                 const role = getCookie("user_role");
 
-                if (!refreshToken || !role) return false;
+                if (!refreshToken || !role) {
+                    console.warn("[API] Refresh skipped: missing", {
+                        hasRefreshToken: !!refreshToken,
+                        role,
+                    });
+                    return false;
+                }
 
                 const refreshEndpoint = REFRESH_ENDPOINTS[role];
-                if (!refreshEndpoint) return false;
+                if (!refreshEndpoint) {
+                    console.warn("[API] No refresh endpoint for role:", role);
+                    return false;
+                }
+
+                console.log(
+                    "[API] Refreshing access token via",
+                    refreshEndpoint,
+                );
 
                 const res = await fetch(`${this.baseURL}${refreshEndpoint}`, {
                     method: "POST",
@@ -96,18 +110,26 @@ class ApiService {
                     body: JSON.stringify({refresh_token: refreshToken}),
                 });
 
-                if (!res.ok) return false;
+                if (!res.ok) {
+                    console.warn("[API] Refresh failed:", res.status);
+                    return false;
+                }
 
                 const json = await res.json();
                 const newAccessToken =
                     json?.data?.access_token || json?.access_token;
 
-                if (!newAccessToken) return false;
+                if (!newAccessToken) {
+                    console.warn("[API] Refresh response missing access_token");
+                    return false;
+                }
 
                 // Persist new access token cookie (15 min)
                 setAuthTokenCookie(newAccessToken);
+                console.log("[API] Access token refreshed successfully");
                 return true;
-            } catch {
+            } catch (err) {
+                console.error("[API] Refresh error:", err);
                 return false;
             }
         })();

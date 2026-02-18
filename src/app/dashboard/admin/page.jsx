@@ -1,11 +1,11 @@
 "use client";
 
-import { useState, useRef } from "react";
-import { useRouter } from "next/navigation";
-import { useGSAP } from "@gsap/react";
+import {useState, useRef} from "react";
+import {useRouter} from "next/navigation";
+import {useGSAP} from "@gsap/react";
 import gsap from "gsap";
 import dummyData from "@/data/dummyData.json";
-import { BellIcon, NotificationModal } from "@/components/dashboard/shared";
+import {BellIcon, NotificationModal} from "@/components/dashboard/shared";
 import {
     AdminSidebar,
     AdminMobileHeader,
@@ -13,6 +13,7 @@ import {
     AdminOverviewTab,
     AdminUsersTab,
     AdminShopsTab,
+    AdminBanksTab,
     AdminTransactionsTab,
     AdminVerificationTab,
     AdminReportsTab,
@@ -175,8 +176,8 @@ export default function AdminDashboard() {
             <AdminSidebar activeTab={activeTab} setActiveTab={setActiveTab} />
 
             {/* Mobile Header */}
-            <AdminMobileHeader 
-                pendingVerifications={pendingVerifications} 
+            <AdminMobileHeader
+                pendingVerifications={pendingVerifications}
                 activeTab={activeTab}
                 setActiveTab={setActiveTab}
                 onNotificationClick={() => setShowNotifications(true)}
@@ -198,6 +199,7 @@ export default function AdminDashboard() {
                             {activeTab === "overview" && "Admin Dashboard"}
                             {activeTab === "users" && "User Management"}
                             {activeTab === "shops" && "Shop Management"}
+                            {activeTab === "bank" && "Bank Management"}
                             {activeTab === "transactions" && "All Transactions"}
                             {activeTab === "verification" &&
                                 "Verification Queue"}
@@ -211,6 +213,8 @@ export default function AdminDashboard() {
                                 "Manage registered users and their credit profiles."}
                             {activeTab === "shops" &&
                                 "Monitor and manage partner shops."}
+                            {activeTab === "bank" &&
+                                "Manage the platform bank account."}
                             {activeTab === "transactions" &&
                                 "View all platform transactions."}
                             {activeTab === "verification" &&
@@ -221,10 +225,10 @@ export default function AdminDashboard() {
                                 "Configure platform settings."}
                         </p>
                     </div>
-                    <div className="hidden lg:flex items-center gap-4">
-                        <button 
+                    <div className='hidden lg:flex items-center gap-4'>
+                        <button
                             onClick={() => setShowNotifications(true)}
-                            className="relative p-2 rounded-xl bg-surface-light hover:bg-white/10 transition-colors"
+                            className='relative p-2 rounded-xl bg-surface-light hover:bg-white/10 transition-colors'
                         >
                             <BellIcon />
                             <span className='absolute -top-1 -right-1 w-5 h-5 bg-red-500 rounded-full text-xs flex items-center justify-center'>
@@ -266,6 +270,8 @@ export default function AdminDashboard() {
 
                 {activeTab === "shops" && <AdminShopsTab />}
 
+                {activeTab === "bank" && <AdminBanksTab />}
+
                 {activeTab === "transactions" && (
                     <AdminTransactionsTab
                         filteredTransactions={filteredTransactions}
@@ -282,7 +288,11 @@ export default function AdminDashboard() {
                 {activeTab === "settings" && <AdminSettingsTab />}
             </main>
 
-            <NotificationModal showModal={showNotifications} setShowModal={setShowNotifications} userType="admin" />
+            <NotificationModal
+                showModal={showNotifications}
+                setShowModal={setShowNotifications}
+                userType='admin'
+            />
         </div>
     );
 }

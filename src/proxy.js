@@ -49,12 +49,13 @@ export default function proxy(request) {
 
     // Get auth token from cookies
     const token = request.cookies.get("auth_token")?.value;
+    const refreshToken = request.cookies.get("refresh_token")?.value;
     const userRole = request.cookies.get("user_role")?.value;
 
     // Debug log - only in development
     if (process.env.NODE_ENV === "development") {
         console.log(
-            `[Proxy] Path: ${pathname}, Token: ${token ? "Present" : "Missing"}, Role: ${userRole || "none"}`,
+            `[Proxy] Path: ${pathname}, Token: ${token ? "Present" : "Missing"}, Refresh: ${refreshToken ? "Present" : "Missing"}, Role: ${userRole || "none"}`,
         );
     }
 
@@ -66,9 +67,12 @@ export default function proxy(request) {
     // Check if route is auth route
     const isAuthRoute = authRoutes.some((route) => pathname.startsWith(route));
 
-    // Redirect to login if accessing protected route without token
-    if (isProtectedRoute && !token) {
-        console.log("[Proxy] Redirecting to login - no token found");
+    // Redirect to login if accessing protected route without any token
+    // If refresh_token exists, allow through — the server layout will handle token refresh
+    if (isProtectedRoute && !token && !refreshToken) {
+        console.log(
+            "[Proxy] Redirecting to login - no token or refresh token found",
+        );
         const loginUrl = new URL("/auth/login", request.url);
         loginUrl.searchParams.set("role", pathname.split("/")[2] || "user");
         loginUrl.searchParams.set("callbackUrl", pathname);
@@ -76,7 +80,7 @@ export default function proxy(request) {
     }
 
     // SECURITY: Role-based access control for dashboard routes
-    if (isProtectedRoute && token && userRole) {
+    if (isProtectedRoute && (token || refreshToken) && userRole) {
         const userDashboardBase = `/dashboard/${userRole}`;
 
         // Check if user is trying to access a dashboard they don't have permission for

@@ -141,6 +141,12 @@ function OTPVerificationForm() {
                     shop_id: userId,
                     purpose: type === "login" ? "LOGIN" : "REGISTRATION",
                 };
+            } else if (role === "bank") {
+                resendEndpoint = "/bank/resend-otp";
+                resendPayload = {
+                    bank_id: userId,
+                    purpose: "LOGIN",
+                };
             } else {
                 resendEndpoint = "/user/resend-otp";
                 resendPayload = {
@@ -196,6 +202,7 @@ function OTPVerificationForm() {
 
             const isShop = role === "shop";
             const isAdmin = role === "admin";
+            const isBank = role === "bank";
 
             let verifyEndpoint;
             let verifyPayload;
@@ -206,6 +213,13 @@ function OTPVerificationForm() {
                     identifier: userId,
                     otp: otpCode,
                     purpose: "2FA",
+                };
+            } else if (isBank) {
+                verifyEndpoint = "/bank/verify-otp";
+                verifyPayload = {
+                    identifier: userId,
+                    otp: otpCode,
+                    purpose: "LOGIN",
                 };
             } else if (isShop) {
                 verifyEndpoint = "/shop/verify-otp";
@@ -260,7 +274,8 @@ function OTPVerificationForm() {
                 responseData?.access_token &&
                 (responseData?.user ||
                     responseData?.shop ||
-                    responseData?.admin)
+                    responseData?.admin ||
+                    responseData?.bank)
             ) {
                 // Registration or Login OTP verify — save credentials & redirect to dashboard
                 // Normalize: shop response has `shop` key instead of `user`
@@ -270,6 +285,10 @@ function OTPVerificationForm() {
                 // Normalize: admin response has `admin` key instead of `user`
                 if (responseData.admin && !responseData.user) {
                     responseData.user = responseData.admin;
+                }
+                // Normalize: bank response has `bank` key instead of `user`
+                if (responseData.bank && !responseData.user) {
+                    responseData.user = responseData.bank;
                 }
                 const isRemember = responseData.remember_me ?? rememberMe;
                 setAuthFromVerification(responseData, role, isRemember);
