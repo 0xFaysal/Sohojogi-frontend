@@ -3,16 +3,6 @@
 export function UserOverviewTab({ user, getCreditScoreColor }) {
     return (
         <div className="space-y-6">
-            {/* Welcome */}
-            <div className="dash-element">
-                <h1 className="text-2xl lg:text-3xl font-bold mb-2" style={{ fontFamily: "var(--font-logo)" }}>
-                    Welcome back, {user.firstName}! 👋
-                </h1>
-                <p className="text-text-secondary">
-                    Here&apos;s your financial overview for today.
-                </p>
-            </div>
-
             {/* Stats Grid */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 {/* Credit Score */}

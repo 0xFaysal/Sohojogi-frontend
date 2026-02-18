@@ -122,6 +122,7 @@ export default function UserDashboard() {
                             {activeTab === "transactions" && "My Transactions"}
                             {activeTab === "shops" && "Trusted Shops"}
                             {activeTab === "settings" && "Account Settings"}
+                            {activeTab === "profile" && "Account Details"}
                         </h1>
                         <p className='text-text-secondary'>
                             {activeTab === "overview" &&
@@ -132,6 +133,8 @@ export default function UserDashboard() {
                                 "Shops you've purchased from on credit."}
                             {activeTab === "settings" &&
                                 "Manage your account preferences."}
+                            {activeTab === "profile" &&
+                                "Your complete account information."}
                         </p>
                     </div>
                     <div className='hidden lg:flex items-center gap-4'>

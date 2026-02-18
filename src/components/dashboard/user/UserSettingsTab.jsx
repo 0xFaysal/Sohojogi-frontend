@@ -103,15 +103,6 @@ export function UserSettingsTab({ user }) {
 
     return (
         <div className="space-y-6 max-w-2xl">
-            <div className="dash-element">
-                <h1 className="text-2xl font-bold mb-2" style={{ fontFamily: "var(--font-logo)" }}>
-                    Settings
-                </h1>
-                <p className="text-text-secondary">
-                    Manage your security settings and preferences.
-                </p>
-            </div>
-
             {/* Security Section */}
             <div className="dash-element p-6 bg-surface rounded-2xl border border-border">
                 <h3 className="font-semibold mb-4 flex items-center gap-2">
