@@ -79,7 +79,18 @@ export const useAuthStore = create(
 
             logout: async () => {
                 try {
-                    await api.post("/user/logout");
+                    const role = get().user?.role || "user";
+                    const logoutEndpoints = {
+                        user: "/user/logout",
+                        shop: "/shop/logout",
+                        bank: "/bank/logout",
+                        admin: "/admin/logout",
+                        SUPER_ADMIN: "/admin/logout",
+                        ADMIN: "/admin/logout",
+                        MODERATOR: "/admin/logout",
+                    };
+                    const endpoint = logoutEndpoints[role] || "/user/logout";
+                    await api.post(endpoint);
                 } catch (e) {
                     // Continue with local logout even if API fails
                 }

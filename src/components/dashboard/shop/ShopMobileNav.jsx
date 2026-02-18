@@ -11,6 +11,8 @@ import {
     CloseIcon,
     LogoutIcon,
     TransactionsIcon,
+    ProductsIcon,
+    ReportsIcon,
 } from "@/components/dashboard/shared";
 import {LogoutModal} from "@/components/dashboard/shared";
 
@@ -30,8 +32,10 @@ export function ShopMobileHeader({
         {id: "overview", label: "Dashboard", icon: DashboardIcon},
         {id: "pos", label: "POS System", icon: POSIcon},
         {id: "customers", label: "Customers", icon: CustomersIcon},
+        {id: "products", label: "Products", icon: ProductsIcon},
         {id: "transactions", label: "Transactions", icon: TransactionsIcon},
         {id: "baki", label: "Baki Management", icon: CustomersIcon},
+        {id: "reports", label: "Reports", icon: ReportsIcon},
         {id: "messages", label: "Messages", icon: MessagesIcon, isChat: true},
         {id: "settings", label: "Settings", icon: SettingsIcon},
     ];
@@ -49,7 +53,7 @@ export function ShopMobileHeader({
         <>
             <header className='lg:hidden fixed top-0 left-0 right-0 h-16 bg-surface border-b border-white/10 flex items-center justify-between px-4 z-50'>
                 <div className='flex items-center gap-3'>
-                    <div className='w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-xl'>
+                    <div className='w-10 h-10 rounded-xl bg-linear-to-br from-purple-500 to-pink-500 flex items-center justify-center text-xl'>
                         {getCategoryEmoji(shop.category)}
                     </div>
                     <span className='font-bold'>{shop.shopName}</span>
@@ -101,7 +105,7 @@ export function ShopMobileHeader({
 
                         {/* Shop Info */}
                         <div className='flex items-center gap-4'>
-                            <div className='w-14 h-14 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-2xl'>
+                            <div className='w-14 h-14 rounded-xl bg-linear-to-br from-purple-500 to-pink-500 flex items-center justify-center text-2xl'>
                                 {getCategoryEmoji(shop.category)}
                             </div>
                             <div>

@@ -11,6 +11,8 @@
   "dependencies": {
     "@gsap/react": "^2.1.2",
     "gsap": "^3.13.0",
+    "jsbarcode": "^3.12.3",
+    "jspdf": "^4.1.0",
     "leaflet": "^1.9.4",
     "next": "^16.0.7",
     "react": "19.2.0",

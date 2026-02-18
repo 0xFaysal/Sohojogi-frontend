@@ -6,4 +6,6 @@ export { ShopCustomersTab } from './ShopCustomersTab';
 export { ShopTransactionsTab } from './ShopTransactionsTab';
 export { ShopBakiTab } from './ShopBakiTab';
 export { ShopSettingsTab } from './ShopSettingsTab';
+export { ShopProductsTab } from './ShopProductsTab';
+export { ShopReportsTab } from './ShopReportsTab';
 export { NewBakiModal, AddItemModal } from './ShopModals';
