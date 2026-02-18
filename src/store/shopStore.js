@@ -351,7 +351,8 @@ export const useShopStore = create((set, get) => ({
             limit: params.limit || 20,
         };
         if (params.sale_status) queryObj.sale_status = params.sale_status;
-        if (params.payment_status) queryObj.payment_status = params.payment_status;
+        if (params.payment_status)
+            queryObj.payment_status = params.payment_status;
         const query = new URLSearchParams(queryObj).toString();
         const {data, error} = await api.get(`/shop/pos/sales?${query}`);
         if (error) return null;
