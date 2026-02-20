@@ -3,11 +3,11 @@
 import {useState, useRef} from "react";
 import {useGSAP} from "@gsap/react";
 import gsap from "gsap";
-import { useRouter } from "next/navigation";
+import {useRouter} from "next/navigation";
 import dummyData from "@/data/dummyData.json";
-import { FloatingChatButton } from "@/components/chat";
-import { useChatStore } from "@/store/chatStore";
-import { BellIcon, NotificationModal } from "@/components/dashboard/shared";
+import {FloatingChatButton} from "@/components/chat";
+import {BellIcon, NotificationModal} from "@/components/dashboard/shared";
+import useNotificationSocket from "@/hooks/useNotificationSocket";
 import {
     BankSidebar,
     BankMobileHeader,
@@ -18,7 +18,7 @@ import {
     BankReportsTab,
     BankSettingsTab,
     ApplicationDetailModal,
-    LoanOfferModal
+    LoanOfferModal,
 } from "@/components/dashboard/bank";
 
 export default function BankAgentDashboard() {
@@ -31,8 +31,8 @@ export default function BankAgentDashboard() {
     const [selectedUserForOffer, setSelectedUserForOffer] = useState(null);
     const containerRef = useRef(null);
 
-    // Chat store
-    const {bankInitiateConversation} = useChatStore();
+    // Real-time socket notifications
+    const {unreadCount} = useNotificationSocket("bank");
 
     // Get bank agent data
     const agent = dummyData.bankAgent;
@@ -41,21 +41,17 @@ export default function BankAgentDashboard() {
 
     // Handle sending loan offer to user
     const handleSendLoanOffer = (user, offerDetails) => {
-        const loanOffer = {
-            amount: offerDetails.amount || 50000,
-            interestRate: offerDetails.interestRate || 12,
-            tenure: offerDetails.tenure || 12,
-            monthlyEMI: Math.round((offerDetails.amount * (1 + offerDetails.interestRate / 100)) / offerDetails.tenure),
-            message: `Congratulations ${user.firstName}! Based on your excellent credit score (${user.creditScore}), you are eligible for a special personal loan offer from ${currentBank?.bankName || 'BRAC Bank'}!`,
-        };
-        bankInitiateConversation(agent.bankId, currentBank?.bankName || agent.bankName, user.id, `${user.firstName} ${user.lastName}`, loanOffer);
         setShowLoanOfferModal(false);
         setSelectedUserForOffer(null);
-        router.push(`/dashboard/bank/chat?user=${user.id}`);
+        router.push(
+            `/dashboard/bank/chat?target_type=USER&target_id=${user.id}`,
+        );
     };
 
     // Filter applications assigned to this agent
-    const myApplications = loanApplications.filter(app => agent.assignedApplications.includes(app.id));
+    const myApplications = loanApplications.filter((app) =>
+        agent.assignedApplications.includes(app.id),
+    );
 
     // Calculate stats
     const pendingApplications = myApplications.filter(
@@ -67,7 +63,11 @@ export default function BankAgentDashboard() {
 
     // Animation
     useGSAP(() => {
-        gsap.fromTo(".dashboard-card", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.1 });
+        gsap.fromTo(
+            ".dashboard-card",
+            {opacity: 0, y: 20},
+            {opacity: 1, y: 0, duration: 0.5, stagger: 0.1},
+        );
     }, [activeTab]);
 
     const getStatusColor = (status) => {
@@ -119,20 +119,31 @@ export default function BankAgentDashboard() {
     );
 
     return (
-        <div ref={containerRef} className="min-h-screen bg-background text-text">
-            <BankSidebar activeTab={activeTab} setActiveTab={setActiveTab} agent={agent} />
-            <BankMobileHeader 
-                agent={agent} 
-                pendingApplications={pendingApplications} 
+        <div
+            ref={containerRef}
+            className='min-h-screen bg-background text-text'
+        >
+            <BankSidebar
+                activeTab={activeTab}
+                setActiveTab={setActiveTab}
+                agent={agent}
+            />
+            <BankMobileHeader
+                agent={agent}
+                pendingApplications={pendingApplications}
                 activeTab={activeTab}
                 setActiveTab={setActiveTab}
                 onNotificationClick={() => setShowNotifications(true)}
                 router={router}
             />
-            <BankMobileTabBar activeTab={activeTab} setActiveTab={setActiveTab} router={router} />
+            <BankMobileTabBar
+                activeTab={activeTab}
+                setActiveTab={setActiveTab}
+                router={router}
+            />
 
-            <main className="lg:ml-64 pt-20 lg:pt-8 pb-20 lg:pb-8 px-4 lg:px-8">
-                <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-8">
+            <main className='lg:ml-64 pt-20 lg:pt-8 pb-20 lg:pb-8 px-4 lg:px-8'>
+                <div className='flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-8'>
                     <div>
                         <h1 className='text-2xl lg:text-3xl font-bold'>
                             {activeTab === "overview" && "Dashboard Overview"}
@@ -156,27 +167,79 @@ export default function BankAgentDashboard() {
                         </p>
                     </div>
                     <div className='hidden lg:flex items-center gap-4'>
-                        <button 
+                        <button
                             onClick={() => setShowNotifications(true)}
                             className='relative p-2 rounded-xl bg-surface-light hover:bg-white/10 transition-colors'
                         >
                             <BellIcon />
-                            <span className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 rounded-full text-xs flex items-center justify-center">{pendingApplications}</span>
+                            {unreadCount > 0 && (
+                                <span className='absolute -top-1 -right-1 w-5 h-5 bg-red-500 rounded-full text-xs flex items-center justify-center animate-pulse'>
+                                    {unreadCount > 99 ? "99+" : unreadCount}
+                                </span>
+                            )}
                         </button>
                     </div>
                 </div>
 
-                {activeTab === "overview" && <BankOverviewTab pendingApplications={pendingApplications} approvedApplications={approvedApplications} rejectedApplications={rejectedApplications} totalApplications={totalApplications} agent={agent} myApplications={myApplications} getStatusColor={getStatusColor} />}
-                {activeTab === "applications" && <BankApplicationsTab filteredApplications={filteredApplications} searchQuery={searchQuery} setSearchQuery={setSearchQuery} setSelectedApplication={setSelectedApplication} getStatusColor={getStatusColor} getTierColor={getTierColor} getCreditScoreColor={getCreditScoreColor} />}
-                {activeTab === "users" && <BankUsersTab filteredUsers={filteredUsers} searchQuery={searchQuery} setSearchQuery={setSearchQuery} setSelectedUserForOffer={setSelectedUserForOffer} setShowLoanOfferModal={setShowLoanOfferModal} getCreditScoreColor={getCreditScoreColor} getTierColor={getTierColor} />}
+                {activeTab === "overview" && (
+                    <BankOverviewTab
+                        pendingApplications={pendingApplications}
+                        approvedApplications={approvedApplications}
+                        rejectedApplications={rejectedApplications}
+                        totalApplications={totalApplications}
+                        agent={agent}
+                        myApplications={myApplications}
+                        getStatusColor={getStatusColor}
+                    />
+                )}
+                {activeTab === "applications" && (
+                    <BankApplicationsTab
+                        filteredApplications={filteredApplications}
+                        searchQuery={searchQuery}
+                        setSearchQuery={setSearchQuery}
+                        setSelectedApplication={setSelectedApplication}
+                        getStatusColor={getStatusColor}
+                        getTierColor={getTierColor}
+                        getCreditScoreColor={getCreditScoreColor}
+                    />
+                )}
+                {activeTab === "users" && (
+                    <BankUsersTab
+                        filteredUsers={filteredUsers}
+                        searchQuery={searchQuery}
+                        setSearchQuery={setSearchQuery}
+                        setSelectedUserForOffer={setSelectedUserForOffer}
+                        setShowLoanOfferModal={setShowLoanOfferModal}
+                        getCreditScoreColor={getCreditScoreColor}
+                        getTierColor={getTierColor}
+                    />
+                )}
                 {activeTab === "reports" && <BankReportsTab />}
                 {activeTab === "settings" && <BankSettingsTab agent={agent} />}
             </main>
 
-            <ApplicationDetailModal selectedApplication={selectedApplication} setSelectedApplication={setSelectedApplication} getCreditScoreColor={getCreditScoreColor} getTierColor={getTierColor} />
-            <LoanOfferModal showModal={showLoanOfferModal} selectedUserForOffer={selectedUserForOffer} setShowLoanOfferModal={setShowLoanOfferModal} setSelectedUserForOffer={setSelectedUserForOffer} handleSendLoanOffer={handleSendLoanOffer} getCreditScoreColor={getCreditScoreColor} getTierColor={getTierColor} />
-            <NotificationModal showModal={showNotifications} setShowModal={setShowNotifications} userType="bank" userData={agent} />
-            <FloatingChatButton currentUserId={agent.bankId} userType="bank" />
+            <ApplicationDetailModal
+                selectedApplication={selectedApplication}
+                setSelectedApplication={setSelectedApplication}
+                getCreditScoreColor={getCreditScoreColor}
+                getTierColor={getTierColor}
+            />
+            <LoanOfferModal
+                showModal={showLoanOfferModal}
+                selectedUserForOffer={selectedUserForOffer}
+                setShowLoanOfferModal={setShowLoanOfferModal}
+                setSelectedUserForOffer={setSelectedUserForOffer}
+                handleSendLoanOffer={handleSendLoanOffer}
+                getCreditScoreColor={getCreditScoreColor}
+                getTierColor={getTierColor}
+            />
+            <NotificationModal
+                showModal={showNotifications}
+                setShowModal={setShowNotifications}
+                userType='bank'
+                userData={agent}
+            />
+            <FloatingChatButton currentUserId={agent.bankId} userType='bank' />
         </div>
     );
 }

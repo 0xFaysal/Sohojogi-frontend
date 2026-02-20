@@ -1,65 +1,145 @@
 "use client";
 
-import { CloseIcon } from "@/components/dashboard/shared";
+import {useState, useEffect} from "react";
+import {CloseIcon} from "@/components/dashboard/shared";
+import {useShopStore} from "@/store/shopStore";
 
-export function NewBakiModal({ showModal, setShowModal, customers }) {
+export function NewBakiModal({showModal, setShowModal}) {
+    const {customers, fetchCustomers, createDue} = useShopStore();
+    const [form, setForm] = useState({
+        customer_id: "",
+        amount: "",
+        due_date: "",
+        description: "",
+        items: [],
+    });
+    const [submitting, setSubmitting] = useState(false);
+
+    useEffect(() => {
+        if (showModal && (!customers || customers.length === 0)) {
+            fetchCustomers({page: 1, limit: 100});
+        }
+    }, [showModal, customers, fetchCustomers]);
+
+    const handleSubmit = async () => {
+        if (!form.customer_id || !form.amount) return;
+        setSubmitting(true);
+        const result = await createDue({
+            user_id: form.customer_id,
+            amount: parseFloat(form.amount),
+            ...(form.due_date ? {due_date: form.due_date} : {}),
+            ...(form.description ? {description: form.description} : {}),
+        });
+        setSubmitting(false);
+        if (!result.error) {
+            setForm({
+                customer_id: "",
+                amount: "",
+                due_date: "",
+                description: "",
+                items: [],
+            });
+            setShowModal(false);
+        }
+    };
+
     if (!showModal) return null;
 
     return (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-100 p-4">
-            <div className="bg-surface rounded-2xl p-6 w-full max-w-md border border-white/10">
-                <div className="flex justify-between items-center mb-6">
-                    <h3 className="text-xl font-bold">Create New Baki</h3>
-                    <button 
+        <div className='fixed inset-0 bg-black/50 flex items-center justify-center z-100 p-4'>
+            <div className='bg-surface rounded-2xl p-6 w-full max-w-md border border-white/10'>
+                <div className='flex justify-between items-center mb-6'>
+                    <h3 className='text-xl font-bold'>Create New Baki</h3>
+                    <button
                         onClick={() => setShowModal(false)}
-                        className="text-text-secondary hover:text-text transition-colors"
+                        className='text-text-secondary hover:text-text transition-colors'
                     >
                         <CloseIcon />
                     </button>
                 </div>
-                <div className="space-y-4">
+                <div className='space-y-4'>
                     <div>
-                        <label className="text-text-secondary text-sm block mb-2">Customer</label>
-                        <select className="w-full px-4 py-3 bg-surface-light border border-white/10 rounded-xl focus:border-purple-500 focus:outline-none">
-                            <option value="">Select customer</option>
-                            {customers.map((customer, index) => (
-                                <option key={index} value={customer.userId}>{customer.name}</option>
+                        <label className='text-text-secondary text-sm block mb-2'>
+                            Customer *
+                        </label>
+                        <select
+                            value={form.customer_id}
+                            onChange={(e) =>
+                                setForm({...form, customer_id: e.target.value})
+                            }
+                            className='w-full px-4 py-3 bg-surface-light border border-white/10 rounded-xl focus:border-purple-500 focus:outline-none'
+                        >
+                            <option value=''>Select customer</option>
+                            {(customers || []).map((customer) => (
+                                <option
+                                    key={customer.id}
+                                    value={customer.user_id || customer.id}
+                                >
+                                    {customer.full_name || customer.username}{" "}
+                                    {customer.phone
+                                        ? `(${customer.phone})`
+                                        : ""}
+                                </option>
                             ))}
                         </select>
                     </div>
                     <div>
-                        <label className="text-text-secondary text-sm block mb-2">Amount (৳)</label>
+                        <label className='text-text-secondary text-sm block mb-2'>
+                            Amount (৳) *
+                        </label>
                         <input
-                            type="number"
-                            placeholder="Enter amount"
-                            className="w-full px-4 py-3 bg-surface-light border border-white/10 rounded-xl focus:border-purple-500 focus:outline-none"
+                            type='number'
+                            placeholder='Enter amount'
+                            value={form.amount}
+                            onChange={(e) =>
+                                setForm({...form, amount: e.target.value})
+                            }
+                            className='w-full px-4 py-3 bg-surface-light border border-white/10 rounded-xl focus:border-purple-500 focus:outline-none'
                         />
                     </div>
                     <div>
-                        <label className="text-text-secondary text-sm block mb-2">Due Date</label>
+                        <label className='text-text-secondary text-sm block mb-2'>
+                            Due Date
+                        </label>
                         <input
-                            type="date"
-                            className="w-full px-4 py-3 bg-surface-light border border-white/10 rounded-xl focus:border-purple-500 focus:outline-none"
+                            type='date'
+                            value={form.due_date}
+                            onChange={(e) =>
+                                setForm({...form, due_date: e.target.value})
+                            }
+                            className='w-full px-4 py-3 bg-surface-light border border-white/10 rounded-xl focus:border-purple-500 focus:outline-none'
                         />
                     </div>
                     <div>
-                        <label className="text-text-secondary text-sm block mb-2">Description (Optional)</label>
+                        <label className='text-text-secondary text-sm block mb-2'>
+                            Description (Optional)
+                        </label>
                         <textarea
-                            placeholder="Add notes about this baki"
+                            placeholder='Add notes about this baki'
                             rows={3}
-                            className="w-full px-4 py-3 bg-surface-light border border-white/10 rounded-xl focus:border-purple-500 focus:outline-none resize-none"
+                            value={form.description}
+                            onChange={(e) =>
+                                setForm({...form, description: e.target.value})
+                            }
+                            className='w-full px-4 py-3 bg-surface-light border border-white/10 rounded-xl focus:border-purple-500 focus:outline-none resize-none'
                         />
                     </div>
                 </div>
-                <div className="flex gap-3 mt-6">
-                    <button 
+                <div className='flex gap-3 mt-6'>
+                    <button
                         onClick={() => setShowModal(false)}
-                        className="flex-1 py-3 bg-surface-light text-text-secondary rounded-xl font-medium hover:bg-white/10 transition-colors"
+                        className='flex-1 py-3 bg-surface-light text-text-secondary rounded-xl font-medium hover:bg-white/10 transition-colors'
                     >
                         Cancel
                     </button>
-                    <button className="flex-1 py-3 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-xl font-medium hover:opacity-90 transition-opacity">
-                        Create Baki
+                    <button
+                        onClick={handleSubmit}
+                        disabled={
+                            submitting || !form.customer_id || !form.amount
+                        }
+                        className='flex-1 py-3 bg-linear-to-r from-purple-500 to-pink-500 text-white rounded-xl font-medium hover:opacity-90 transition-opacity disabled:opacity-50'
+                    >
+                        {submitting ? "Creating..." : "Create Baki"}
                     </button>
                 </div>
             </div>
@@ -67,89 +147,275 @@ export function NewBakiModal({ showModal, setShowModal, customers }) {
     );
 }
 
-export function AddItemModal({ showModal, setShowModal, newItem, setNewItem, handleAddItem }) {
+export function AddItemModal({showModal, setShowModal}) {
+    const {createProduct, productCategories, fetchProductCategories} =
+        useShopStore();
+    const [form, setForm] = useState({
+        product_name: "",
+        barcode: "",
+        selling_price: "",
+        cost_price: "",
+        stock_quantity: "",
+        category_id: "",
+        sku: "",
+        description: "",
+        unit: "piece",
+        track_inventory: true,
+        low_stock_threshold: "10",
+    });
+    const [submitting, setSubmitting] = useState(false);
+
+    useEffect(() => {
+        if (
+            showModal &&
+            (!productCategories || productCategories.length === 0)
+        ) {
+            fetchProductCategories();
+        }
+    }, [showModal, productCategories, fetchProductCategories]);
+
+    const handleSubmit = async () => {
+        if (!form.product_name || !form.selling_price) return;
+        setSubmitting(true);
+        const result = await createProduct({
+            product_name: form.product_name,
+            selling_price: parseFloat(form.selling_price),
+            ...(form.cost_price
+                ? {cost_price: parseFloat(form.cost_price)}
+                : {}),
+            ...(form.barcode ? {barcode: form.barcode} : {}),
+            ...(form.sku ? {sku: form.sku} : {}),
+            ...(form.description ? {description: form.description} : {}),
+            ...(form.category_id ? {category_id: form.category_id} : {}),
+            ...(form.stock_quantity
+                ? {initial_stock: parseInt(form.stock_quantity)}
+                : {}),
+            unit: form.unit,
+            track_inventory: form.track_inventory,
+            low_stock_threshold: parseInt(form.low_stock_threshold) || 10,
+        });
+        setSubmitting(false);
+        if (!result.error) {
+            setForm({
+                product_name: "",
+                barcode: "",
+                selling_price: "",
+                cost_price: "",
+                stock_quantity: "",
+                category_id: "",
+                sku: "",
+                description: "",
+                unit: "piece",
+                track_inventory: true,
+                low_stock_threshold: "10",
+            });
+            setShowModal(false);
+        }
+    };
+
     if (!showModal) return null;
 
     return (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-100 p-4">
-            <div className="bg-surface rounded-2xl p-6 w-full max-w-md border border-white/10">
-                <div className="flex justify-between items-center mb-6">
-                    <h3 className="text-xl font-bold">Add New Item</h3>
-                    <button 
+        <div className='fixed inset-0 bg-black/50 flex items-center justify-center z-100 p-4'>
+            <div className='bg-surface rounded-2xl p-6 w-full max-w-lg border border-white/10 max-h-[90vh] overflow-y-auto'>
+                <div className='flex justify-between items-center mb-6'>
+                    <h3 className='text-xl font-bold'>Add New Product</h3>
+                    <button
                         onClick={() => setShowModal(false)}
-                        className="text-text-secondary hover:text-text transition-colors"
+                        className='text-text-secondary hover:text-text transition-colors'
                     >
                         <CloseIcon />
                     </button>
                 </div>
-                <div className="space-y-4">
+                <div className='space-y-4'>
                     <div>
-                        <label className="text-text-secondary text-sm block mb-2">Product Name</label>
+                        <label className='text-text-secondary text-sm block mb-2'>
+                            Product Name *
+                        </label>
                         <input
-                            type="text"
-                            placeholder="e.g., Rice (1kg)"
-                            value={newItem.name}
-                            onChange={(e) => setNewItem({...newItem, name: e.target.value})}
-                            className="w-full px-4 py-3 bg-surface-light border border-white/10 rounded-xl focus:border-purple-500 focus:outline-none"
+                            type='text'
+                            placeholder='e.g., Rice (5kg)'
+                            value={form.product_name}
+                            onChange={(e) =>
+                                setForm({...form, product_name: e.target.value})
+                            }
+                            className='w-full px-4 py-3 bg-surface-light border border-white/10 rounded-xl focus:border-purple-500 focus:outline-none'
                         />
                     </div>
-                    <div>
-                        <label className="text-text-secondary text-sm block mb-2">Barcode</label>
-                        <input
-                            type="text"
-                            placeholder="e.g., 8901234567890"
-                            value={newItem.barcode}
-                            onChange={(e) => setNewItem({...newItem, barcode: e.target.value})}
-                            className="w-full px-4 py-3 bg-surface-light border border-white/10 rounded-xl focus:border-purple-500 focus:outline-none"
-                        />
+                    <div className='grid grid-cols-2 gap-4'>
+                        <div>
+                            <label className='text-text-secondary text-sm block mb-2'>
+                                Selling Price (৳) *
+                            </label>
+                            <input
+                                type='number'
+                                placeholder='0.00'
+                                value={form.selling_price}
+                                onChange={(e) =>
+                                    setForm({
+                                        ...form,
+                                        selling_price: e.target.value,
+                                    })
+                                }
+                                className='w-full px-4 py-3 bg-surface-light border border-white/10 rounded-xl focus:border-purple-500 focus:outline-none'
+                            />
+                        </div>
+                        <div>
+                            <label className='text-text-secondary text-sm block mb-2'>
+                                Cost Price (৳)
+                            </label>
+                            <input
+                                type='number'
+                                placeholder='0.00'
+                                value={form.cost_price}
+                                onChange={(e) =>
+                                    setForm({
+                                        ...form,
+                                        cost_price: e.target.value,
+                                    })
+                                }
+                                className='w-full px-4 py-3 bg-surface-light border border-white/10 rounded-xl focus:border-purple-500 focus:outline-none'
+                            />
+                        </div>
+                    </div>
+                    <div className='grid grid-cols-2 gap-4'>
+                        <div>
+                            <label className='text-text-secondary text-sm block mb-2'>
+                                Barcode
+                            </label>
+                            <input
+                                type='text'
+                                placeholder='e.g., 8901234567890'
+                                value={form.barcode}
+                                onChange={(e) =>
+                                    setForm({...form, barcode: e.target.value})
+                                }
+                                className='w-full px-4 py-3 bg-surface-light border border-white/10 rounded-xl focus:border-purple-500 focus:outline-none'
+                            />
+                        </div>
+                        <div>
+                            <label className='text-text-secondary text-sm block mb-2'>
+                                SKU
+                            </label>
+                            <input
+                                type='text'
+                                placeholder='e.g., RICE-5KG'
+                                value={form.sku}
+                                onChange={(e) =>
+                                    setForm({...form, sku: e.target.value})
+                                }
+                                className='w-full px-4 py-3 bg-surface-light border border-white/10 rounded-xl focus:border-purple-500 focus:outline-none'
+                            />
+                        </div>
+                    </div>
+                    <div className='grid grid-cols-2 gap-4'>
+                        <div>
+                            <label className='text-text-secondary text-sm block mb-2'>
+                                Initial Stock
+                            </label>
+                            <input
+                                type='number'
+                                placeholder='0'
+                                value={form.stock_quantity}
+                                onChange={(e) =>
+                                    setForm({
+                                        ...form,
+                                        stock_quantity: e.target.value,
+                                    })
+                                }
+                                className='w-full px-4 py-3 bg-surface-light border border-white/10 rounded-xl focus:border-purple-500 focus:outline-none'
+                            />
+                        </div>
+                        <div>
+                            <label className='text-text-secondary text-sm block mb-2'>
+                                Unit
+                            </label>
+                            <select
+                                value={form.unit}
+                                onChange={(e) =>
+                                    setForm({...form, unit: e.target.value})
+                                }
+                                className='w-full px-4 py-3 bg-surface-light border border-white/10 rounded-xl focus:border-purple-500 focus:outline-none'
+                            >
+                                <option value='piece'>Piece</option>
+                                <option value='kg'>Kilogram</option>
+                                <option value='g'>Gram</option>
+                                <option value='liter'>Liter</option>
+                                <option value='ml'>Milliliter</option>
+                                <option value='dozen'>Dozen</option>
+                                <option value='pack'>Pack</option>
+                                <option value='box'>Box</option>
+                            </select>
+                        </div>
                     </div>
                     <div>
-                        <label className="text-text-secondary text-sm block mb-2">Price (৳)</label>
-                        <input
-                            type="number"
-                            placeholder="Enter price"
-                            value={newItem.price}
-                            onChange={(e) => setNewItem({...newItem, price: e.target.value})}
-                            className="w-full px-4 py-3 bg-surface-light border border-white/10 rounded-xl focus:border-purple-500 focus:outline-none"
-                        />
-                    </div>
-                    <div>
-                        <label className="text-text-secondary text-sm block mb-2">Initial Stock</label>
-                        <input
-                            type="number"
-                            placeholder="Enter stock quantity"
-                            value={newItem.stock}
-                            onChange={(e) => setNewItem({...newItem, stock: e.target.value})}
-                            className="w-full px-4 py-3 bg-surface-light border border-white/10 rounded-xl focus:border-purple-500 focus:outline-none"
-                        />
-                    </div>
-                    <div>
-                        <label className="text-text-secondary text-sm block mb-2">Category</label>
-                        <select 
-                            value={newItem.category}
-                            onChange={(e) => setNewItem({...newItem, category: e.target.value})}
-                            className="w-full px-4 py-3 bg-surface-light border border-white/10 rounded-xl focus:border-purple-500 focus:outline-none"
+                        <label className='text-text-secondary text-sm block mb-2'>
+                            Category
+                        </label>
+                        <select
+                            value={form.category_id}
+                            onChange={(e) =>
+                                setForm({...form, category_id: e.target.value})
+                            }
+                            className='w-full px-4 py-3 bg-surface-light border border-white/10 rounded-xl focus:border-purple-500 focus:outline-none'
                         >
-                            <option value="grocery">Grocery</option>
-                            <option value="pharmacy">Pharmacy</option>
-                            <option value="electronics">Electronics</option>
-                            <option value="clothing">Clothing</option>
-                            <option value="other">Other</option>
+                            <option value=''>No category</option>
+                            {(productCategories || []).map((cat) => (
+                                <option key={cat.id} value={cat.id}>
+                                    {cat.name}
+                                </option>
+                            ))}
                         </select>
                     </div>
+                    <div>
+                        <label className='text-text-secondary text-sm block mb-2'>
+                            Description
+                        </label>
+                        <textarea
+                            placeholder='Product description'
+                            rows={2}
+                            value={form.description}
+                            onChange={(e) =>
+                                setForm({...form, description: e.target.value})
+                            }
+                            className='w-full px-4 py-3 bg-surface-light border border-white/10 rounded-xl focus:border-purple-500 focus:outline-none resize-none'
+                        />
+                    </div>
+                    <div className='flex items-center justify-between p-3 bg-surface-light rounded-xl'>
+                        <span className='text-sm'>Track Inventory</span>
+                        <label className='relative inline-flex items-center cursor-pointer'>
+                            <input
+                                type='checkbox'
+                                className='sr-only peer'
+                                checked={form.track_inventory}
+                                onChange={() =>
+                                    setForm({
+                                        ...form,
+                                        track_inventory: !form.track_inventory,
+                                    })
+                                }
+                            />
+                            <div className="w-9 h-5 bg-surface peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-purple-500"></div>
+                        </label>
+                    </div>
                 </div>
-                <div className="flex gap-3 mt-6">
-                    <button 
+                <div className='flex gap-3 mt-6'>
+                    <button
                         onClick={() => setShowModal(false)}
-                        className="flex-1 py-3 bg-surface-light text-text-secondary rounded-xl font-medium hover:bg-white/10 transition-colors"
+                        className='flex-1 py-3 bg-surface-light text-text-secondary rounded-xl font-medium hover:bg-white/10 transition-colors'
                     >
                         Cancel
                     </button>
-                    <button 
-                        onClick={handleAddItem}
-                        className="flex-1 py-3 bg-gradient-to-r from-green-500 to-emerald-500 text-white rounded-xl font-medium hover:opacity-90 transition-opacity"
+                    <button
+                        onClick={handleSubmit}
+                        disabled={
+                            submitting ||
+                            !form.product_name ||
+                            !form.selling_price
+                        }
+                        className='flex-1 py-3 bg-linear-to-r from-green-500 to-emerald-500 text-white rounded-xl font-medium hover:opacity-90 transition-opacity disabled:opacity-50'
                     >
-                        Add Item
+                        {submitting ? "Adding..." : "Add Product"}
                     </button>
                 </div>
             </div>
