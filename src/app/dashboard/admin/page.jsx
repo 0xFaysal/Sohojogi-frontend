@@ -4,7 +4,6 @@ import {useState, useRef} from "react";
 import {useRouter} from "next/navigation";
 import {useGSAP} from "@gsap/react";
 import gsap from "gsap";
-import dummyData from "@/data/dummyData.json";
 import {BellIcon, NotificationModal} from "@/components/dashboard/shared";
 import useNotificationSocket from "@/hooks/useNotificationSocket";
 import {
@@ -19,84 +18,24 @@ import {
     AdminVerificationTab,
     AdminReportsTab,
     AdminSettingsTab,
+    AdminDisputesTab,
+    AdminRevenueTab,
+    AdminAuditTab,
+    AdminCommunicationTab,
+    AdminContentTab,
+    AdminLoansTab,
+    AdminSupportTab,
+    AdminCreditScoreTab,
 } from "@/components/dashboard/admin";
 
 export default function AdminDashboard() {
     const router = useRouter();
     const [activeTab, setActiveTab] = useState("overview");
-    const [searchQuery, setSearchQuery] = useState("");
-    const [selectedTier, setSelectedTier] = useState("all");
     const [showNotifications, setShowNotifications] = useState(false);
     const containerRef = useRef(null);
 
     // Real-time socket notifications
     const {unreadCount} = useNotificationSocket("admin");
-
-    // Get data from dummyData
-    const {users, shops} = dummyData;
-
-    // Aggregate all transactions from all users (transactions are nested inside each user)
-    const transactions = users.flatMap((u) =>
-        (u.transactions || []).map((t) => ({
-            ...t,
-            userName: `${u.firstName} ${u.lastName}`,
-        })),
-    );
-
-    // Create mock data for admin-specific features
-    const creditScoreHistory = [];
-    const pendingVerifications = [];
-
-    // Calculate platform stats
-    const totalUsers = users.length;
-    const totalShops = shops.length;
-    const totalTransactions = transactions.length;
-    const totalBakiValue = transactions
-        .filter((t) => t.type === "baki")
-        .reduce((acc, t) => acc + t.amount, 0);
-    const pendingBaki = transactions
-        .filter((t) => t.status === "pending")
-        .reduce((acc, t) => acc + t.amount, 0);
-    const collectedBaki = transactions
-        .filter((t) => t.status === "paid")
-        .reduce((acc, t) => acc + t.amount, 0);
-
-    // Credit tier distribution
-    const tierDistribution = {
-        A: users.filter((u) => u.creditTier === "A").length,
-        B: users.filter((u) => u.creditTier === "B").length,
-        C: users.filter((u) => u.creditTier === "C").length,
-        D: users.filter((u) => u.creditTier === "D").length,
-        F: users.filter((u) => u.creditTier === "F").length,
-    };
-
-    // Dummy recent activities
-    const recentActivities = [
-        {
-            id: 1,
-            type: "user_joined",
-            message: "New user registered",
-            time: "2 mins ago",
-        },
-        {
-            id: 2,
-            type: "shop_verified",
-            message: "Karim Store verified",
-            time: "1 hour ago",
-        },
-        {
-            id: 3,
-            type: "transaction",
-            message: "Transaction of ৳5000",
-            time: "3 hours ago",
-        },
-        {
-            id: 4,
-            type: "dispute",
-            message: "New dispute opened",
-            time: "5 hours ago",
-        },
-    ];
 
     // Animation
     useGSAP(() => {
@@ -106,70 +45,6 @@ export default function AdminDashboard() {
             {opacity: 1, y: 0, duration: 0.5, stagger: 0.1},
         );
     }, [activeTab]);
-
-    const getStatusColor = (status) => {
-        switch (status) {
-            case "paid":
-                return "text-green-400 bg-green-500/20";
-            case "pending":
-                return "text-yellow-400 bg-yellow-500/20";
-            case "overdue":
-                return "text-red-400 bg-red-500/20";
-            case "verified":
-                return "text-green-400 bg-green-500/20";
-            case "active":
-                return "text-green-400 bg-green-500/20";
-            default:
-                return "text-gray-400 bg-gray-500/20";
-        }
-    };
-
-    const getTierColor = (tier) => {
-        const colors = {
-            A: "text-green-400",
-            B: "text-blue-400",
-            C: "text-yellow-400",
-            D: "text-orange-400",
-            F: "text-red-400",
-        };
-        return colors[tier] || "text-gray-400";
-    };
-
-    const getCategoryEmoji = (category) => {
-        const emojis = {
-            grocery: "🛒",
-            pharmacy: "💊",
-            electronics: "📱",
-            clothing: "👕",
-            restaurant: "🍜",
-            hardware: "🔧",
-        };
-        return emojis[category] || "🏪";
-    };
-
-    // Filtered data
-    const filteredUsers = users.filter((user) => {
-        const matchesSearch =
-            `${user.firstName} ${user.lastName}`
-                .toLowerCase()
-                .includes(searchQuery.toLowerCase()) ||
-            user.email.toLowerCase().includes(searchQuery.toLowerCase());
-        const matchesTier =
-            selectedTier === "all" || user.creditTier === selectedTier;
-        return matchesSearch && matchesTier;
-    });
-
-    const filteredShops = shops.filter(
-        (shop) =>
-            shop.shopName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            shop.ownerName.toLowerCase().includes(searchQuery.toLowerCase()),
-    );
-
-    const filteredTransactions = transactions.filter(
-        (t) =>
-            t.shopName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            t.customerName?.toLowerCase().includes(searchQuery.toLowerCase()),
-    );
 
     return (
         <div
@@ -181,7 +56,7 @@ export default function AdminDashboard() {
 
             {/* Mobile Header */}
             <AdminMobileHeader
-                pendingVerifications={pendingVerifications}
+                pendingVerifications={[]}
                 activeTab={activeTab}
                 setActiveTab={setActiveTab}
                 onNotificationClick={() => setShowNotifications(true)}
@@ -205,8 +80,17 @@ export default function AdminDashboard() {
                             {activeTab === "shops" && "Shop Management"}
                             {activeTab === "bank" && "Bank Management"}
                             {activeTab === "transactions" && "All Transactions"}
+                            {activeTab === "loans" && "Loan Management"}
+                            {activeTab === "disputes" && "Dispute Management"}
+                            {activeTab === "revenue" && "Revenue & Billing"}
+                            {activeTab === "credit-score" &&
+                                "Credit Score Management"}
+                            {activeTab === "support" && "Support Tickets"}
                             {activeTab === "verification" &&
                                 "Verification Queue"}
+                            {activeTab === "audit" && "Audit & Security"}
+                            {activeTab === "communication" && "Communication"}
+                            {activeTab === "content" && "Content & App"}
                             {activeTab === "reports" && "Reports & Analytics"}
                             {activeTab === "settings" && "Platform Settings"}
                         </h1>
@@ -221,8 +105,24 @@ export default function AdminDashboard() {
                                 "Manage the platform bank account."}
                             {activeTab === "transactions" &&
                                 "View all platform transactions."}
+                            {activeTab === "loans" &&
+                                "Manage loan applications, active loans, and products."}
+                            {activeTab === "disputes" &&
+                                "Review and resolve platform disputes."}
+                            {activeTab === "revenue" &&
+                                "Track revenue, subscriptions, and billing."}
+                            {activeTab === "credit-score" &&
+                                "View user scores, factors, disputes, and configuration."}
+                            {activeTab === "support" &&
+                                "Manage support tickets, replies, and categories."}
                             {activeTab === "verification" &&
                                 "Review pending verification requests."}
+                            {activeTab === "audit" &&
+                                "Audit logs, security alerts, and system health."}
+                            {activeTab === "communication" &&
+                                "Announcements, broadcasts, and messaging."}
+                            {activeTab === "content" &&
+                                "Manage FAQs, articles, banners, and app settings."}
                             {activeTab === "reports" &&
                                 "Generate and view platform reports."}
                             {activeTab === "settings" &&
@@ -246,30 +146,7 @@ export default function AdminDashboard() {
 
                 {/* Tab Content */}
                 {activeTab === "overview" && (
-                    <AdminOverviewTab
-                        totalUsers={totalUsers}
-                        totalShops={totalShops}
-                        totalTransactions={totalTransactions}
-                        totalRevenue={totalBakiValue}
-                        totalPendingBaki={pendingBaki}
-                        totalCollectedBaki={collectedBaki}
-                        creditTiers={tierDistribution}
-                        recentActivities={recentActivities}
-                        setActiveTab={setActiveTab}
-                        getTierColor={(tier) => {
-                            const colors = {
-                                A: "text-green-400",
-                                B: "text-blue-400",
-                                C: "text-yellow-400",
-                                D: "text-orange-400",
-                                F: "text-red-400",
-                            };
-                            return colors[tier] || "text-gray-400";
-                        }}
-                        pendingVerifications={pendingVerifications}
-                        transactions={transactions}
-                        getStatusColor={getStatusColor}
-                    />
+                    <AdminOverviewTab setActiveTab={setActiveTab} />
                 )}
 
                 {activeTab === "users" && <AdminUsersTab />}
@@ -278,16 +155,25 @@ export default function AdminDashboard() {
 
                 {activeTab === "bank" && <AdminBanksTab />}
 
-                {activeTab === "transactions" && (
-                    <AdminTransactionsTab
-                        filteredTransactions={filteredTransactions}
-                        searchQuery={searchQuery}
-                        setSearchQuery={setSearchQuery}
-                        getStatusColor={getStatusColor}
-                    />
-                )}
+                {activeTab === "transactions" && <AdminTransactionsTab />}
+
+                {activeTab === "loans" && <AdminLoansTab />}
 
                 {activeTab === "verification" && <AdminVerificationTab />}
+
+                {activeTab === "disputes" && <AdminDisputesTab />}
+
+                {activeTab === "revenue" && <AdminRevenueTab />}
+
+                {activeTab === "credit-score" && <AdminCreditScoreTab />}
+
+                {activeTab === "support" && <AdminSupportTab />}
+
+                {activeTab === "audit" && <AdminAuditTab />}
+
+                {activeTab === "communication" && <AdminCommunicationTab />}
+
+                {activeTab === "content" && <AdminContentTab />}
 
                 {activeTab === "reports" && <AdminReportsTab />}
 

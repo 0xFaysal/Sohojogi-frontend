@@ -21,7 +21,6 @@ const STATUS_COLORS = {
     SUSPENDED: "text-yellow-400 bg-yellow-500/20",
     REJECTED: "text-red-400 bg-red-500/20",
     CLOSED: "text-gray-400 bg-gray-500/20",
-    DELETED: "text-red-400 bg-red-500/20",
 };
 
 const getStatusColor = (s) =>
@@ -182,7 +181,11 @@ function ViewShopContent({shopId, onApprove}) {
                 <div className='w-16 h-16 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white font-bold text-2xl shrink-0 overflow-hidden'>
                     {logo ? (
                         <img
-                            src={`${SERVER_URL}${logo}`}
+                            src={
+                                logo.startsWith("http")
+                                    ? logo
+                                    : `${SERVER_URL}${logo}`
+                            }
                             alt=''
                             className='w-full h-full object-cover'
                         />
@@ -341,7 +344,11 @@ function ViewShopContent({shopId, onApprove}) {
                         <div className='w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center text-white font-bold shrink-0 overflow-hidden'>
                             {owner?.photo ? (
                                 <img
-                                    src={`${SERVER_URL}${owner.photo}`}
+                                    src={
+                                        owner.photo.startsWith("http")
+                                            ? owner.photo
+                                            : `${SERVER_URL}${owner.photo}`
+                                    }
                                     alt=''
                                     className='w-full h-full object-cover'
                                 />
@@ -651,7 +658,11 @@ function ViewShopContent({shopId, onApprove}) {
                                     )}
                                     {doc.fileUrl &&
                                         (() => {
-                                            const url = `${SERVER_URL}${doc.fileUrl}`;
+                                            const url = doc.fileUrl.startsWith(
+                                                "http",
+                                            )
+                                                ? doc.fileUrl
+                                                : `${SERVER_URL}${doc.fileUrl}`;
                                             return (
                                                 <div className='mt-3'>
                                                     <img
@@ -1219,7 +1230,13 @@ export function AdminShopsTab() {
                                                 <div className='w-9 h-9 rounded-lg bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white text-sm font-bold shrink-0 overflow-hidden'>
                                                     {shop.logo ? (
                                                         <img
-                                                            src={`${SERVER_URL}${shop.logo.startsWith("/") ? "" : "/uploads/"}${shop.logo}`}
+                                                            src={
+                                                                shop.logo.startsWith(
+                                                                    "http",
+                                                                )
+                                                                    ? shop.logo
+                                                                    : `${SERVER_URL}${shop.logo.startsWith("/") ? "" : "/uploads/"}${shop.logo}`
+                                                            }
                                                             alt=''
                                                             className='w-full h-full object-cover'
                                                         />

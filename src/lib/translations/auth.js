@@ -199,7 +199,7 @@ const auth = {
             errorInvalidTIN:
                 "Please enter a valid TIN number (numbers only, min 9 digits)",
             errorImageType: "Only JPG/PNG images are allowed",
-            errorImageSize: "Image must be less than 5MB",
+            errorImageSize: "Image must be less than 3MB",
             errorFirstNameMin: "First name must be at least 2 characters",
             errorLastNameMin: "Last name must be at least 2 characters",
             errorInvalidUsername:
@@ -508,7 +508,7 @@ const auth = {
             errorInvalidTIN:
                 "অনুগ্রহ করে একটি বৈধ টিআইএন নম্বর দিন (শুধু সংখ্যা, ন্যূনতম ৯ অঙ্ক)",
             errorImageType: "শুধুমাত্র JPG/PNG ছবি অনুমোদিত",
-            errorImageSize: "ছবি ৫MB এর কম হতে হবে",
+            errorImageSize: "ছবি ৩MB এর কম হতে হবে",
             errorFirstNameMin: "নামের প্রথম অংশ কমপক্ষে ২ অক্ষর হতে হবে",
             errorLastNameMin: "নামের শেষ অংশ কমপক্ষে ২ অক্ষর হতে হবে",
             errorInvalidUsername:

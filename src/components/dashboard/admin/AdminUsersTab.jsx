@@ -10,10 +10,10 @@ const SERVER_URL = BASE_URL.replace(/\/api\/v1$/, "");
 // ─── Status helpers ──────────────────────────────────────
 const STATUS_COLORS = {
     ACTIVE: "text-green-400 bg-green-500/20",
+    PENDING_VERIFICATION: "text-blue-400 bg-blue-500/20",
     SUSPENDED: "text-yellow-400 bg-yellow-500/20",
     BANNED: "text-red-400 bg-red-500/20",
     DEACTIVATED: "text-gray-400 bg-gray-500/20",
-    DELETED: "text-red-400 bg-red-500/20",
 };
 
 const TIER_COLORS = {
@@ -292,6 +292,9 @@ export function AdminUsersTab() {
                 >
                     <option value=''>All Statuses</option>
                     <option value='ACTIVE'>Active</option>
+                    <option value='PENDING_VERIFICATION'>
+                        Pending Verification
+                    </option>
                     <option value='SUSPENDED'>Suspended</option>
                     <option value='BANNED'>Banned</option>
                     <option value='DEACTIVATED'>Deactivated</option>
@@ -721,7 +724,11 @@ function ViewUserContent({data}) {
                 <div className='w-16 h-16 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white font-bold text-2xl shrink-0 overflow-hidden'>
                     {user.profile_photo ? (
                         <img
-                            src={`${SERVER_URL}${user.profile_photo.startsWith("/") ? "" : "/uploads/"}${user.profile_photo}`}
+                            src={
+                                user.profile_photo.startsWith("http")
+                                    ? user.profile_photo
+                                    : `${SERVER_URL}${user.profile_photo.startsWith("/") ? "" : "/uploads/"}${user.profile_photo}`
+                            }
                             alt=''
                             className='w-full h-full object-cover'
                         />
@@ -1579,7 +1586,14 @@ function ViewUserContent({data}) {
                                     )}
                                     {(doc.file_url || doc.file_path) &&
                                         (() => {
-                                            const url = `${SERVER_URL}${doc.file_url || `/uploads/${doc.file_path}`}`;
+                                            const rawUrl =
+                                                doc.file_url ||
+                                                `/uploads/${doc.file_path}`;
+                                            const url = rawUrl.startsWith(
+                                                "http",
+                                            )
+                                                ? rawUrl
+                                                : `${SERVER_URL}${rawUrl}`;
                                             return (
                                                 <div className='mt-3'>
                                                     <img

@@ -1,5 +1,6 @@
 import {create} from "zustand";
 import api from "@/services/api";
+import {uploadToCloudinary} from "@/services/cloudinaryUpload";
 
 /**
  * User Store — Zustand store for user dashboard data
@@ -54,14 +55,49 @@ export const useUserStore = create((set, get) => ({
         return {data: user};
     },
 
-    updateProfilePhoto: async (formData) => {
-        const {data, error} = await api.post("/user/profile/photo", formData);
-        if (error) return {error};
-        const updated = data?.data || data;
-        set((state) => ({
-            user: {...state.user, ...updated},
-        }));
-        return {data: updated};
+    updateProfilePhoto: async (fileOrFormData) => {
+        try {
+            const MAX_SIZE = 3 * 1024 * 1024; // 3MB
+            // If it's a File, upload to Cloudinary first then send URL
+            let payload;
+            if (fileOrFormData instanceof File) {
+                if (fileOrFormData.size > MAX_SIZE) {
+                    return {error: "Image must be less than 3MB"};
+                }
+                const result = await uploadToCloudinary(
+                    fileOrFormData,
+                    "sohojogi/profile",
+                );
+                payload = {profile_photo_url: result.url};
+            } else if (fileOrFormData instanceof FormData) {
+                // Extract the file from FormData and upload to Cloudinary
+                const file = fileOrFormData.get("profile_photo");
+                if (file && file instanceof File) {
+                    const result = await uploadToCloudinary(
+                        file,
+                        "sohojogi/profile",
+                    );
+                    payload = {profile_photo_url: result.url};
+                } else {
+                    payload = fileOrFormData; // fallback
+                }
+            } else {
+                payload = fileOrFormData;
+            }
+
+            const {data, error} = await api.post(
+                "/user/profile/photo",
+                payload,
+            );
+            if (error) return {error};
+            const updated = data?.data || data;
+            set((state) => ({
+                user: {...state.user, ...updated},
+            }));
+            return {data: updated};
+        } catch (err) {
+            return {error: err?.message || "Failed to upload photo"};
+        }
     },
 
     removeProfilePhoto: async () => {
