@@ -619,15 +619,13 @@ function ActiveDuesDashboard({getStatusColor, onViewDetail, onPay}) {
                 fetchActiveDues(),
                 fetchTransactionAnalytics(),
             ]);
-            setSummary(sumRes?.data || sumRes || {});
+            setSummary(sumRes || {});
             setActiveDues(
-                sumRes?.data?.dues ||
-                    duesRes?.data?.dues ||
-                    duesRes?.data ||
-                    duesRes ||
-                    [],
+                duesRes?.dues ||
+                    duesRes?.rows ||
+                    (Array.isArray(duesRes) ? duesRes : []),
             );
-            setAnalytics(analyticsRes?.data || analyticsRes || {});
+            setAnalytics(analyticsRes || {});
             setLoading(false);
         })();
     }, [fetchDueSummary, fetchActiveDues, fetchTransactionAnalytics]);
@@ -648,15 +646,15 @@ function ActiveDuesDashboard({getStatusColor, onViewDetail, onPay}) {
         );
     }
 
-    const totalOutstanding = Number(
-        summary?.total_outstanding || summary?.total_active_balance || 0,
-    );
-    const overdueDues = Number(summary?.overdue_count || 0);
-    const upcomingDues = Number(summary?.upcoming_count || 0);
+    // summary from API is nested: { summary: { total_outstanding, ... }, upcoming_dues, overdue_dues, ... }
+    const summaryData = summary?.summary || summary || {};
+    const totalOutstanding = Number(summaryData.total_outstanding || 0);
+    const overdueDues = Number(summaryData.overdue_count || 0);
+    const upcomingDues = Number(summaryData.upcoming_count || 0);
     const paidThisMonth = Number(
-        summary?.paid_this_month || analytics?.stats?.total_paid || 0,
+        summaryData.paid_this_month || analytics?.stats?.total_paid || 0,
     );
-    const overdueAmount = Number(summary?.overdue_amount || 0);
+    const overdueAmount = Number(summaryData.overdue_amount || 0);
 
     const filteredDues = Array.isArray(activeDues)
         ? activeDues.filter((d) => {

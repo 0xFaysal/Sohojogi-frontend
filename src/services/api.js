@@ -39,7 +39,7 @@ function setAuthTokenCookie(token) {
     if (typeof document === "undefined") return;
     const isSecure = window.location.protocol === "https:";
     const secureFlag = isSecure ? "; Secure" : "";
-    document.cookie = `auth_token=${token}; path=/; max-age=${15 * 60}; SameSite=Strict${secureFlag}`;
+    document.cookie = `auth_token=${token}; path=/; max-age=${15 * 60}; SameSite=Lax${secureFlag}`;
 }
 
 // ---- Refresh endpoint mapping ----

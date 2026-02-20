@@ -9,7 +9,7 @@ const setCookie = (name, value, maxAge = 7 * 24 * 60 * 60) => {
     const secureFlag = isSecure ? "; Secure" : "";
     // If maxAge is 0, set a session cookie (deleted when browser closes)
     const ageStr = maxAge > 0 ? `; max-age=${maxAge}` : "";
-    document.cookie = `${name}=${value}; path=/${ageStr}; SameSite=Strict${secureFlag}`;
+    document.cookie = `${name}=${value}; path=/${ageStr}; SameSite=Lax${secureFlag}`;
 };
 
 const setRoleCookie = (userRole, rememberMe = false) =>

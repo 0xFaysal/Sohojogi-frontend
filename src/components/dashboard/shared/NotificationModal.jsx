@@ -146,6 +146,18 @@ const getNotificationStyle = (type) => {
     };
 };
 
+// Format full date/time
+const formatFullDate = (dateStr) => {
+    if (!dateStr) return "";
+    return new Date(dateStr).toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+    });
+};
+
 // Format relative time
 const formatTimeAgo = (dateStr) => {
     if (!dateStr) return "";
@@ -275,19 +287,13 @@ export function NotificationSidebar({
         await api.put(`${apiBase}/${id}/read`);
     };
 
-    const handleDeleteNotification = async (id) => {
-        setNotifications(notifications.filter((n) => n.id !== id));
-        await api.delete(`${apiBase}/${id}`);
-    };
+    const [selectedNotification, setSelectedNotification] = useState(null);
 
-    const handleClearAll = async () => {
-        // Only remove read notifications from UI (matching what the API does)
-        setNotifications(notifications.filter((n) => !n.read));
-        try {
-            await api.delete(`${apiBase}/clear-read`);
-        } catch {
-            /* ignore */
+    const handleNotificationClick = async (notification) => {
+        if (!notification.read) {
+            handleMarkAsRead(notification.id);
         }
+        setSelectedNotification(notification);
     };
 
     return (
@@ -374,7 +380,8 @@ export function NotificationSidebar({
                         notifications.map((notification) => (
                             <div
                                 key={notification.id}
-                                className={`p-4 rounded-xl ${notification.bgColor} border ${notification.borderColor} ${!notification.read ? "ring-1 ring-white/5" : "opacity-75"} group relative`}
+                                onClick={() => handleNotificationClick(notification)}
+                                className={`p-4 rounded-xl ${notification.bgColor} border ${notification.borderColor} ${!notification.read ? "ring-1 ring-white/5" : "opacity-75"} cursor-pointer hover:scale-[1.01] active:scale-[0.99] transition-all duration-150`}
                             >
                                 <div className='flex items-start gap-3'>
                                     <span className='text-2xl'>
@@ -391,58 +398,182 @@ export function NotificationSidebar({
                                                 <span className='w-2 h-2 rounded-full bg-purple-500 shrink-0'></span>
                                             )}
                                         </div>
-                                        <p className='text-sm text-text-secondary mt-1'>
+                                        <p className='text-sm text-text-secondary mt-1 line-clamp-2'>
                                             {notification.message}
                                         </p>
-                                        <div className='flex items-center justify-between mt-2'>
-                                            <p className='text-xs text-text-secondary/60'>
-                                                {notification.time}
-                                            </p>
-                                            <div className='flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity'>
-                                                {!notification.read && (
-                                                    <button
-                                                        onClick={() =>
-                                                            handleMarkAsRead(
-                                                                notification.id,
-                                                            )
-                                                        }
-                                                        className='text-xs text-purple-400 hover:text-purple-300'
-                                                    >
-                                                        Mark read
-                                                    </button>
-                                                )}
-                                                <button
-                                                    onClick={() =>
-                                                        handleDeleteNotification(
-                                                            notification.id,
-                                                        )
-                                                    }
-                                                    className='text-xs text-red-400 hover:text-red-300'
-                                                >
-                                                    Delete
-                                                </button>
-                                            </div>
-                                        </div>
+                                        <p className='text-xs text-text-secondary/60 mt-2'>
+                                            {notification.time}
+                                        </p>
                                     </div>
+                                    <svg className='w-4 h-4 text-text-secondary/40 shrink-0 mt-1' fill='none' viewBox='0 0 24 24' stroke='currentColor'>
+                                        <path strokeLinecap='round' strokeLinejoin='round' strokeWidth={2} d='M9 5l7 7-7 7' />
+                                    </svg>
                                 </div>
                             </div>
                         ))
                     )}
                 </div>
 
-                {/* Footer */}
-                {notifications.length > 0 && (
-                    <div className='p-4 border-t border-white/10 shrink-0'>
-                        <button
-                            onClick={handleClearAll}
-                            className='w-full py-3 text-center text-sm text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded-xl transition-colors'
-                        >
-                            Clear read notifications
-                        </button>
-                    </div>
-                )}
             </div>
+
+            {/* Notification Detail Modal */}
+            {selectedNotification && (
+                <NotificationDetailModal
+                    notification={selectedNotification}
+                    onClose={() => setSelectedNotification(null)}
+                />
+            )}
         </>
+    );
+}
+
+// ═══════════════════════════════════════════════════════════
+// Notification Detail Modal
+// ═══════════════════════════════════════════════════════════
+function NotificationDetailModal({notification, onClose}) {
+    if (!notification) return null;
+
+    const style = getNotificationStyle(notification.type);
+
+    // Map related_type to a readable label
+    const getRelatedLabel = (type) => {
+        if (!type) return null;
+        const map = {
+            due: "Due Transaction",
+            payment: "Payment",
+            pos_sale: "POS Sale",
+            dispute: "Dispute",
+            loan: "Loan",
+            shop: "Shop",
+            user: "User",
+        };
+        return map[type?.toLowerCase()] || type;
+    };
+
+    // Map notification type to a readable category
+    const getCategory = (type) => {
+        if (!type) return "General";
+        const t = type.toUpperCase();
+        if (t.includes("PAYMENT")) return "Payment";
+        if (t.includes("DUE") || t.includes("TRANSACTION")) return "Transaction";
+        if (t.includes("SCORE") || t.includes("CREDIT") || t.includes("TIER")) return "Credit Score";
+        if (t.includes("SECURITY") || t.includes("LOGIN") || t.includes("PASSWORD")) return "Security";
+        if (t.includes("CUSTOMER")) return "Customer";
+        if (t.includes("LOAN")) return "Loan";
+        if (t.includes("DISPUTE")) return "Dispute";
+        if (t.includes("WELCOME") || t.includes("ANNOUNCEMENT")) return "Announcement";
+        return "General";
+    };
+
+    const getPriorityStyle = (priority) => {
+        switch (priority?.toUpperCase()) {
+            case "HIGH":
+            case "URGENT":
+                return "bg-red-500/20 text-red-400";
+            case "MEDIUM":
+                return "bg-yellow-500/20 text-yellow-400";
+            case "LOW":
+                return "bg-green-500/20 text-green-400";
+            default:
+                return "bg-gray-500/20 text-gray-400";
+        }
+    };
+
+    return (
+        <div className="fixed inset-0 z-200 flex items-center justify-center p-4">
+            {/* Backdrop */}
+            <div
+                className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+                onClick={onClose}
+            />
+
+            {/* Modal */}
+            <div className="relative w-full max-w-lg bg-surface border border-white/10 rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+                {/* Colored top bar */}
+                <div className={`h-1.5 ${style.bgColor.replace('/10', '/40')}`} />
+
+                {/* Header */}
+                <div className="flex items-start gap-4 p-6 pb-4">
+                    <div className={`w-12 h-12 rounded-xl ${style.bgColor} border ${style.borderColor} flex items-center justify-center text-2xl shrink-0`}>
+                        {style.icon}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                        <h3 className={`text-lg font-bold ${style.color}`}>
+                            {notification.title}
+                        </h3>
+                        <div className="flex items-center gap-2 mt-1 flex-wrap">
+                            <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${style.bgColor} ${style.color}`}>
+                                {getCategory(notification.type)}
+                            </span>
+                            {notification.priority && (
+                                <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${getPriorityStyle(notification.priority)}`}>
+                                    {notification.priority}
+                                </span>
+                            )}
+                        </div>
+                    </div>
+                    <button
+                        onClick={onClose}
+                        className="p-1.5 text-text-secondary hover:text-text hover:bg-white/5 rounded-lg transition-colors shrink-0"
+                    >
+                        <CloseIcon />
+                    </button>
+                </div>
+
+                {/* Body */}
+                <div className="px-6 pb-6 space-y-4">
+                    {/* Message */}
+                    <div className="p-4 bg-surface-alt rounded-xl border border-border">
+                        <p className="text-sm text-text leading-relaxed whitespace-pre-wrap">
+                            {notification.message}
+                        </p>
+                    </div>
+
+                    {/* Details grid */}
+                    <div className="grid grid-cols-2 gap-3">
+                        <div className="p-3 bg-surface-alt rounded-xl border border-border">
+                            <p className="text-xs text-text-secondary mb-1">Received</p>
+                            <p className="text-sm font-medium">
+                                {formatFullDate(notification.created_at)}
+                            </p>
+                        </div>
+                        <div className="p-3 bg-surface-alt rounded-xl border border-border">
+                            <p className="text-xs text-text-secondary mb-1">Status</p>
+                            <p className="text-sm font-medium flex items-center gap-2">
+                                <span className={`w-2 h-2 rounded-full ${notification.read ? 'bg-gray-400' : 'bg-purple-500'}`} />
+                                {notification.read ? "Read" : "Unread"}
+                            </p>
+                        </div>
+                        {notification.relatedType && (
+                            <div className="p-3 bg-surface-alt rounded-xl border border-border">
+                                <p className="text-xs text-text-secondary mb-1">Related To</p>
+                                <p className="text-sm font-medium">
+                                    {getRelatedLabel(notification.relatedType)}
+                                </p>
+                            </div>
+                        )}
+                        {notification.type && (
+                            <div className="p-3 bg-surface-alt rounded-xl border border-border">
+                                <p className="text-xs text-text-secondary mb-1">Type</p>
+                                <p className="text-sm font-medium capitalize">
+                                    {notification.type.replace(/_/g, " ").toLowerCase()}
+                                </p>
+                            </div>
+                        )}
+                    </div>
+                </div>
+
+                {/* Footer */}
+                <div className="px-6 pb-6">
+                    <button
+                        onClick={onClose}
+                        className="w-full py-3 text-center text-sm font-medium text-text-secondary hover:text-text bg-surface-alt hover:bg-surface-alt/80 border border-border rounded-xl transition-colors"
+                    >
+                        Close
+                    </button>
+                </div>
+            </div>
+        </div>
     );
 }
 
