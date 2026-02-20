@@ -9,6 +9,7 @@ import {useGSAP} from "@gsap/react";
 import {useLang} from "@/hooks/useLang";
 import {Logo} from "@/components/common/Logo";
 import api from "@/services/api";
+import {uploadToCloudinary} from "@/services/cloudinaryUpload";
 import {toast} from "react-toastify";
 import {
     getDivisions,
@@ -647,47 +648,54 @@ export default function ShopRegistrationForm() {
         setIsLoading(true);
 
         try {
-            const formData = new FormData();
+            // 1. Upload documents directly to Cloudinary (bypasses Vercel 4.5 MB limit)
+            let tinCertUrl = "";
+            let tradeLicenseUrl = "";
 
-            // Page 1 — snake_case keys matching backend Joi schema
-            formData.append("shop_name", shopInfo.shopName);
-            formData.append("business_email", shopInfo.businessEmail);
-            formData.append("password", shopInfo.password);
-            formData.append("confirm_password", shopInfo.confirmPassword);
-            formData.append("business_phone", shopInfo.businessPhone);
-            formData.append("shop_type_id", shopInfo.shopTypeId);
+            if (tinCertImage) {
+                toast.info("Uploading TIN certificate...", {autoClose: 2000});
+                const result = await uploadToCloudinary(
+                    tinCertImage,
+                    "sohojogi/documents",
+                );
+                tinCertUrl = result.url;
+            }
 
-            // Address as JSON
-            formData.append(
-                "shop_address",
-                JSON.stringify({
+            if (tradeLicenseImage) {
+                toast.info("Uploading trade license...", {autoClose: 2000});
+                const result = await uploadToCloudinary(
+                    tradeLicenseImage,
+                    "sohojogi/documents",
+                );
+                tradeLicenseUrl = result.url;
+            }
+
+            // 2. Build JSON payload with Cloudinary URLs instead of files
+            const payload = {
+                shop_name: shopInfo.shopName,
+                business_email: shopInfo.businessEmail,
+                password: shopInfo.password,
+                confirm_password: shopInfo.confirmPassword,
+                business_phone: shopInfo.businessPhone,
+                shop_type_id: Number(shopInfo.shopTypeId),
+                shop_address: {
                     division: shopAddress.division,
                     district: shopAddress.district,
                     thana: shopAddress.thana,
                     post_office: shopAddress.postOffice || null,
                     detailed_address: shopAddress.detailedAddress,
-                }),
-            );
-
-            // Page 2
-            formData.append("owner_username", ownerDocs.ownerUsername);
-            formData.append("tin_number", ownerDocs.tinNumber);
-            formData.append(
-                "trade_license_number",
-                ownerDocs.tradeLicenseNumber,
-            );
-
-            // Files — field names must match multer config in backend
-            if (tinCertImage)
-                formData.append("tin_certificate_doc", tinCertImage);
-            if (tradeLicenseImage)
-                formData.append("trade_license_doc", tradeLicenseImage);
-
-            formData.append("terms_accepted", "true");
+                },
+                owner_username: ownerDocs.ownerUsername,
+                tin_number: ownerDocs.tinNumber,
+                trade_license_number: ownerDocs.tradeLicenseNumber,
+                tin_certificate_doc_url: tinCertUrl,
+                trade_license_doc_url: tradeLicenseUrl,
+                terms_accepted: true,
+            };
 
             const {data, error: apiError} = await api.post(
                 "/shop/register",
-                formData,
+                payload,
             );
 
             if (apiError) {
@@ -709,9 +717,11 @@ export default function ShopRegistrationForm() {
                     encodeURIComponent(shopId) +
                     "&role=shop",
             );
-        } catch {
+        } catch (err) {
             toast.error(
-                t("auth.errorNetwork") || "Network error. Please try again.",
+                err?.message ||
+                    t("auth.errorNetwork") ||
+                    "Network error. Please try again.",
             );
         } finally {
             setIsLoading(false);

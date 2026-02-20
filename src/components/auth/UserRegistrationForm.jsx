@@ -15,6 +15,7 @@ import {
     getPostOffices,
 } from "@/data/bangladeshGeo";
 import api from "@/services/api";
+import {uploadToCloudinary} from "@/services/cloudinaryUpload";
 import {toast} from "react-toastify";
 
 gsap.registerPlugin(useGSAP);
@@ -631,23 +632,29 @@ export default function UserRegistrationForm() {
         setIsLoading(true);
 
         try {
-            const formData = new FormData();
+            // 1. Upload NID images directly to Cloudinary (bypasses Vercel 4.5 MB limit)
+            let nidFrontUrl = "";
+            let nidBackUrl = "";
 
-            // Basic info (snake_case keys for backend)
-            formData.append("first_name", basicInfo.firstName);
-            formData.append("last_name", basicInfo.lastName);
-            formData.append("username", basicInfo.username);
-            formData.append("email", basicInfo.email);
-            formData.append("password", basicInfo.password);
-            formData.append("confirm_password", basicInfo.confirmPassword);
-            formData.append("phone", basicInfo.phone);
-            formData.append("date_of_birth", basicInfo.dateOfBirth);
-            formData.append("gender", basicInfo.gender);
+            if (nidFrontImage) {
+                toast.info("Uploading NID front image...", {autoClose: 2000});
+                const result = await uploadToCloudinary(
+                    nidFrontImage,
+                    "sohojogi/nid",
+                );
+                nidFrontUrl = result.url;
+            }
 
-            // Terms
-            formData.append("terms_accepted", termsAccepted);
+            if (nidBackImage) {
+                toast.info("Uploading NID back image...", {autoClose: 2000});
+                const result = await uploadToCloudinary(
+                    nidBackImage,
+                    "sohojogi/nid",
+                );
+                nidBackUrl = result.url;
+            }
 
-            // Address (convert to backend expected format)
+            // 2. Build JSON payload with Cloudinary URLs instead of files
             const formatAddress = (addr) => ({
                 division: addr.division,
                 district: addr.district,
@@ -656,32 +663,31 @@ export default function UserRegistrationForm() {
                 detailed_address: addr.detailedAddress,
             });
 
-            formData.append(
-                "present_address",
-                JSON.stringify(formatAddress(presentAddress)),
-            );
-            formData.append("same_as_present", sameAsPresentAddress);
-            formData.append(
-                "permanent_address",
-                JSON.stringify(
-                    formatAddress(
-                        sameAsPresentAddress
-                            ? presentAddress
-                            : permanentAddress,
-                    ),
+            const payload = {
+                first_name: basicInfo.firstName,
+                last_name: basicInfo.lastName,
+                username: basicInfo.username,
+                email: basicInfo.email,
+                password: basicInfo.password,
+                confirm_password: basicInfo.confirmPassword,
+                phone: basicInfo.phone,
+                date_of_birth: basicInfo.dateOfBirth,
+                gender: basicInfo.gender,
+                terms_accepted: true,
+                present_address: formatAddress(presentAddress),
+                same_as_present: sameAsPresentAddress,
+                permanent_address: formatAddress(
+                    sameAsPresentAddress ? presentAddress : permanentAddress,
                 ),
-            );
-
-            // NID
-            formData.append("nid_number", nidData.nidNumber);
-            if (nidFrontImage) formData.append("nid_front", nidFrontImage);
-            if (nidBackImage) formData.append("nid_back", nidBackImage);
-
-            formData.append("role", "user");
+                nid_number: nidData.nidNumber,
+                nid_front_url: nidFrontUrl,
+                nid_back_url: nidBackUrl,
+                role: "user",
+            };
 
             const {data, error: apiError} = await api.post(
                 "/user/register",
-                formData,
+                payload,
             );
 
             if (apiError) {
@@ -705,7 +711,9 @@ export default function UserRegistrationForm() {
             );
         } catch (err) {
             toast.error(
-                t("auth.errorNetwork") || "Network error. Please try again.",
+                err?.message ||
+                    t("auth.errorNetwork") ||
+                    "Network error. Please try again.",
             );
         } finally {
             setIsLoading(false);
