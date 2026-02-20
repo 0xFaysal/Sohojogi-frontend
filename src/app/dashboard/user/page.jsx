@@ -30,7 +30,7 @@ export default function UserDashboard() {
     const paymentToastShown = useRef(false);
 
     // Real-time socket notifications
-    const { unreadCount } = useNotificationSocket("user");
+    const {unreadCount} = useNotificationSocket("user");
 
     // Get data from store
     const {
@@ -109,13 +109,17 @@ export default function UserDashboard() {
         if (paymentToastShown.current) return;
         const paymentResult = searchParams.get("payment");
         const tab = searchParams.get("tab");
-        
+
         if (paymentResult) {
             paymentToastShown.current = true;
             const amount = searchParams.get("amount");
-            
+
             if (paymentResult === "success") {
-                toast.success(amount ? `Payment of ৳${amount} completed successfully!` : "Payment completed successfully!");
+                toast.success(
+                    amount
+                        ? `Payment of ৳${amount} completed successfully!`
+                        : "Payment completed successfully!",
+                );
                 // Refresh data
                 fetchActiveDues();
                 fetchDueSummary();
@@ -125,25 +129,40 @@ export default function UserDashboard() {
             } else if (paymentResult === "cancelled") {
                 toast.info("Payment was cancelled.");
             } else if (paymentResult === "validation_failed") {
-                toast.error("Payment validation failed. Contact support if amount was deducted.");
+                toast.error(
+                    "Payment validation failed. Contact support if amount was deducted.",
+                );
             } else if (paymentResult === "error") {
-                toast.error("Something went wrong with the payment. Contact support.");
+                toast.error(
+                    "Something went wrong with the payment. Contact support.",
+                );
             }
 
             // Switch to transactions tab if indicated
             if (tab === "transactions") {
                 setActiveTab("transactions");
             }
-            
+
             // Clean URL params
-            router.replace("/dashboard/user", { scroll: false });
+            router.replace("/dashboard/user", {scroll: false});
         }
-    }, [searchParams, router, fetchActiveDues, fetchDueSummary, fetchCreditScore]);
+    }, [
+        searchParams,
+        router,
+        fetchActiveDues,
+        fetchDueSummary,
+        fetchCreditScore,
+    ]);
 
     // Compute stats from real data
-    const pendingPayments = pendingApprovals.length || activeDues.filter(
-        (d) => d.status === "PENDING_APPROVAL" || d.status === "PENDING" || d.status === "pending",
-    ).length;
+    const pendingPayments =
+        pendingApprovals.length ||
+        activeDues.filter(
+            (d) =>
+                d.status === "PENDING_APPROVAL" ||
+                d.status === "PENDING" ||
+                d.status === "pending",
+        ).length;
 
     const totalBaki =
         dueSummary?.summary?.total_outstanding ||
@@ -155,7 +174,10 @@ export default function UserDashboard() {
         );
 
     const totalPaid =
-        dueSummary?.summary?.paid_count || dueSummary?.total_paid || dueSummary?.totalPaid || 0;
+        dueSummary?.summary?.paid_count ||
+        dueSummary?.total_paid ||
+        dueSummary?.totalPaid ||
+        0;
 
     // Build a user-like object for components that need the old shape
     const userWithStats = user
@@ -175,22 +197,18 @@ export default function UserDashboard() {
                   "C",
               totalBaki,
               totalPaid,
-              creditLimit:
-                  creditScore?.credit_limit || user.credit_limit || 0,
+              creditLimit: creditScore?.credit_limit || user.credit_limit || 0,
               usedCredit:
                   creditScore?.used_credit || user.used_credit || totalBaki,
               availableCredit:
-                  creditScore?.available_credit ||
-                  user.available_credit ||
-                  0,
+                  creditScore?.available_credit || user.available_credit || 0,
               paymentHistory: dueSummary?.payment_history ||
                   dueSummary?.paymentHistory || {
                       onTime:
                           dueSummary?.on_time_payments ||
                           dueSummary?.onTime ||
                           0,
-                      late:
-                          dueSummary?.late_payments || dueSummary?.late || 0,
+                      late: dueSummary?.late_payments || dueSummary?.late || 0,
                       missed:
                           dueSummary?.missed_payments ||
                           dueSummary?.missed ||
@@ -203,26 +221,19 @@ export default function UserDashboard() {
               phone: user.phone || "",
               nid: user.nid_number || user.nid || "",
               isVerified: user.is_verified || user.isVerified || false,
-              dateOfBirth:
-                  user.date_of_birth || user.dateOfBirth || null,
+              dateOfBirth: user.date_of_birth || user.dateOfBirth || null,
               gender: user.gender || null,
-              fatherName:
-                  user.father_name || user.fatherName || null,
-              motherName:
-                  user.mother_name || user.motherName || null,
+              fatherName: user.father_name || user.fatherName || null,
+              motherName: user.mother_name || user.motherName || null,
               occupation: user.occupation || null,
-              monthlyIncome:
-                  user.monthly_income || user.monthlyIncome || null,
+              monthlyIncome: user.monthly_income || user.monthlyIncome || null,
               alternatePhone:
                   user.alternate_phone || user.alternatePhone || null,
-              joinedDate:
-                  user.created_at || user.joinedDate || null,
+              joinedDate: user.created_at || user.joinedDate || null,
               presentAddress:
                   user.present_address || user.presentAddress || null,
               permanentAddress:
-                  user.permanent_address ||
-                  user.permanentAddress ||
-                  null,
+                  user.permanent_address || user.permanentAddress || null,
               address: user.address || user.detailed_address || null,
               verificationDate:
                   user.verified_at || user.verificationDate || null,
@@ -284,10 +295,10 @@ export default function UserDashboard() {
     // Loading state
     if (profileLoading || !userWithStats) {
         return (
-            <div className="min-h-screen bg-background flex items-center justify-center">
-                <div className="text-center">
-                    <div className="w-12 h-12 border-4 border-purple-500 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-                    <p className="text-text-secondary">
+            <div className='min-h-screen bg-background flex items-center justify-center'>
+                <div className='text-center'>
+                    <div className='w-12 h-12 border-4 border-purple-500 border-t-transparent rounded-full animate-spin mx-auto mb-4' />
+                    <p className='text-text-secondary'>
                         Loading your dashboard...
                     </p>
                 </div>
@@ -381,14 +392,10 @@ export default function UserDashboard() {
                 )}
 
                 {activeTab === "transactions" && (
-                    <UserTransactionsTab
-                        getStatusColor={getStatusColor}
-                    />
+                    <UserTransactionsTab getStatusColor={getStatusColor} />
                 )}
 
-                {activeTab === "shops" && (
-                    <UserShopsTab user={userWithStats} />
-                )}
+                {activeTab === "shops" && <UserShopsTab user={userWithStats} />}
 
                 {activeTab === "settings" && (
                     <UserSettingsTab user={userWithStats} />
@@ -406,7 +413,7 @@ export default function UserDashboard() {
             <NotificationModal
                 showModal={showNotifications}
                 setShowModal={setShowNotifications}
-                userType="user"
+                userType='user'
                 userData={userWithStats}
             />
 
