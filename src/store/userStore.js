@@ -57,9 +57,13 @@ export const useUserStore = create((set, get) => ({
 
     updateProfilePhoto: async (fileOrFormData) => {
         try {
+            const MAX_SIZE = 3 * 1024 * 1024; // 3MB
             // If it's a File, upload to Cloudinary first then send URL
             let payload;
             if (fileOrFormData instanceof File) {
+                if (fileOrFormData.size > MAX_SIZE) {
+                    return {error: "Image must be less than 3MB"};
+                }
                 const result = await uploadToCloudinary(
                     fileOrFormData,
                     "sohojogi/profile",

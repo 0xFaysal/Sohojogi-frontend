@@ -20,7 +20,7 @@ import {
 
 gsap.registerPlugin(useGSAP);
 
-const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+const MAX_FILE_SIZE = 3 * 1024 * 1024; // 3MB
 const ALLOWED_FILE_TYPES = ["image/jpeg", "image/png", "image/jpg"];
 const BD_PHONE_REGEX = /^(?:\+?88)?01[3-9]\d{8}$/;
 
@@ -460,7 +460,7 @@ export default function ShopRegistrationForm() {
             }
             if (file.size > MAX_FILE_SIZE) {
                 toast.error(
-                    t("auth.errorImageSize") || "Image must be less than 5MB",
+                    t("auth.errorImageSize") || "Image must be less than 3MB",
                 );
                 return;
             }

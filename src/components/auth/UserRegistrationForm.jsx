@@ -20,7 +20,7 @@ import {toast} from "react-toastify";
 
 gsap.registerPlugin(useGSAP);
 
-const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+const MAX_FILE_SIZE = 3 * 1024 * 1024; // 3MB
 const ALLOWED_FILE_TYPES = ["image/jpeg", "image/png", "image/jpg"];
 
 export default function UserRegistrationForm() {
@@ -418,7 +418,7 @@ export default function UserRegistrationForm() {
             }
             if (file.size > MAX_FILE_SIZE) {
                 toast.error(
-                    t("auth.errorImageSize") || "Image must be less than 5MB",
+                    t("auth.errorImageSize") || "Image must be less than 3MB",
                 );
                 return;
             }

@@ -19,6 +19,8 @@ const UPLOAD_PRESET =
     process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET || "sohojogi_uploads";
 const UPLOAD_URL = `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/auto/upload`;
 
+const MAX_FILE_SIZE = 3 * 1024 * 1024; // 3MB
+
 /**
  * Upload a single file to Cloudinary from the browser.
  *
@@ -32,6 +34,12 @@ export async function uploadToCloudinary(
     folder = "sohojogi/temp",
     onProgress = null,
 ) {
+    if (file.size > MAX_FILE_SIZE) {
+        throw new Error(
+            `File too large (${(file.size / 1024 / 1024).toFixed(1)}MB). Maximum allowed size is 3MB.`,
+        );
+    }
+
     const fd = new FormData();
     fd.append("file", file);
     fd.append("upload_preset", UPLOAD_PRESET);
