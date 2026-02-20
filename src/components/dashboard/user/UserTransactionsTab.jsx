@@ -599,7 +599,12 @@ function ReportIssueModal({transaction, onClose}) {
 // ═══════════════════════════════════════════════════════════
 // Active Dues Dashboard Section
 // ═══════════════════════════════════════════════════════════
-function ActiveDuesDashboard({getStatusColor, onViewDetail, onPay, refreshKey = 0}) {
+function ActiveDuesDashboard({
+    getStatusColor,
+    onViewDetail,
+    onPay,
+    refreshKey = 0,
+}) {
     const {fetchDueSummary, fetchActiveDues, fetchTransactionAnalytics} =
         useUserStore();
     const [summary, setSummary] = useState(null);
@@ -1106,7 +1111,12 @@ function PaymentHistorySection() {
 // ═══════════════════════════════════════════════════════════
 // Transaction History Section (extracted from original)
 // ═══════════════════════════════════════════════════════════
-function TransactionHistorySection({getStatusColor, onViewDetail, onPay, refreshKey = 0}) {
+function TransactionHistorySection({
+    getStatusColor,
+    onViewDetail,
+    onPay,
+    refreshKey = 0,
+}) {
     const {
         transactionHistory,
         transactionHistoryTotal,
