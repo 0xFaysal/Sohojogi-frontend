@@ -123,7 +123,16 @@ export function AdminVerificationTab() {
                                         <div className='w-14 h-14 rounded-xl bg-purple-500/20 flex items-center justify-center text-2xl shrink-0 overflow-hidden'>
                                             {shop.logo || shop.shop_logo ? (
                                                 <img
-                                                    src={`${SERVER_URL}${shop.logo || shop.shop_logo}`}
+                                                    src={(() => {
+                                                        const l =
+                                                            shop.logo ||
+                                                            shop.shop_logo;
+                                                        return l.startsWith(
+                                                            "http",
+                                                        )
+                                                            ? l
+                                                            : `${SERVER_URL}${l}`;
+                                                    })()}
                                                     alt=''
                                                     className='w-full h-full object-cover'
                                                 />

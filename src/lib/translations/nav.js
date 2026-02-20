@@ -8,6 +8,7 @@ const nav = {
             contact: "Contact",
             login: "Login",
             register: "Register",
+            dashboard: "Dashboard",
         },
     },
     bn: {
@@ -18,6 +19,7 @@ const nav = {
             contact: "যোগাযোগ",
             login: "লগইন",
             register: "রেজিস্টার",
+            dashboard: "ড্যাশবোর্ড",
         },
     },
 };
