@@ -192,6 +192,15 @@ export const useShopStore = create((set, get) => ({
         return {data: data?.data || data};
     },
 
+    initiateSSLPayment: async (paymentData) => {
+        const {data, error} = await api.post(
+            `/shop/payments/ssl/initiate`,
+            paymentData,
+        );
+        if (error) return {error};
+        return {data: data?.data || data};
+    },
+
     cancelDue: async (dueId, reason) => {
         const {data, error} = await api.delete(`/shop/dues/${dueId}`, {
             body: {reason},
@@ -394,6 +403,13 @@ export const useShopStore = create((set, get) => ({
             page: params.page || 1,
             limit: params.limit || 20,
             ...(params.type && {type: params.type}),
+            ...(params.status && {status: params.status}),
+            ...(params.payment_method && {
+                payment_method: params.payment_method,
+            }),
+            ...(params.search && {search: params.search}),
+            ...(params.date_from && {date_from: params.date_from}),
+            ...(params.date_to && {date_to: params.date_to}),
         }).toString();
         const {data, error} = await api.get(`/shop/payments?${query}`);
         if (error) {

@@ -1,16 +1,22 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useLang } from "@/hooks/useLang";
+import {useEffect, useRef, useState} from "react";
+import {useLang} from "@/hooks/useLang";
 import gsap from "gsap";
 
-export function Preloader({ onComplete }) {
+export function Preloader({onComplete}) {
     const [count, setCount] = useState(0);
-    const { t } = useLang();
+    const {t} = useLang();
+    // Store onComplete in a ref so the GSAP effect only runs once on mount
+    // and doesn't restart when the parent re-renders with a new function reference
+    const onCompleteRef = useRef(onComplete);
+    useEffect(() => {
+        onCompleteRef.current = onComplete;
+    }, [onComplete]);
 
     useEffect(() => {
         // Counter animation
-        const counter = { value: 0 };
+        const counter = {value: 0};
         gsap.to(counter, {
             value: 100,
             duration: 2.5,
@@ -21,7 +27,7 @@ export function Preloader({ onComplete }) {
         // Main timeline
         const tl = gsap.timeline({
             onComplete: () => {
-                if (onComplete) onComplete();
+                if (onCompleteRef.current) onCompleteRef.current();
             },
         });
 
@@ -31,33 +37,45 @@ export function Preloader({ onComplete }) {
             duration: 2.5,
             ease: "power2.out",
         })
-        // Animate logo pulse
-        .to(".preloader-logo", {
-            scale: 1.1,
-            duration: 0.3,
-            ease: "power2.inOut",
-            yoyo: true,
-            repeat: 1,
-        }, "-=0.5")
-        // Slide up reveal
-        .to(".preloader-content", {
-            y: -20,
-            opacity: 0,
-            duration: 0.5,
-            ease: "power3.in",
-        })
-        .to(".preloader", {
-            yPercent: -100,
-            duration: 0.8,
-            ease: "power4.inOut",
-        })
-        .to(".preloader-reveal", {
-            yPercent: -100,
-            duration: 0.6,
-            ease: "power4.inOut",
-        }, "-=0.4");
+            // Animate logo pulse
+            .to(
+                ".preloader-logo",
+                {
+                    scale: 1.1,
+                    duration: 0.3,
+                    ease: "power2.inOut",
+                    yoyo: true,
+                    repeat: 1,
+                },
+                "-=0.5",
+            )
+            // Slide up reveal
+            .to(".preloader-content", {
+                y: -20,
+                opacity: 0,
+                duration: 0.5,
+                ease: "power3.in",
+            })
+            .to(".preloader", {
+                yPercent: -100,
+                duration: 0.8,
+                ease: "power4.inOut",
+            })
+            .to(
+                ".preloader-reveal",
+                {
+                    yPercent: -100,
+                    duration: 0.6,
+                    ease: "power4.inOut",
+                },
+                "-=0.4",
+            );
 
-    }, [onComplete]);
+        return () => {
+            tl.kill();
+        };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []); // Run only once on mount — onComplete is accessed via ref
 
     return (
         <>

@@ -39,7 +39,19 @@ function setAuthTokenCookie(token) {
     if (typeof document === "undefined") return;
     const isSecure = window.location.protocol === "https:";
     const secureFlag = isSecure ? "; Secure" : "";
-    document.cookie = `auth_token=${token}; path=/; max-age=${15 * 60}; SameSite=Strict${secureFlag}`;
+    document.cookie = `auth_token=${token}; path=/; max-age=${15 * 60}; SameSite=Lax${secureFlag}`;
+}
+
+/**
+ * Decode a JWT and return its expiry as a Unix timestamp (ms), or null.
+ */
+function getTokenExpiryMs(token) {
+    try {
+        const payload = JSON.parse(atob(token.split(".")[1]));
+        return payload.exp ? payload.exp * 1000 : null;
+    } catch {
+        return null;
+    }
 }
 
 // ---- Refresh endpoint mapping ----
@@ -60,6 +72,7 @@ const SKIP_REFRESH_PATTERNS = [
     "/login",
     "/verify-otp",
     "/register",
+    "/logout",
 ];
 
 class ApiService {
@@ -67,10 +80,58 @@ class ApiService {
         this.baseURL = baseURL;
         // Mutex: only one refresh in-flight at a time
         this._refreshPromise = null;
+        // Called when a 401 cannot be recovered (refresh token also expired)
+        this._onUnauthenticated = null;
+        // In-memory fallback for refresh token (httpOnly cookies can't be read by JS)
+        this._refreshTokenInMemory = null;
+        // Guard: prevent cascading _onUnauthenticated calls
+        this._logoutInProgress = false;
+    }
+
+    /**
+     * Register a callback to invoke when the session is fully expired.
+     * Use this to log out the user and redirect to login.
+     */
+    setOnUnauthenticated(callback) {
+        this._onUnauthenticated = callback;
+        // Reset the guard when a new callback is registered (e.g., after re-login)
+        this._logoutInProgress = false;
+    }
+
+    /**
+     * Store the refresh token in memory so client-side refresh works
+     * even when the cookie is httpOnly and unreadable by JavaScript.
+     */
+    setRefreshToken(token) {
+        this._refreshTokenInMemory = token;
+    }
+
+    /**
+     * Clear the in-memory refresh token (e.g., on logout).
+     */
+    clearRefreshToken() {
+        this._refreshTokenInMemory = null;
+    }
+
+    /**
+     * Returns how many milliseconds until the current access token expires.
+     * Returns null if token is missing or can't be decoded.
+     * Returns 0 if already expired.
+     */
+    getAccessTokenTtlMs() {
+        const token = getCookie("auth_token");
+        if (!token) return null;
+        const expiryMs = getTokenExpiryMs(token);
+        if (!expiryMs) return null;
+        return Math.max(0, expiryMs - Date.now());
     }
 
     /**
      * Attempt to refresh the access token using the stored refresh_token cookie.
+     * Works in three modes:
+     *  1. In-memory token (most reliable — stored by setRefreshToken)
+     *  2. Non-httpOnly cookie (if readable by JS)
+     *  3. httpOnly cookie (sent automatically via credentials: "include")
      * Returns true on success, false on failure.
      */
     async _tryRefreshToken() {
@@ -81,14 +142,9 @@ class ApiService {
 
         this._refreshPromise = (async () => {
             try {
-                const refreshToken = getCookie("refresh_token");
                 const role = getCookie("user_role");
-
-                if (!refreshToken || !role) {
-                    console.warn("[API] Refresh skipped: missing", {
-                        hasRefreshToken: !!refreshToken,
-                        role,
-                    });
+                if (!role) {
+                    console.warn("[API] Refresh skipped: no user_role cookie");
                     return false;
                 }
 
@@ -98,16 +154,29 @@ class ApiService {
                     return false;
                 }
 
+                // Try to read the refresh token from multiple sources
+                const refreshToken =
+                    this._refreshTokenInMemory ||
+                    getCookie("refresh_token") ||
+                    null;
+
                 console.log(
                     "[API] Refreshing access token via",
                     refreshEndpoint,
+                    refreshToken
+                        ? "(token in body)"
+                        : "(relying on httpOnly cookie)",
                 );
+
+                // Build the request body — include token if we have it,
+                // otherwise the backend will read it from the httpOnly cookie
+                const body = refreshToken ? {refresh_token: refreshToken} : {};
 
                 const res = await fetch(`${this.baseURL}${refreshEndpoint}`, {
                     method: "POST",
                     headers: {"Content-Type": "application/json"},
                     credentials: "include",
-                    body: JSON.stringify({refresh_token: refreshToken}),
+                    body: JSON.stringify(body),
                 });
 
                 if (!res.ok) {
@@ -163,6 +232,7 @@ class ApiService {
             credentials = true,
             cache,
             token,
+            signal,
             _isRetry = false,
         } = options;
 
@@ -199,6 +269,10 @@ class ApiService {
             fetchConfig.cache = cache;
         }
 
+        if (signal) {
+            fetchConfig.signal = signal;
+        }
+
         if (body) {
             fetchConfig.body =
                 body instanceof FormData ? body : JSON.stringify(body);
@@ -232,6 +306,12 @@ class ApiService {
                             ...options,
                             _isRetry: true,
                         });
+                    }
+                    // Refresh also failed — session is fully expired
+                    // Guard prevents multiple concurrent logouts
+                    if (!this._logoutInProgress && this._onUnauthenticated) {
+                        this._logoutInProgress = true;
+                        this._onUnauthenticated();
                     }
                 }
 

@@ -79,6 +79,8 @@ export function ShopPOSTab({
     setSelectedCustomer,
     paymentType,
     setPaymentType,
+    cashAmount,
+    setCashAmount,
     barcodeInput,
     setBarcodeInput,
     handleBarcodeSearch,
@@ -734,12 +736,12 @@ export function ShopPOSTab({
                                         <label className='text-text-secondary text-sm block mb-2'>
                                             Payment Type
                                         </label>
-                                        <div className='flex gap-2'>
+                                        <div className='grid grid-cols-2 gap-2'>
                                             <button
                                                 onClick={() =>
                                                     setPaymentType("paid")
                                                 }
-                                                className={`flex-1 py-2 px-4 rounded-xl text-sm font-medium transition-all ${
+                                                className={`py-2 px-3 rounded-xl text-sm font-medium transition-all ${
                                                     paymentType === "paid"
                                                         ? "bg-green-500/20 text-green-400 border border-green-500/30"
                                                         : "bg-surface-light text-text-secondary hover:bg-white/10"
@@ -751,16 +753,120 @@ export function ShopPOSTab({
                                                 onClick={() =>
                                                     setPaymentType("due")
                                                 }
-                                                className={`flex-1 py-2 px-4 rounded-xl text-sm font-medium transition-all ${
+                                                className={`py-2 px-3 rounded-xl text-sm font-medium transition-all ${
                                                     paymentType === "due"
                                                         ? "bg-yellow-500/20 text-yellow-400 border border-yellow-500/30"
                                                         : "bg-surface-light text-text-secondary hover:bg-white/10"
                                                 }`}
                                             >
-                                                📝 Due (Baki)
+                                                📝 Full Due
+                                            </button>
+                                            <button
+                                                onClick={() =>
+                                                    setPaymentType("partial")
+                                                }
+                                                className={`py-2 px-3 rounded-xl text-sm font-medium transition-all ${
+                                                    paymentType === "partial"
+                                                        ? "bg-orange-500/20 text-orange-400 border border-orange-500/30"
+                                                        : "bg-surface-light text-text-secondary hover:bg-white/10"
+                                                }`}
+                                            >
+                                                💳 Partial Due
+                                            </button>
+                                            <button
+                                                onClick={() =>
+                                                    setPaymentType("ssl")
+                                                }
+                                                className={`py-2 px-3 rounded-xl text-sm font-medium transition-all ${
+                                                    paymentType === "ssl"
+                                                        ? "bg-blue-500/20 text-blue-400 border border-blue-500/30"
+                                                        : "bg-surface-light text-text-secondary hover:bg-white/10"
+                                                }`}
+                                            >
+                                                🔒 SSL Pay
                                             </button>
                                         </div>
                                     </div>
+
+                                    {/* Partial Due: Cash amount input */}
+                                    {paymentType === "partial" && (
+                                        <div className='mb-4 p-3 bg-orange-500/10 border border-orange-500/20 rounded-xl'>
+                                            <label className='text-orange-300 text-sm block mb-2'>
+                                                Cash Amount
+                                            </label>
+                                            <input
+                                                type='number'
+                                                min='1'
+                                                max={getCartTotal() - 1}
+                                                value={cashAmount}
+                                                onChange={(e) =>
+                                                    setCashAmount(
+                                                        e.target.value,
+                                                    )
+                                                }
+                                                placeholder='Enter cash amount...'
+                                                className='w-full px-3 py-2 bg-surface border border-white/10 rounded-lg text-white focus:border-orange-500 focus:outline-none'
+                                            />
+                                            {cashAmount &&
+                                                parseFloat(cashAmount) > 0 && (
+                                                    <div className='mt-2 text-sm space-y-1'>
+                                                        <div className='flex justify-between text-green-400'>
+                                                            <span>Cash:</span>
+                                                            <span>
+                                                                ৳
+                                                                {parseFloat(
+                                                                    cashAmount,
+                                                                ).toLocaleString()}
+                                                            </span>
+                                                        </div>
+                                                        <div className='flex justify-between text-yellow-400'>
+                                                            <span>
+                                                                Due (Baki):
+                                                            </span>
+                                                            <span>
+                                                                ৳
+                                                                {(
+                                                                    getCartTotal() -
+                                                                    parseFloat(
+                                                                        cashAmount,
+                                                                    )
+                                                                ).toLocaleString()}
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                )}
+                                        </div>
+                                    )}
+
+                                    {/* SSL Payment info */}
+                                    {paymentType === "ssl" && (
+                                        <div className='mb-4 p-3 bg-blue-500/10 border border-blue-500/20 rounded-xl'>
+                                            <p className='text-blue-300 text-sm'>
+                                                A payment request will be sent
+                                                to the customer. They can pay
+                                                via SSLCommerz from their
+                                                dashboard.
+                                            </p>
+                                        </div>
+                                    )}
+
+                                    {/* Due/Partial/SSL warning if no customer selected */}
+                                    {paymentType !== "paid" &&
+                                        !selectedCustomer && (
+                                            <div className='mb-4 p-3 bg-red-500/10 border border-red-500/20 rounded-xl'>
+                                                <p className='text-red-400 text-sm'>
+                                                    ⚠️ Please select a customer
+                                                    for{" "}
+                                                    {paymentType === "due"
+                                                        ? "due"
+                                                        : paymentType ===
+                                                            "partial"
+                                                          ? "partial due"
+                                                          : "SSL"}{" "}
+                                                    payment.
+                                                </p>
+                                            </div>
+                                        )}
 
                                     <div className='flex justify-between text-lg font-bold mb-4'>
                                         <span>Total:</span>
@@ -770,12 +876,18 @@ export function ShopPOSTab({
                                     </div>
                                     <button
                                         onClick={handleDoCheckout}
-                                        disabled={checkingOut}
+                                        disabled={
+                                            checkingOut ||
+                                            (paymentType !== "paid" &&
+                                                !selectedCustomer)
+                                        }
                                         className='w-full py-3 bg-linear-to-r from-purple-500 to-pink-500 text-white rounded-xl font-medium hover:opacity-90 transition-opacity disabled:opacity-50'
                                     >
                                         {checkingOut
                                             ? "Processing..."
-                                            : "Complete Sale"}
+                                            : paymentType === "ssl"
+                                              ? "Send Payment Request"
+                                              : "Complete Sale"}
                                     </button>
                                 </div>
                             </>

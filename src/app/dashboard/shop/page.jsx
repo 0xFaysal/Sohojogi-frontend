@@ -6,8 +6,10 @@ import gsap from "gsap";
 import {useRouter} from "next/navigation";
 import {FloatingChatButton} from "@/components/chat";
 import {BellIcon, NotificationModal} from "@/components/dashboard/shared";
+import {toast} from "react-toastify";
 import {useShopStore} from "@/store/shopStore";
 import {useAuthStore} from "@/store/authStore";
+import useNotificationSocket from "@/hooks/useNotificationSocket";
 import {
     ShopSidebar,
     ShopMobileHeader,
@@ -33,6 +35,9 @@ export default function ShopDashboard() {
     const [showNotifications, setShowNotifications] = useState(false);
     const containerRef = useRef(null);
     const authUser = useAuthStore((s) => s.user);
+
+    // Real-time socket notifications
+    const {unreadCount} = useNotificationSocket("shop");
 
     // Shop store
     const {
@@ -65,6 +70,7 @@ export default function ShopDashboard() {
     const [cart, setCart] = useState([]);
     const [selectedCustomer, setSelectedCustomer] = useState(null);
     const [paymentType, setPaymentType] = useState("paid");
+    const [cashAmount, setCashAmount] = useState("");
     const [barcodeInput, setBarcodeInput] = useState("");
 
     // Initial data load
@@ -169,7 +175,10 @@ export default function ShopDashboard() {
             .getState()
             .lookupBarcode(barcodeInput);
         if (product) {
-            handleAddToCart(product);
+            const price =
+                parseFloat(product.discount_price || product.selling_price) ||
+                0;
+            handleAddToCart({...product, price, name: product.product_name});
             setBarcodeInput("");
         }
     }, [barcodeInput, handleAddToCart]);
@@ -196,6 +205,41 @@ export default function ShopDashboard() {
 
     const handleCheckout = async () => {
         if (cart.length === 0) return;
+        const total = getCartTotal();
+
+        // Build payments array based on payment type
+        let paymentsArr = [];
+        if (paymentType === "paid") {
+            paymentsArr = [{method: "CASH", amount: total}];
+        } else if (paymentType === "due") {
+            if (!selectedCustomer) {
+                toast.error("Please select a customer for due payment");
+                return;
+            }
+            paymentsArr = [{method: "DUE", amount: total}];
+        } else if (paymentType === "partial") {
+            if (!selectedCustomer) {
+                toast.error("Please select a customer for partial due");
+                return;
+            }
+            const cash = parseFloat(cashAmount) || 0;
+            if (cash <= 0 || cash >= total) {
+                toast.error("Cash amount must be between 0 and the total");
+                return;
+            }
+            paymentsArr = [
+                {method: "CASH", amount: cash},
+                {method: "DUE", amount: total - cash},
+            ];
+        } else if (paymentType === "ssl") {
+            if (!selectedCustomer) {
+                toast.error("Please select a customer for SSL payment request");
+                return;
+            }
+            // For SSL, send as SSL_COMMERZ so backend auto-approves the due and sends payment request
+            paymentsArr = [{method: "SSL_COMMERZ", amount: total}];
+        }
+
         const saleData = {
             items: cart.map((item) => ({
                 product_id: item.id,
@@ -203,12 +247,7 @@ export default function ShopDashboard() {
                 quantity: item.quantity,
                 discount_amount: 0,
             })),
-            payments: [
-                {
-                    method: paymentType === "due" ? "DUE" : "CASH",
-                    amount: 0, // Backend auto-fills with calculated total
-                },
-            ],
+            payments: paymentsArr,
             ...(selectedCustomer && {
                 customer_id: selectedCustomer.id || selectedCustomer.user_id,
             }),
@@ -218,6 +257,7 @@ export default function ShopDashboard() {
             setCart([]);
             setSelectedCustomer(null);
             setPaymentType("paid");
+            setCashAmount("");
             // Refresh data after successful sale
             fetchCustomers({page: 1});
             fetchProducts({page: 1, limit: 100});
@@ -279,7 +319,7 @@ export default function ShopDashboard() {
                 activeTab={activeTab}
                 setActiveTab={setActiveTab}
                 onNotificationClick={() => setShowNotifications(true)}
-                notificationCount={overdueCount}
+                notificationCount={unreadCount}
                 router={router}
             />
             <ShopMobileTabBar
@@ -327,9 +367,9 @@ export default function ShopDashboard() {
                             className='relative p-2 rounded-xl bg-surface-light hover:bg-white/10 transition-colors'
                         >
                             <BellIcon />
-                            {overdueCount > 0 && (
-                                <span className='absolute -top-1 -right-1 w-5 h-5 bg-red-500 rounded-full text-xs flex items-center justify-center'>
-                                    {overdueCount}
+                            {unreadCount > 0 && (
+                                <span className='absolute -top-1 -right-1 w-5 h-5 bg-red-500 rounded-full text-xs flex items-center justify-center animate-pulse'>
+                                    {unreadCount > 99 ? "99+" : unreadCount}
                                 </span>
                             )}
                         </button>
@@ -353,6 +393,8 @@ export default function ShopDashboard() {
                         setSelectedCustomer={setSelectedCustomer}
                         paymentType={paymentType}
                         setPaymentType={setPaymentType}
+                        cashAmount={cashAmount}
+                        setCashAmount={setCashAmount}
                         barcodeInput={barcodeInput}
                         setBarcodeInput={setBarcodeInput}
                         handleBarcodeSearch={handleBarcodeSearch}
