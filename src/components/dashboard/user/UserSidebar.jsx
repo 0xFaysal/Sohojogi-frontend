@@ -39,8 +39,8 @@ export function UserSidebar({activeTab, setActiveTab, user, getTierColor}) {
             >
                 <div className='flex items-center gap-3 mb-3'>
                     <div className='w-12 h-12 rounded-full bg-linear-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white font-bold text-lg'>
-                        {user.firstName[0]}
-                        {user.lastName[0]}
+                        {user.firstName?.[0]}
+                        {user.lastName?.[0]}
                     </div>
                     <div>
                         <p className='font-semibold'>

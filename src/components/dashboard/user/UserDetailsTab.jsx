@@ -264,20 +264,20 @@ export function UserDetailsTab({ user, getTierColor }) {
                 {user.presentAddress ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                         <div className="p-4 bg-surface-alt rounded-xl border border-border">
-                            <p className="text-xs text-text-secondary mb-1">House/Flat</p>
-                            <p className="font-medium">{user.presentAddress.house || "N/A"}</p>
+                            <p className="text-xs text-text-secondary mb-1">Detailed Address</p>
+                            <p className="font-medium">{user.presentAddress.detailed_address || user.presentAddress.house || "N/A"}</p>
                         </div>
                         <div className="p-4 bg-surface-alt rounded-xl border border-border">
-                            <p className="text-xs text-text-secondary mb-1">Area/Locality</p>
-                            <p className="font-medium">{user.presentAddress.area || "N/A"}</p>
+                            <p className="text-xs text-text-secondary mb-1">Thana/Upazila</p>
+                            <p className="font-medium">{user.presentAddress.thana || user.presentAddress.area || "N/A"}</p>
                         </div>
                         <div className="p-4 bg-surface-alt rounded-xl border border-border">
-                            <p className="text-xs text-text-secondary mb-1">City</p>
-                            <p className="font-medium">{user.presentAddress.city || "N/A"}</p>
+                            <p className="text-xs text-text-secondary mb-1">District</p>
+                            <p className="font-medium">{user.presentAddress.district || user.presentAddress.city || "N/A"}</p>
                         </div>
                         <div className="p-4 bg-surface-alt rounded-xl border border-border">
-                            <p className="text-xs text-text-secondary mb-1">Post Code</p>
-                            <p className="font-medium">{user.presentAddress.postCode || "N/A"}</p>
+                            <p className="text-xs text-text-secondary mb-1">Post Office</p>
+                            <p className="font-medium">{user.presentAddress.post_office || user.presentAddress.postCode || "N/A"}</p>
                         </div>
                         <div className="p-4 bg-surface-alt rounded-xl border border-border">
                             <p className="text-xs text-text-secondary mb-1">Division</p>
@@ -298,20 +298,20 @@ export function UserDetailsTab({ user, getTierColor }) {
                 {user.permanentAddress ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                         <div className="p-4 bg-surface-alt rounded-xl border border-border">
-                            <p className="text-xs text-text-secondary mb-1">House/Village</p>
-                            <p className="font-medium">{user.permanentAddress.house || "N/A"}</p>
+                            <p className="text-xs text-text-secondary mb-1">Detailed Address</p>
+                            <p className="font-medium">{user.permanentAddress.detailed_address || user.permanentAddress.house || "N/A"}</p>
                         </div>
                         <div className="p-4 bg-surface-alt rounded-xl border border-border">
-                            <p className="text-xs text-text-secondary mb-1">Area/Upazila</p>
-                            <p className="font-medium">{user.permanentAddress.area || "N/A"}</p>
+                            <p className="text-xs text-text-secondary mb-1">Thana/Upazila</p>
+                            <p className="font-medium">{user.permanentAddress.thana || user.permanentAddress.area || "N/A"}</p>
                         </div>
                         <div className="p-4 bg-surface-alt rounded-xl border border-border">
                             <p className="text-xs text-text-secondary mb-1">District</p>
-                            <p className="font-medium">{user.permanentAddress.city || "N/A"}</p>
+                            <p className="font-medium">{user.permanentAddress.district || user.permanentAddress.city || "N/A"}</p>
                         </div>
                         <div className="p-4 bg-surface-alt rounded-xl border border-border">
-                            <p className="text-xs text-text-secondary mb-1">Post Code</p>
-                            <p className="font-medium">{user.permanentAddress.postCode || "N/A"}</p>
+                            <p className="text-xs text-text-secondary mb-1">Post Office</p>
+                            <p className="font-medium">{user.permanentAddress.post_office || user.permanentAddress.postCode || "N/A"}</p>
                         </div>
                         <div className="p-4 bg-surface-alt rounded-xl border border-border">
                             <p className="text-xs text-text-secondary mb-1">Division</p>
@@ -406,27 +406,27 @@ export function UserDetailsTab({ user, getTierColor }) {
                     <div className="p-5 bg-surface-alt rounded-xl border border-border space-y-4">
                         <div className="flex justify-between items-center">
                             <span className="text-sm text-text-secondary">Credit Limit</span>
-                            <span className="font-bold">৳{user.creditLimit?.toLocaleString()}</span>
+                            <span className="font-bold">৳{(user.creditLimit || 0).toLocaleString()}</span>
                         </div>
                         <div className="flex justify-between items-center">
                             <span className="text-sm text-text-secondary">Used Credit</span>
-                            <span className="font-bold text-orange-400">৳{user.usedCredit?.toLocaleString()}</span>
+                            <span className="font-bold text-orange-400">৳{(user.usedCredit || 0).toLocaleString()}</span>
                         </div>
                         <div className="flex justify-between items-center">
                             <span className="text-sm text-text-secondary">Available Credit</span>
-                            <span className="font-bold text-green-400">৳{user.availableCredit?.toLocaleString()}</span>
+                            <span className="font-bold text-green-400">৳{(user.availableCredit || 0).toLocaleString()}</span>
                         </div>
                         <div className="pt-2 border-t border-border">
                             <div className="flex justify-between items-center mb-2">
                                 <span className="text-xs text-text-secondary">Usage</span>
                                 <span className="text-xs font-medium">
-                                    {Math.round((user.usedCredit / user.creditLimit) * 100)}%
+                                    {user.creditLimit ? Math.round(((user.usedCredit || 0) / user.creditLimit) * 100) : 0}%
                                 </span>
                             </div>
                             <div className="w-full bg-background rounded-full h-2">
                                 <div 
                                     className="h-2 rounded-full bg-linear-to-r from-purple-500 to-pink-500"
-                                    style={{ width: `${(user.usedCredit / user.creditLimit) * 100}%` }}
+                                    style={{ width: `${user.creditLimit ? ((user.usedCredit || 0) / user.creditLimit) * 100 : 0}%` }}
                                 />
                             </div>
                         </div>
@@ -440,44 +440,54 @@ export function UserDetailsTab({ user, getTierColor }) {
                     <ChartIcon />
                     Payment History Summary
                 </h3>
-                <div className="grid grid-cols-3 gap-4">
-                    <div className="p-4 bg-green-500/10 rounded-xl border border-green-500/20 text-center">
-                        <p className="text-3xl font-bold text-green-400">{user.paymentHistory?.onTime || 0}</p>
-                        <p className="text-sm text-text-secondary mt-1">On-Time Payments</p>
-                    </div>
-                    <div className="p-4 bg-yellow-500/10 rounded-xl border border-yellow-500/20 text-center">
-                        <p className="text-3xl font-bold text-yellow-400">{user.paymentHistory?.late || 0}</p>
-                        <p className="text-sm text-text-secondary mt-1">Late Payments</p>
-                    </div>
-                    <div className="p-4 bg-red-500/10 rounded-xl border border-red-500/20 text-center">
-                        <p className="text-3xl font-bold text-red-400">{user.paymentHistory?.missed || 0}</p>
-                        <p className="text-sm text-text-secondary mt-1">Missed Payments</p>
-                    </div>
-                </div>
-                
-                {/* Payment Performance */}
-                <div className="mt-4 p-4 bg-surface-alt rounded-xl">
-                    <div className="flex justify-between items-center mb-2">
-                        <span className="text-sm text-text-secondary">Payment Performance</span>
-                        <span className="text-sm font-medium text-green-400">
-                            {Math.round((user.paymentHistory?.onTime / (user.paymentHistory?.onTime + user.paymentHistory?.late + user.paymentHistory?.missed || 1)) * 100)}% On-Time
-                        </span>
-                    </div>
-                    <div className="w-full bg-background rounded-full h-3 overflow-hidden flex">
-                        <div 
-                            className="h-3 bg-green-500"
-                            style={{ width: `${(user.paymentHistory?.onTime / (user.paymentHistory?.onTime + user.paymentHistory?.late + user.paymentHistory?.missed || 1)) * 100}%` }}
-                        />
-                        <div 
-                            className="h-3 bg-yellow-500"
-                            style={{ width: `${(user.paymentHistory?.late / (user.paymentHistory?.onTime + user.paymentHistory?.late + user.paymentHistory?.missed || 1)) * 100}%` }}
-                        />
-                        <div 
-                            className="h-3 bg-red-500"
-                            style={{ width: `${(user.paymentHistory?.missed / (user.paymentHistory?.onTime + user.paymentHistory?.late + user.paymentHistory?.missed || 1)) * 100}%` }}
-                        />
-                    </div>
-                </div>
+                {(() => {
+                    const onTime = user.paymentHistory?.onTime || user.paymentHistory?.on_time || 0;
+                    const late = user.paymentHistory?.late || user.paymentHistory?.late_payments || 0;
+                    const missed = user.paymentHistory?.missed || user.paymentHistory?.missed_payments || 0;
+                    const total = onTime + late + missed || 1;
+                    return (
+                        <>
+                            <div className="grid grid-cols-3 gap-4">
+                                <div className="p-4 bg-green-500/10 rounded-xl border border-green-500/20 text-center">
+                                    <p className="text-3xl font-bold text-green-400">{onTime}</p>
+                                    <p className="text-sm text-text-secondary mt-1">On-Time Payments</p>
+                                </div>
+                                <div className="p-4 bg-yellow-500/10 rounded-xl border border-yellow-500/20 text-center">
+                                    <p className="text-3xl font-bold text-yellow-400">{late}</p>
+                                    <p className="text-sm text-text-secondary mt-1">Late Payments</p>
+                                </div>
+                                <div className="p-4 bg-red-500/10 rounded-xl border border-red-500/20 text-center">
+                                    <p className="text-3xl font-bold text-red-400">{missed}</p>
+                                    <p className="text-sm text-text-secondary mt-1">Missed Payments</p>
+                                </div>
+                            </div>
+                            
+                            {/* Payment Performance */}
+                            <div className="mt-4 p-4 bg-surface-alt rounded-xl">
+                                <div className="flex justify-between items-center mb-2">
+                                    <span className="text-sm text-text-secondary">Payment Performance</span>
+                                    <span className="text-sm font-medium text-green-400">
+                                        {Math.round((onTime / total) * 100)}% On-Time
+                                    </span>
+                                </div>
+                                <div className="w-full bg-background rounded-full h-3 overflow-hidden flex">
+                                    <div 
+                                        className="h-3 bg-green-500"
+                                        style={{ width: `${(onTime / total) * 100}%` }}
+                                    />
+                                    <div 
+                                        className="h-3 bg-yellow-500"
+                                        style={{ width: `${(late / total) * 100}%` }}
+                                    />
+                                    <div 
+                                        className="h-3 bg-red-500"
+                                        style={{ width: `${(missed / total) * 100}%` }}
+                                    />
+                                </div>
+                            </div>
+                        </>
+                    );
+                })()}
             </div>
 
             {/* Financial Summary */}
@@ -485,11 +495,11 @@ export function UserDetailsTab({ user, getTierColor }) {
                 <h3 className="font-semibold mb-4">Financial Summary</h3>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                     <div className="p-4 bg-surface-alt rounded-xl text-center">
-                        <p className="text-2xl font-bold text-purple-400">৳{user.totalPaid?.toLocaleString()}</p>
+                        <p className="text-2xl font-bold text-purple-400">৳{(user.totalPaid || 0).toLocaleString()}</p>
                         <p className="text-xs text-text-secondary mt-1">Total Paid</p>
                     </div>
                     <div className="p-4 bg-surface-alt rounded-xl text-center">
-                        <p className="text-2xl font-bold text-orange-400">৳{user.totalBaki?.toLocaleString()}</p>
+                        <p className="text-2xl font-bold text-orange-400">৳{(user.totalBaki || 0).toLocaleString()}</p>
                         <p className="text-xs text-text-secondary mt-1">Current Baki</p>
                     </div>
                     <div className="p-4 bg-surface-alt rounded-xl text-center">

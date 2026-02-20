@@ -62,7 +62,7 @@ export function UserMobileHeader({
                     className='relative flex items-center gap-2'
                 >
                     <div className='w-10 h-10 rounded-full bg-linear-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white font-bold'>
-                        {user.firstName[0]}
+                        {user.firstName?.[0]}
                     </div>
                     {notificationCount > 0 && (
                         <span className='absolute -top-1 -right-1 w-5 h-5 bg-red-500 rounded-full text-xs flex items-center justify-center text-white'>
@@ -113,7 +113,7 @@ export function UserMobileHeader({
                             className='w-full flex items-center gap-4 p-3 -mx-3 rounded-xl hover:bg-white/5 transition-colors text-left'
                         >
                             <div className='w-14 h-14 rounded-full bg-linear-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white text-xl font-bold'>
-                                {user.firstName[0]}
+                                {user.firstName?.[0]}
                             </div>
                             <div className='flex-1'>
                                 <p className='font-semibold'>

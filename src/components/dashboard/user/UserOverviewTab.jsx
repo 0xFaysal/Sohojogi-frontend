@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useUserStore } from "@/store/userStore";
 
 // Icons as components for cleaner code
 const CreditScoreIcon = () => (
@@ -63,63 +64,10 @@ const ShopIcon = () => (
     </svg>
 );
 
-// Trusted shops with dues (mock data - would come from user's transaction history)
-const trustedShopsWithDues = [
-    { id: 1, name: 'Rahim Medical Store', category: 'Pharmacy', dueAmount: 350, lastPurchase: '2 days ago' },
-    { id: 2, name: 'Fresh Bazaar', category: 'Groceries', dueAmount: 280, lastPurchase: '1 week ago' },
-    { id: 3, name: 'Tech Point BD', category: 'Electronics', dueAmount: 220, lastPurchase: '3 days ago' },
-    { id: 4, name: 'Daily Needs Store', category: 'Groceries', dueAmount: 0, lastPurchase: '5 days ago' },
-    { id: 5, name: 'City Pharmacy', category: 'Pharmacy', dueAmount: 150, lastPurchase: '1 day ago' },
-];
-
-// Score trend data - 6 months
-const scoreTrendData = [
-    { month: 'Sep', score: 685 },
-    { month: 'Oct', score: 690 },
-    { month: 'Nov', score: 695 },
-    { month: 'Dec', score: 705 },
-    { month: 'Jan', score: 712 },
-    { month: 'Feb', score: 720 },
-];
-
-// Spending categories
-const spendingData = [
-    { name: 'Pharmacies', percentage: 40, color: '#3B82F6' },
-    { name: 'Groceries', percentage: 35, color: '#22C55E' },
-    { name: 'Electronics', percentage: 25, color: '#A855F7' },
-];
-
-// Financial tips based on user behavior
-const financialTips = [
-    {
-        id: 1,
-        icon: 'pill',
-        title: 'Healthcare Savings',
-        description: 'Your pharmacy spending is 40% of credit used. Buying generic medicines could save you up to 15%.',
-        color: 'text-pink-400',
-        bgColor: 'bg-pink-500/10',
-    },
-    {
-        id: 2,
-        icon: 'cart',
-        title: 'Smart Groceries',
-        description: 'Consider bulk buying non-perishables at trusted wholesale shops to lower your monthly bill.',
-        color: 'text-green-400',
-        bgColor: 'bg-green-500/10',
-    },
-    {
-        id: 3,
-        icon: 'lightbulb',
-        title: 'Credit Score Boost',
-        description: 'Paying off your pending ৳850 before the due date will boost your score by ~5 points.',
-        color: 'text-yellow-400',
-        bgColor: 'bg-yellow-500/10',
-    },
-];
-
 // Line Chart Component - Compact version
 function ScoreTrendChart({ data }) {
     const { path, points, minScore, maxScore } = useMemo(() => {
+        if (!data || data.length < 2) return { path: '', points: [], minScore: 0, maxScore: 100 };
         const scores = data.map(d => d.score);
         const min = Math.min(...scores) - 10;
         const max = Math.max(...scores) + 10;
@@ -142,6 +90,14 @@ function ScoreTrendChart({ data }) {
         
         return { path: pathD, points: pts, minScore: min, maxScore: max };
     }, [data]);
+
+    if (!data || data.length < 2) {
+        return (
+            <div className="flex items-center justify-center h-48 text-text-secondary text-sm">
+                Not enough data for trend chart
+            </div>
+        );
+    }
 
     return (
         <div className="relative">
@@ -282,43 +238,178 @@ function TipIcon({ type, className }) {
     }
 }
 
-export function UserOverviewTab({ user, getCreditScoreColor }) {
+// Generate financial tips from real analytics data
+function generateFinancialTips(analytics, user) {
+    const tips = [];
+    const categories = analytics?.spending_by_category || analytics?.categories || [];
+    
+    if (categories.length > 0) {
+        const topCategory = categories[0];
+        tips.push({
+            id: 1,
+            icon: topCategory.name?.toLowerCase().includes('pharma') ? 'pill' : 'cart',
+            title: `${topCategory.name || 'Top'} Spending`,
+            description: `Your ${(topCategory.name || 'top category').toLowerCase()} spending is ${topCategory.percentage || Math.round((topCategory.amount / (analytics?.total_spent || 1)) * 100)}% of credit used. Consider comparing prices across shops.`,
+            color: 'text-pink-400',
+            bgColor: 'bg-pink-500/10',
+        });
+    }
+
+    const paymentHistory = user.paymentHistory || {};
+    const totalPayments = (paymentHistory.onTime || 0) + (paymentHistory.late || 0) + (paymentHistory.missed || 0);
+    const onTimeRate = totalPayments > 0 ? Math.round((paymentHistory.onTime / totalPayments) * 100) : 0;
+    
+    if (onTimeRate < 90 && totalPayments > 0) {
+        tips.push({
+            id: 2,
+            icon: 'lightbulb',
+            title: 'Payment Timing',
+            description: `Your on-time rate is ${onTimeRate}%. Paying before due dates will boost your credit score significantly.`,
+            color: 'text-yellow-400',
+            bgColor: 'bg-yellow-500/10',
+        });
+    } else {
+        tips.push({
+            id: 2,
+            icon: 'lightbulb',
+            title: 'Credit Score Boost',
+            description: `Great payment history! Keep paying on time to maintain your excellent credit standing.`,
+            color: 'text-yellow-400',
+            bgColor: 'bg-yellow-500/10',
+        });
+    }
+
+    if (user.totalBaki > 0) {
+        tips.push({
+            id: 3,
+            icon: 'cart',
+            title: 'Clear Dues Early',
+            description: `Paying off your pending ৳${user.totalBaki?.toLocaleString()} before due dates will improve your score.`,
+            color: 'text-green-400',
+            bgColor: 'bg-green-500/10',
+        });
+    }
+
+    return tips.length > 0 ? tips : [
+        {
+            id: 1,
+            icon: 'lightbulb',
+            title: 'Build Credit History',
+            description: 'Start making purchases at trusted shops to build your credit score and unlock better rates.',
+            color: 'text-yellow-400',
+            bgColor: 'bg-yellow-500/10',
+        },
+    ];
+}
+
+export function UserOverviewTab({ user, activeDues, dueSummary, scoreHistory, analytics, getCreditScoreColor }) {
+    const { processPayment } = useUserStore();
+    
     // State for shop search and payment
     const [shopSearch, setShopSearch] = useState('');
     const [selectedShop, setSelectedShop] = useState(null);
     const [paymentAmount, setPaymentAmount] = useState('');
     const [showPaymentModal, setShowPaymentModal] = useState(false);
+    const [paymentLoading, setPaymentLoading] = useState(false);
+    const [paymentError, setPaymentError] = useState('');
+
+    // Build shops-with-dues from active dues data
+    const shopsWithDues = useMemo(() => {
+        if (!activeDues || activeDues.length === 0) return [];
+        return activeDues.map((due) => ({
+            id: due.id || due.due_id,
+            dueId: due.id || due.due_id,
+            name: due.shop_name || due.shopName || 'Unknown Shop',
+            category: due.shop_category || due.category || 'General',
+            dueAmount: due.remaining_amount || due.total_amount || 0,
+            lastPurchase: due.created_at || due.date || '',
+        }));
+    }, [activeDues]);
+
+    // Build score trend from API data
+    const scoreTrendData = useMemo(() => {
+        if (!Array.isArray(scoreHistory) || scoreHistory.length === 0) return [];
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        return scoreHistory.slice(-6).map((entry) => {
+            const d = new Date(entry.recorded_at || entry.created_at || entry.date);
+            return {
+                month: months[d.getMonth()] || '',
+                score: entry.new_score || entry.score || entry.credit_score || 0,
+            };
+        });
+    }, [scoreHistory]);
+
+    // Build spending data from analytics
+    const spendingData = useMemo(() => {
+        const categories = analytics?.spending_by_category || analytics?.categories || [];
+        const defaultColors = ['#3B82F6', '#22C55E', '#A855F7', '#F59E0B', '#EF4444', '#EC4899'];
+        if (categories.length === 0) return [];
+        const total = categories.reduce((s, c) => s + (c.amount || c.total || 0), 0);
+        return categories.slice(0, 5).map((cat, i) => ({
+            name: cat.name || cat.category || 'Other',
+            percentage: cat.percentage || (total > 0 ? Math.round(((cat.amount || cat.total || 0) / total) * 100) : 0),
+            color: defaultColors[i % defaultColors.length],
+        }));
+    }, [analytics]);
+
+    // Generate tips from real data
+    const financialTips = useMemo(() => generateFinancialTips(analytics, user), [analytics, user]);
     
     // Calculate score change
-    const scoreChange = scoreTrendData[scoreTrendData.length - 1].score - scoreTrendData[0].score;
+    const scoreChange = scoreTrendData.length >= 2 
+        ? scoreTrendData[scoreTrendData.length - 1].score - scoreTrendData[0].score 
+        : 0;
     
-    // Calculate days until due (mock - in real app would use actual due date)
-    const daysUntilDue = 2;
+    // Calculate days until next due
+    const daysUntilDue = useMemo(() => {
+        if (!activeDues || activeDues.length === 0) return null;
+        const now = new Date();
+        const nextDue = activeDues
+            .filter((d) => d.due_date || d.dueDate)
+            .map((d) => new Date(d.due_date || d.dueDate))
+            .filter((d) => d > now)
+            .sort((a, b) => a - b)[0];
+        if (!nextDue) return null;
+        return Math.ceil((nextDue - now) / (1000 * 60 * 60 * 24));
+    }, [activeDues]);
     
-    // Credit points (mock - could be calculated from payment history)
-    const creditPoints = user.paymentHistory.onTime * 25 + 50; // 25 points per on-time payment + bonus
+    // Credit points from payment history
+    const paymentHistoryData = user.paymentHistory || {};
+    const creditPoints = (paymentHistoryData.onTime || 0) * 25 + 50;
     
     // Filter shops based on search
-    const filteredShops = trustedShopsWithDues.filter(shop => 
+    const filteredShops = shopsWithDues.filter(shop => 
         shop.name.toLowerCase().includes(shopSearch.toLowerCase()) ||
         shop.category.toLowerCase().includes(shopSearch.toLowerCase())
     );
     
-    // Get shops with dues for recommendations
-    const shopsWithDues = trustedShopsWithDues.filter(shop => shop.dueAmount > 0);
+    // Get shops with outstanding dues
+    const shopsWithOutstandingDues = shopsWithDues.filter(shop => shop.dueAmount > 0);
     
     // Handle shop selection
     const handleSelectShop = (shop) => {
         setSelectedShop(shop);
         setPaymentAmount(shop.dueAmount.toString());
         setShopSearch('');
+        setPaymentError('');
     };
     
-    // Handle payment
-    const handlePayment = () => {
-        if (selectedShop && paymentAmount) {
-            // In real app, would call API to process payment
-            console.log(`Processing payment of ৳${paymentAmount} to ${selectedShop.name}`);
+    // Handle payment via real API
+    const handlePayment = async () => {
+        if (!selectedShop || !paymentAmount) return;
+        setPaymentLoading(true);
+        setPaymentError('');
+        
+        const result = await processPayment(selectedShop.dueId, {
+            amount: parseFloat(paymentAmount),
+            payment_method: 'CASH',
+        });
+        
+        setPaymentLoading(false);
+        
+        if (result?.error) {
+            setPaymentError(result.error);
+        } else {
             setShowPaymentModal(true);
         }
     };
@@ -328,6 +419,7 @@ export function UserOverviewTab({ user, getCreditScoreColor }) {
         setShowPaymentModal(false);
         setSelectedShop(null);
         setPaymentAmount('');
+        setPaymentError('');
     };
 
     return (
@@ -359,8 +451,14 @@ export function UserOverviewTab({ user, getCreditScoreColor }) {
                         ৳{user.totalBaki.toLocaleString()}
                     </p>
                     <div className="flex items-center gap-1.5 mt-1">
-                        <span className="w-2 h-2 bg-red-500 rounded-full animate-pulse" />
-                        <span className="text-xs text-red-400">Due in {daysUntilDue} Days</span>
+                        {daysUntilDue !== null ? (
+                            <>
+                                <span className="w-2 h-2 bg-red-500 rounded-full animate-pulse" />
+                                <span className="text-xs text-red-400">Due in {daysUntilDue} Days</span>
+                            </>
+                        ) : (
+                            <span className="text-xs text-green-400">No upcoming dues</span>
+                        )}
                     </div>
                 </div>
 
@@ -412,7 +510,14 @@ export function UserOverviewTab({ user, getCreditScoreColor }) {
                 {/* Spending Breakdown - Compact */}
                 <div className="dash-element p-5 bg-surface rounded-2xl border border-border">
                     <h3 className="font-semibold text-sm mb-3">Spending Breakdown</h3>
-                    <SpendingDoughnutChart data={spendingData} />
+                    {spendingData.length > 0 ? (
+                        <SpendingDoughnutChart data={spendingData} />
+                    ) : (
+                        <div className="flex flex-col items-center justify-center h-48 text-text-secondary">
+                            <p className="text-sm">No spending data yet</p>
+                            <p className="text-xs mt-1">Make purchases to see breakdown</p>
+                        </div>
+                    )}
                 </div>
 
                 {/* Due Payment Section */}
@@ -501,29 +606,38 @@ export function UserOverviewTab({ user, getCreditScoreColor }) {
                                 />
                                 <button
                                     onClick={handlePayment}
-                                    disabled={!paymentAmount || parseFloat(paymentAmount) <= 0}
+                                    disabled={!paymentAmount || parseFloat(paymentAmount) <= 0 || paymentLoading}
                                     className="px-4 py-2 bg-green-500 hover:bg-green-600 disabled:bg-gray-600 disabled:cursor-not-allowed rounded-lg text-sm font-medium transition-colors"
                                 >
-                                    Pay
+                                    {paymentLoading ? '...' : 'Pay'}
                                 </button>
                             </div>
+                            {paymentError && (
+                                <p className="text-xs text-red-400 mt-1">{paymentError}</p>
+                            )}
                         </div>
                     ) : (
                         <div className="space-y-2">
                             <p className="text-xs text-text-secondary mb-2">Shops with dues:</p>
-                            {shopsWithDues.slice(0, 3).map(shop => (
-                                <button
-                                    key={shop.id}
-                                    onClick={() => handleSelectShop(shop)}
-                                    className="w-full p-2 bg-surface-alt hover:bg-purple-500/10 border border-border hover:border-purple-500/30 rounded-lg transition-colors flex items-center justify-between"
-                                >
-                                    <div className="flex items-center gap-2">
-                                        <ShopIcon />
-                                        <span className="text-xs">{shop.name}</span>
-                                    </div>
-                                    <span className="text-xs text-yellow-400 font-medium">৳{shop.dueAmount}</span>
-                                </button>
-                            ))}
+                            {shopsWithOutstandingDues.length > 0 ? (
+                                shopsWithOutstandingDues.slice(0, 3).map(shop => (
+                                    <button
+                                        key={shop.id}
+                                        onClick={() => handleSelectShop(shop)}
+                                        className="w-full p-2 bg-surface-alt hover:bg-purple-500/10 border border-border hover:border-purple-500/30 rounded-lg transition-colors flex items-center justify-between"
+                                    >
+                                        <div className="flex items-center gap-2">
+                                            <ShopIcon />
+                                            <span className="text-xs">{shop.name}</span>
+                                        </div>
+                                        <span className="text-xs text-yellow-400 font-medium">৳{shop.dueAmount.toLocaleString()}</span>
+                                    </button>
+                                ))
+                            ) : (
+                                <p className="text-xs text-green-400 text-center py-4">
+                                    No pending dues! 🎉
+                                </p>
+                            )}
                         </div>
                     )}
                 </div>
@@ -536,15 +650,15 @@ export function UserOverviewTab({ user, getCreditScoreColor }) {
                     <h3 className="font-semibold mb-4">Payment History</h3>
                     <div className="flex items-center gap-3">
                         <div className="flex-1 text-center p-4 bg-green-500/10 rounded-xl border border-green-500/20">
-                            <p className="text-3xl font-bold text-green-400">{user.paymentHistory.onTime}</p>
+                            <p className="text-3xl font-bold text-green-400">{paymentHistoryData.onTime || 0}</p>
                             <p className="text-xs text-text-secondary mt-1">On Time</p>
                         </div>
                         <div className="flex-1 text-center p-4 bg-yellow-500/10 rounded-xl border border-yellow-500/20">
-                            <p className="text-3xl font-bold text-yellow-400">{user.paymentHistory.late}</p>
+                            <p className="text-3xl font-bold text-yellow-400">{paymentHistoryData.late || 0}</p>
                             <p className="text-xs text-text-secondary mt-1">Late</p>
                         </div>
                         <div className="flex-1 text-center p-4 bg-red-500/10 rounded-xl border border-red-500/20">
-                            <p className="text-3xl font-bold text-red-400">{user.paymentHistory.missed}</p>
+                            <p className="text-3xl font-bold text-red-400">{paymentHistoryData.missed || 0}</p>
                             <p className="text-xs text-text-secondary mt-1">Missed</p>
                         </div>
                     </div>

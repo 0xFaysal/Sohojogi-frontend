@@ -6,6 +6,7 @@ import {useGSAP} from "@gsap/react";
 import gsap from "gsap";
 import dummyData from "@/data/dummyData.json";
 import {BellIcon, NotificationModal} from "@/components/dashboard/shared";
+import useNotificationSocket from "@/hooks/useNotificationSocket";
 import {
     AdminSidebar,
     AdminMobileHeader,
@@ -27,6 +28,9 @@ export default function AdminDashboard() {
     const [selectedTier, setSelectedTier] = useState("all");
     const [showNotifications, setShowNotifications] = useState(false);
     const containerRef = useRef(null);
+
+    // Real-time socket notifications
+    const {unreadCount} = useNotificationSocket("admin");
 
     // Get data from dummyData
     const {users, shops} = dummyData;
@@ -231,9 +235,11 @@ export default function AdminDashboard() {
                             className='relative p-2 rounded-xl bg-surface-light hover:bg-white/10 transition-colors'
                         >
                             <BellIcon />
-                            <span className='absolute -top-1 -right-1 w-5 h-5 bg-red-500 rounded-full text-xs flex items-center justify-center'>
-                                {pendingVerifications.length}
-                            </span>
+                            {unreadCount > 0 && (
+                                <span className='absolute -top-1 -right-1 w-5 h-5 bg-red-500 rounded-full text-xs flex items-center justify-center animate-pulse'>
+                                    {unreadCount > 99 ? "99+" : unreadCount}
+                                </span>
+                            )}
                         </button>
                     </div>
                 </div>

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useUserStore } from "@/store/userStore";
 
 // Icons
 const LockIcon = () => (
@@ -53,6 +54,16 @@ const EyeOffIcon = () => (
 );
 
 export function UserSettingsTab({ user }) {
+    const {
+        changePassword,
+        updatePreferences,
+        preferences,
+        fetchPreferences,
+        deactivateAccount,
+        requestAccountDeletion,
+        confirmAccountDeletion,
+    } = useUserStore();
+
     const [showPasswordModal, setShowPasswordModal] = useState(false);
     const [currentPassword, setCurrentPassword] = useState("");
     const [newPassword, setNewPassword] = useState("");
@@ -62,12 +73,43 @@ export function UserSettingsTab({ user }) {
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [passwordError, setPasswordError] = useState("");
     const [passwordSuccess, setPasswordSuccess] = useState(false);
+    const [passwordLoading, setPasswordLoading] = useState(false);
     
     // Preferences
-    const [theme, setTheme] = useState("dark");
-    const [language, setLanguage] = useState("en");
+    const [theme, setTheme] = useState(preferences?.theme || "dark");
+    const [language, setLanguage] = useState(preferences?.language || "en");
+    const [prefSaving, setPrefSaving] = useState(false);
 
-    const handlePasswordChange = (e) => {
+    // Danger zone
+    const [showDeleteModal, setShowDeleteModal] = useState(false);
+    const [deleteConfirmText, setDeleteConfirmText] = useState("");
+    const [deletePassword, setDeletePassword] = useState("");
+    const [deleteReason, setDeleteReason] = useState("");
+    const [deleteLoading, setDeleteLoading] = useState(false);
+    const [deleteError, setDeleteError] = useState("");
+
+    useEffect(() => {
+        if (preferences) {
+            setTheme(preferences.theme || "dark");
+            setLanguage(preferences.language || "en");
+        }
+    }, [preferences]);
+
+    const handleThemeChange = async (newTheme) => {
+        setTheme(newTheme);
+        setPrefSaving(true);
+        await updatePreferences({ theme: newTheme });
+        setPrefSaving(false);
+    };
+
+    const handleLanguageChange = async (newLang) => {
+        setLanguage(newLang);
+        setPrefSaving(true);
+        await updatePreferences({ language: newLang });
+        setPrefSaving(false);
+    };
+
+    const handlePasswordChange = async (e) => {
         e.preventDefault();
         setPasswordError("");
         setPasswordSuccess(false);
@@ -85,7 +127,15 @@ export function UserSettingsTab({ user }) {
             return;
         }
 
-        // Simulate password change
+        setPasswordLoading(true);
+        const result = await changePassword(currentPassword, newPassword);
+        setPasswordLoading(false);
+
+        if (result?.error) {
+            setPasswordError(result.error);
+            return;
+        }
+
         setPasswordSuccess(true);
         setTimeout(() => {
             setShowPasswordModal(false);
@@ -94,6 +144,27 @@ export function UserSettingsTab({ user }) {
             setConfirmPassword("");
             setPasswordSuccess(false);
         }, 2000);
+    };
+
+    const handleDeleteAccount = async () => {
+        if (deleteConfirmText !== "DELETE MY ACCOUNT") {
+            setDeleteError("Please type 'DELETE MY ACCOUNT' to confirm");
+            return;
+        }
+        if (!deletePassword) {
+            setDeleteError("Password is required to delete your account");
+            return;
+        }
+        setDeleteLoading(true);
+        setDeleteError("");
+        const result = await requestAccountDeletion(deletePassword, deleteReason, deleteConfirmText);
+        setDeleteLoading(false);
+        if (result?.error) {
+            setDeleteError(result.error);
+        } else {
+            // Redirect or show success
+            window.location.href = "/auth/login";
+        }
     };
 
     const languages = [
@@ -178,9 +249,10 @@ export function UserSettingsTab({ user }) {
                                 <p className="text-sm text-text-secondary">Choose your preferred theme</p>
                             </div>
                         </div>
+                        {prefSaving && <p className="text-xs text-purple-400 mb-2">Saving preferences...</p>}
                         <div className="grid grid-cols-2 gap-3">
                             <button
-                                onClick={() => setTheme("light")}
+                                onClick={() => handleThemeChange("light")}
                                 className={`p-4 rounded-xl border-2 transition-all ${
                                     theme === "light" 
                                         ? "border-purple-500 bg-purple-500/10" 
@@ -198,7 +270,7 @@ export function UserSettingsTab({ user }) {
                                 </div>
                             </button>
                             <button
-                                onClick={() => setTheme("dark")}
+                                onClick={() => handleThemeChange("dark")}
                                 className={`p-4 rounded-xl border-2 transition-all ${
                                     theme === "dark" 
                                         ? "border-purple-500 bg-purple-500/10" 
@@ -233,7 +305,7 @@ export function UserSettingsTab({ user }) {
                             {languages.map((lang) => (
                                 <button
                                     key={lang.code}
-                                    onClick={() => setLanguage(lang.code)}
+                                    onClick={() => handleLanguageChange(lang.code)}
                                     className={`w-full flex items-center justify-between p-3 rounded-xl border transition-all ${
                                         language === lang.code 
                                             ? "border-purple-500 bg-purple-500/10" 
@@ -281,19 +353,90 @@ export function UserSettingsTab({ user }) {
                 <p className="text-sm text-text-secondary mb-4">
                     Once you delete your account, there is no going back. All your data, transaction history, and credit score will be permanently removed. Please be certain.
                 </p>
-                <button className="px-4 py-2 border border-red-500/50 text-red-400 rounded-xl text-sm hover:bg-red-500/10 transition-all">
+                <button
+                    onClick={() => setShowDeleteModal(true)}
+                    className="px-4 py-2 border border-red-500/50 text-red-400 rounded-xl text-sm hover:bg-red-500/10 transition-all"
+                >
                     Delete Account
                 </button>
             </div>
+
+            {/* Delete Account Modal */}
+            {showDeleteModal && (
+                <>
+                    <div
+                        className="fixed inset-0 bg-black/60 z-100"
+                        onClick={() => setShowDeleteModal(false)}
+                    />
+                    <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-md bg-surface rounded-2xl border border-border p-6 z-101 max-h-[90vh] overflow-y-auto">
+                        <h3 className="text-xl font-bold text-red-400 mb-2">Delete Account</h3>
+                        <p className="text-sm text-text-secondary mb-4">
+                            This action is irreversible. All your data, transactions, credit score, and history will be permanently deleted.
+                        </p>
+                        <div className="space-y-4">
+                            <div>
+                                <label className="block text-sm text-text-secondary mb-2">Current Password <span className="text-red-400">*</span></label>
+                                <input
+                                    type="password"
+                                    value={deletePassword}
+                                    onChange={(e) => setDeletePassword(e.target.value)}
+                                    placeholder="Enter your current password"
+                                    className="w-full px-4 py-3 bg-surface-alt border border-border rounded-xl focus:border-red-500 focus:outline-none transition-colors"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm text-text-secondary mb-2">Reason (optional)</label>
+                                <textarea
+                                    value={deleteReason}
+                                    onChange={(e) => setDeleteReason(e.target.value)}
+                                    placeholder="Why are you deleting your account?"
+                                    className="w-full px-4 py-3 bg-surface-alt border border-border rounded-xl focus:border-red-500 focus:outline-none resize-none h-20 transition-colors"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm text-text-secondary mb-2">Type <strong>DELETE MY ACCOUNT</strong> to confirm</label>
+                                <input
+                                    type="text"
+                                    value={deleteConfirmText}
+                                    onChange={(e) => setDeleteConfirmText(e.target.value)}
+                                    placeholder="DELETE MY ACCOUNT"
+                                    className="w-full px-4 py-3 bg-surface-alt border border-border rounded-xl focus:border-red-500 focus:outline-none transition-colors"
+                                />
+                            </div>
+                        </div>
+                        {deleteError && (
+                            <div className="mt-3 p-3 bg-red-500/10 border border-red-500/20 rounded-xl text-sm text-red-400">
+                                {deleteError}
+                            </div>
+                        )}
+                        <div className="flex gap-3 mt-4">
+                            <button
+                                type="button"
+                                onClick={() => { setShowDeleteModal(false); setDeleteConfirmText(""); setDeletePassword(""); setDeleteReason(""); setDeleteError(""); }}
+                                className="flex-1 px-4 py-3 border border-border rounded-xl text-sm hover:bg-surface-alt transition-all"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                onClick={handleDeleteAccount}
+                                disabled={deleteLoading || deleteConfirmText !== "DELETE MY ACCOUNT" || !deletePassword}
+                                className="flex-1 px-4 py-3 bg-red-500 text-white rounded-xl text-sm font-medium hover:bg-red-600 transition-all disabled:opacity-50"
+                            >
+                                {deleteLoading ? "Deleting..." : "Permanently Delete"}
+                            </button>
+                        </div>
+                    </div>
+                </>
+            )}
 
             {/* Password Change Modal */}
             {showPasswordModal && (
                 <>
                     <div 
-                        className="fixed inset-0 bg-black/60 z-[100]"
+                        className="fixed inset-0 bg-black/60 z-100"
                         onClick={() => setShowPasswordModal(false)}
                     />
-                    <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-md bg-surface rounded-2xl border border-border p-6 z-[101]">
+                    <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-md bg-surface rounded-2xl border border-border p-6 z-101">
                         <h3 className="text-xl font-bold mb-2">Change Password</h3>
                         <p className="text-sm text-text-secondary mb-6">
                             Enter your current password and choose a new secure password.
@@ -393,10 +536,10 @@ export function UserSettingsTab({ user }) {
                                 </button>
                                 <button
                                     type="submit"
-                                    disabled={passwordSuccess}
+                                    disabled={passwordSuccess || passwordLoading}
                                     className="flex-1 px-4 py-3 bg-linear-to-r from-purple-500 to-pink-500 text-white rounded-xl text-sm font-medium hover:opacity-90 transition-all disabled:opacity-50"
                                 >
-                                    {passwordSuccess ? "Done!" : "Update Password"}
+                                    {passwordLoading ? "Updating..." : passwordSuccess ? "Done!" : "Update Password"}
                                 </button>
                             </div>
                         </form>
