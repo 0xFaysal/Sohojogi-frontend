@@ -599,7 +599,7 @@ function ReportIssueModal({transaction, onClose}) {
 // ═══════════════════════════════════════════════════════════
 // Active Dues Dashboard Section
 // ═══════════════════════════════════════════════════════════
-function ActiveDuesDashboard({getStatusColor, onViewDetail, onPay}) {
+function ActiveDuesDashboard({getStatusColor, onViewDetail, onPay, refreshKey = 0}) {
     const {fetchDueSummary, fetchActiveDues, fetchTransactionAnalytics} =
         useUserStore();
     const [summary, setSummary] = useState(null);
@@ -609,26 +609,35 @@ function ActiveDuesDashboard({getStatusColor, onViewDetail, onPay}) {
     const [dueFilter, setDueFilter] = useState("all"); // all | upcoming | overdue
     const loadedRef = useRef(false);
 
+    const loadData = useCallback(async () => {
+        setLoading(true);
+        const [sumRes, duesRes, analyticsRes] = await Promise.all([
+            fetchDueSummary(),
+            fetchActiveDues(),
+            fetchTransactionAnalytics(),
+        ]);
+        setSummary(sumRes || {});
+        setActiveDues(
+            duesRes?.dues ||
+                duesRes?.rows ||
+                (Array.isArray(duesRes) ? duesRes : []),
+        );
+        setAnalytics(analyticsRes || {});
+        setLoading(false);
+    }, [fetchDueSummary, fetchActiveDues, fetchTransactionAnalytics]);
+
     useEffect(() => {
         if (loadedRef.current) return;
         loadedRef.current = true;
-        (async () => {
-            setLoading(true);
-            const [sumRes, duesRes, analyticsRes] = await Promise.all([
-                fetchDueSummary(),
-                fetchActiveDues(),
-                fetchTransactionAnalytics(),
-            ]);
-            setSummary(sumRes || {});
-            setActiveDues(
-                duesRes?.dues ||
-                    duesRes?.rows ||
-                    (Array.isArray(duesRes) ? duesRes : []),
-            );
-            setAnalytics(analyticsRes || {});
-            setLoading(false);
-        })();
-    }, [fetchDueSummary, fetchActiveDues, fetchTransactionAnalytics]);
+        loadData();
+    }, [loadData]);
+
+    // Re-fetch when refreshKey changes (e.g. after a payment)
+    useEffect(() => {
+        if (refreshKey > 0) {
+            loadData();
+        }
+    }, [refreshKey, loadData]);
 
     if (loading) {
         return (
@@ -1097,7 +1106,7 @@ function PaymentHistorySection() {
 // ═══════════════════════════════════════════════════════════
 // Transaction History Section (extracted from original)
 // ═══════════════════════════════════════════════════════════
-function TransactionHistorySection({getStatusColor, onViewDetail, onPay}) {
+function TransactionHistorySection({getStatusColor, onViewDetail, onPay, refreshKey = 0}) {
     const {
         transactionHistory,
         transactionHistoryTotal,
@@ -1150,6 +1159,13 @@ function TransactionHistorySection({getStatusColor, onViewDetail, onPay}) {
     useEffect(() => {
         loadTransactions();
     }, [loadTransactions]);
+
+    // Re-fetch when refreshKey changes (e.g. after a payment)
+    useEffect(() => {
+        if (refreshKey > 0) {
+            loadTransactions();
+        }
+    }, [refreshKey, loadTransactions]);
 
     const totalPages = Math.ceil(transactionHistoryTotal / limit) || 1;
     const hasFilters =
@@ -1733,6 +1749,7 @@ function TransactionHistorySection({getStatusColor, onViewDetail, onPay}) {
 // ═══════════════════════════════════════════════════════════
 export function UserTransactionsTab({getStatusColor}) {
     const [subTab, setSubTab] = useState("dashboard");
+    const [refreshKey, setRefreshKey] = useState(0);
 
     // Detail & Payment modals (shared across sub-tabs)
     const [detailDueId, setDetailDueId] = useState(null);
@@ -1747,6 +1764,8 @@ export function UserTransactionsTab({getStatusColor}) {
     const handlePaymentSuccess = () => {
         setPaymentDue(null);
         setDetailDueId(null);
+        // Trigger data refresh across all sub-tabs
+        setRefreshKey((k) => k + 1);
     };
 
     return (
@@ -1775,6 +1794,7 @@ export function UserTransactionsTab({getStatusColor}) {
                     getStatusColor={getStatusColor}
                     onViewDetail={handleViewDetail}
                     onPay={handlePay}
+                    refreshKey={refreshKey}
                 />
             )}
 
@@ -1783,6 +1803,7 @@ export function UserTransactionsTab({getStatusColor}) {
                     getStatusColor={getStatusColor}
                     onViewDetail={handleViewDetail}
                     onPay={handlePay}
+                    refreshKey={refreshKey}
                 />
             )}
 

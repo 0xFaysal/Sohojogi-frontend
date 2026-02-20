@@ -4,7 +4,6 @@ import {useState, useRef, useEffect, useCallback} from "react";
 import {useGSAP} from "@gsap/react";
 import gsap from "gsap";
 import {useRouter, useSearchParams} from "next/navigation";
-import {toast} from "react-toastify";
 import {useUserStore} from "@/store/userStore";
 import {FloatingChatButton} from "@/components/chat";
 import {BellIcon, NotificationModal} from "@/components/dashboard/shared";
@@ -18,6 +17,7 @@ import {
     UserShopsTab,
     UserSettingsTab,
     UserDetailsTab,
+    PaymentResultModal,
 } from "@/components/dashboard/user";
 
 export default function UserDashboard() {
@@ -28,6 +28,7 @@ export default function UserDashboard() {
     const containerRef = useRef(null);
     const hasFetched = useRef(false);
     const paymentToastShown = useRef(false);
+    const [paymentModal, setPaymentModal] = useState(null);
 
     // Real-time socket notifications
     const {unreadCount} = useNotificationSocket("user");
@@ -113,29 +114,17 @@ export default function UserDashboard() {
         if (paymentResult) {
             paymentToastShown.current = true;
             const amount = searchParams.get("amount");
+            const tranId = searchParams.get("tran_id");
+
+            // Show the payment result modal
+            setPaymentModal({result: paymentResult, amount, tranId});
 
             if (paymentResult === "success") {
-                toast.success(
-                    amount
-                        ? `Payment of ৳${amount} completed successfully!`
-                        : "Payment completed successfully!",
-                );
                 // Refresh data
                 fetchActiveDues();
                 fetchDueSummary();
                 fetchCreditScore();
-            } else if (paymentResult === "failed") {
-                toast.error("Payment failed. Please try again.");
-            } else if (paymentResult === "cancelled") {
-                toast.info("Payment was cancelled.");
-            } else if (paymentResult === "validation_failed") {
-                toast.error(
-                    "Payment validation failed. Contact support if amount was deducted.",
-                );
-            } else if (paymentResult === "error") {
-                toast.error(
-                    "Something went wrong with the payment. Contact support.",
-                );
+                fetchTransactionHistory({limit: 20});
             }
 
             // Switch to transactions tab if indicated
@@ -152,6 +141,7 @@ export default function UserDashboard() {
         fetchActiveDues,
         fetchDueSummary,
         fetchCreditScore,
+        fetchTransactionHistory,
     ]);
 
     // Compute stats from real data
@@ -422,6 +412,21 @@ export default function UserDashboard() {
                 currentUserId={userWithStats.id}
                 userType='user'
             />
+
+            {/* SSL Payment Result Modal */}
+            {paymentModal && (
+                <PaymentResultModal
+                    paymentResult={paymentModal.result}
+                    amount={paymentModal.amount}
+                    tranId={paymentModal.tranId}
+                    onClose={() => {
+                        setPaymentModal(null);
+                        if (paymentModal.result === "success") {
+                            setActiveTab("transactions");
+                        }
+                    }}
+                />
+            )}
         </div>
     );
 }

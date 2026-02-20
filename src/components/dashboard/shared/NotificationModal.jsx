@@ -380,7 +380,9 @@ export function NotificationSidebar({
                         notifications.map((notification) => (
                             <div
                                 key={notification.id}
-                                onClick={() => handleNotificationClick(notification)}
+                                onClick={() =>
+                                    handleNotificationClick(notification)
+                                }
                                 className={`p-4 rounded-xl ${notification.bgColor} border ${notification.borderColor} ${!notification.read ? "ring-1 ring-white/5" : "opacity-75"} cursor-pointer hover:scale-[1.01] active:scale-[0.99] transition-all duration-150`}
                             >
                                 <div className='flex items-start gap-3'>
@@ -405,15 +407,24 @@ export function NotificationSidebar({
                                             {notification.time}
                                         </p>
                                     </div>
-                                    <svg className='w-4 h-4 text-text-secondary/40 shrink-0 mt-1' fill='none' viewBox='0 0 24 24' stroke='currentColor'>
-                                        <path strokeLinecap='round' strokeLinejoin='round' strokeWidth={2} d='M9 5l7 7-7 7' />
+                                    <svg
+                                        className='w-4 h-4 text-text-secondary/40 shrink-0 mt-1'
+                                        fill='none'
+                                        viewBox='0 0 24 24'
+                                        stroke='currentColor'
+                                    >
+                                        <path
+                                            strokeLinecap='round'
+                                            strokeLinejoin='round'
+                                            strokeWidth={2}
+                                            d='M9 5l7 7-7 7'
+                                        />
                                     </svg>
                                 </div>
                             </div>
                         ))
                     )}
                 </div>
-
             </div>
 
             {/* Notification Detail Modal */}
@@ -455,13 +466,21 @@ function NotificationDetailModal({notification, onClose}) {
         if (!type) return "General";
         const t = type.toUpperCase();
         if (t.includes("PAYMENT")) return "Payment";
-        if (t.includes("DUE") || t.includes("TRANSACTION")) return "Transaction";
-        if (t.includes("SCORE") || t.includes("CREDIT") || t.includes("TIER")) return "Credit Score";
-        if (t.includes("SECURITY") || t.includes("LOGIN") || t.includes("PASSWORD")) return "Security";
+        if (t.includes("DUE") || t.includes("TRANSACTION"))
+            return "Transaction";
+        if (t.includes("SCORE") || t.includes("CREDIT") || t.includes("TIER"))
+            return "Credit Score";
+        if (
+            t.includes("SECURITY") ||
+            t.includes("LOGIN") ||
+            t.includes("PASSWORD")
+        )
+            return "Security";
         if (t.includes("CUSTOMER")) return "Customer";
         if (t.includes("LOAN")) return "Loan";
         if (t.includes("DISPUTE")) return "Dispute";
-        if (t.includes("WELCOME") || t.includes("ANNOUNCEMENT")) return "Announcement";
+        if (t.includes("WELCOME") || t.includes("ANNOUNCEMENT"))
+            return "Announcement";
         return "General";
     };
 
@@ -480,33 +499,41 @@ function NotificationDetailModal({notification, onClose}) {
     };
 
     return (
-        <div className="fixed inset-0 z-200 flex items-center justify-center p-4">
+        <div className='fixed inset-0 z-200 flex items-center justify-center p-4'>
             {/* Backdrop */}
             <div
-                className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+                className='absolute inset-0 bg-black/60 backdrop-blur-sm'
                 onClick={onClose}
             />
 
             {/* Modal */}
-            <div className="relative w-full max-w-lg bg-surface border border-white/10 rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+            <div className='relative w-full max-w-lg bg-surface border border-white/10 rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200'>
                 {/* Colored top bar */}
-                <div className={`h-1.5 ${style.bgColor.replace('/10', '/40')}`} />
+                <div
+                    className={`h-1.5 ${style.bgColor.replace("/10", "/40")}`}
+                />
 
                 {/* Header */}
-                <div className="flex items-start gap-4 p-6 pb-4">
-                    <div className={`w-12 h-12 rounded-xl ${style.bgColor} border ${style.borderColor} flex items-center justify-center text-2xl shrink-0`}>
+                <div className='flex items-start gap-4 p-6 pb-4'>
+                    <div
+                        className={`w-12 h-12 rounded-xl ${style.bgColor} border ${style.borderColor} flex items-center justify-center text-2xl shrink-0`}
+                    >
                         {style.icon}
                     </div>
-                    <div className="flex-1 min-w-0">
+                    <div className='flex-1 min-w-0'>
                         <h3 className={`text-lg font-bold ${style.color}`}>
                             {notification.title}
                         </h3>
-                        <div className="flex items-center gap-2 mt-1 flex-wrap">
-                            <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${style.bgColor} ${style.color}`}>
+                        <div className='flex items-center gap-2 mt-1 flex-wrap'>
+                            <span
+                                className={`px-2 py-0.5 rounded-full text-xs font-medium ${style.bgColor} ${style.color}`}
+                            >
                                 {getCategory(notification.type)}
                             </span>
                             {notification.priority && (
-                                <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${getPriorityStyle(notification.priority)}`}>
+                                <span
+                                    className={`px-2 py-0.5 rounded-full text-xs font-medium ${getPriorityStyle(notification.priority)}`}
+                                >
                                     {notification.priority}
                                 </span>
                             )}
@@ -514,49 +541,61 @@ function NotificationDetailModal({notification, onClose}) {
                     </div>
                     <button
                         onClick={onClose}
-                        className="p-1.5 text-text-secondary hover:text-text hover:bg-white/5 rounded-lg transition-colors shrink-0"
+                        className='p-1.5 text-text-secondary hover:text-text hover:bg-white/5 rounded-lg transition-colors shrink-0'
                     >
                         <CloseIcon />
                     </button>
                 </div>
 
                 {/* Body */}
-                <div className="px-6 pb-6 space-y-4">
+                <div className='px-6 pb-6 space-y-4'>
                     {/* Message */}
-                    <div className="p-4 bg-surface-alt rounded-xl border border-border">
-                        <p className="text-sm text-text leading-relaxed whitespace-pre-wrap">
+                    <div className='p-4 bg-surface-alt rounded-xl border border-border'>
+                        <p className='text-sm text-text leading-relaxed whitespace-pre-wrap'>
                             {notification.message}
                         </p>
                     </div>
 
                     {/* Details grid */}
-                    <div className="grid grid-cols-2 gap-3">
-                        <div className="p-3 bg-surface-alt rounded-xl border border-border">
-                            <p className="text-xs text-text-secondary mb-1">Received</p>
-                            <p className="text-sm font-medium">
+                    <div className='grid grid-cols-2 gap-3'>
+                        <div className='p-3 bg-surface-alt rounded-xl border border-border'>
+                            <p className='text-xs text-text-secondary mb-1'>
+                                Received
+                            </p>
+                            <p className='text-sm font-medium'>
                                 {formatFullDate(notification.created_at)}
                             </p>
                         </div>
-                        <div className="p-3 bg-surface-alt rounded-xl border border-border">
-                            <p className="text-xs text-text-secondary mb-1">Status</p>
-                            <p className="text-sm font-medium flex items-center gap-2">
-                                <span className={`w-2 h-2 rounded-full ${notification.read ? 'bg-gray-400' : 'bg-purple-500'}`} />
+                        <div className='p-3 bg-surface-alt rounded-xl border border-border'>
+                            <p className='text-xs text-text-secondary mb-1'>
+                                Status
+                            </p>
+                            <p className='text-sm font-medium flex items-center gap-2'>
+                                <span
+                                    className={`w-2 h-2 rounded-full ${notification.read ? "bg-gray-400" : "bg-purple-500"}`}
+                                />
                                 {notification.read ? "Read" : "Unread"}
                             </p>
                         </div>
                         {notification.relatedType && (
-                            <div className="p-3 bg-surface-alt rounded-xl border border-border">
-                                <p className="text-xs text-text-secondary mb-1">Related To</p>
-                                <p className="text-sm font-medium">
+                            <div className='p-3 bg-surface-alt rounded-xl border border-border'>
+                                <p className='text-xs text-text-secondary mb-1'>
+                                    Related To
+                                </p>
+                                <p className='text-sm font-medium'>
                                     {getRelatedLabel(notification.relatedType)}
                                 </p>
                             </div>
                         )}
                         {notification.type && (
-                            <div className="p-3 bg-surface-alt rounded-xl border border-border">
-                                <p className="text-xs text-text-secondary mb-1">Type</p>
-                                <p className="text-sm font-medium capitalize">
-                                    {notification.type.replace(/_/g, " ").toLowerCase()}
+                            <div className='p-3 bg-surface-alt rounded-xl border border-border'>
+                                <p className='text-xs text-text-secondary mb-1'>
+                                    Type
+                                </p>
+                                <p className='text-sm font-medium capitalize'>
+                                    {notification.type
+                                        .replace(/_/g, " ")
+                                        .toLowerCase()}
                                 </p>
                             </div>
                         )}
@@ -564,10 +603,10 @@ function NotificationDetailModal({notification, onClose}) {
                 </div>
 
                 {/* Footer */}
-                <div className="px-6 pb-6">
+                <div className='px-6 pb-6'>
                     <button
                         onClick={onClose}
-                        className="w-full py-3 text-center text-sm font-medium text-text-secondary hover:text-text bg-surface-alt hover:bg-surface-alt/80 border border-border rounded-xl transition-colors"
+                        className='w-full py-3 text-center text-sm font-medium text-text-secondary hover:text-text bg-surface-alt hover:bg-surface-alt/80 border border-border rounded-xl transition-colors'
                     >
                         Close
                     </button>

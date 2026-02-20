@@ -6,3 +6,4 @@ export {UserApprovalsSection} from "./UserApprovalsSection";
 export {UserShopsTab} from "./UserShopsTab";
 export {UserSettingsTab} from "./UserSettingsTab";
 export {UserDetailsTab} from "./UserDetailsTab";
+export {PaymentResultModal} from "./PaymentResultModal";
