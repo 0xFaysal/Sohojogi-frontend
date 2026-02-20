@@ -202,6 +202,7 @@ const CATEGORY_ICONS = {
     electronics: "📱",
     cloth: "👗",
     fashion: "👗",
+    clothing: "👗",
     restaurant: "🍜",
     food: "🍜",
     hardware: "🔧",
@@ -210,7 +211,29 @@ const CATEGORY_ICONS = {
     cosmetics: "💄",
     furniture: "🪑",
     jewelry: "💍",
+    "mobile services": "📶",
+    mobile: "📶",
+    other: "🏪",
 };
+
+// Map Feather/Lucide icon name strings (from DB shop_types.icon) to emojis
+const ICON_NAME_MAP = {
+    "shopping-cart": "🛒",
+    activity: "💊",
+    smartphone: "📱",
+    "shopping-bag": "👗",
+    wifi: "📶",
+    coffee: "🍰",
+    tool: "🔧",
+    book: "📝",
+    award: "🍜",
+    grid: "🏪",
+};
+
+function resolveIcon(iconName) {
+    if (!iconName) return null;
+    return ICON_NAME_MAP[iconName] || null;
+}
 
 function getCategoryEmoji(category) {
     const cat = (category || "").toLowerCase();
@@ -387,7 +410,7 @@ function ShopDetailModal({shopId, onClose, user}) {
                             </button>
                             <div className='flex items-start gap-4'>
                                 <div className='w-16 h-16 rounded-2xl bg-linear-to-br from-blue-500 to-cyan-500 flex items-center justify-center text-3xl shadow-lg'>
-                                    {shop.shop_type_icon ||
+                                    {resolveIcon(shop.shop_type_icon) ||
                                         getCategoryEmoji(shop.shop_type)}
                                 </div>
                                 <div className='flex-1'>
@@ -917,13 +940,14 @@ function ShopCard({
 
     return (
         <div className='bg-surface rounded-2xl border border-border hover:border-purple-500/30 transition-all group overflow-hidden'>
-            {/* Top gradient bar */}
-            <div className='h-1 bg-linear-to-r from-purple-500 via-blue-500 to-cyan-500' />
+            {/* Top accent bar */}
+            <div className='h-1 bg-linear-to-r from-purple-500 to-purple-400 opacity-60 group-hover:opacity-100 transition-opacity' />
 
             <div className='p-5'>
                 <div className='flex items-start gap-4 mb-4'>
                     <div className='w-14 h-14 rounded-xl bg-linear-to-br from-blue-500/20 to-cyan-500/20 flex items-center justify-center text-2xl border border-border group-hover:scale-105 transition-transform'>
-                        {shop.shop_type_icon || getCategoryEmoji(category)}
+                        {resolveIcon(shop.shop_type_icon) ||
+                            getCategoryEmoji(category)}
                     </div>
                     <div className='flex-1 min-w-0'>
                         <h3 className='font-semibold truncate'>{shopName}</h3>
@@ -1267,7 +1291,7 @@ export function UserShopsTab({user}) {
                                     }`}
                                 >
                                     <span>
-                                        {cat.icon ||
+                                        {resolveIcon(cat.icon) ||
                                             getCategoryEmoji(cat.type_name)}
                                     </span>
                                     {cat.type_name}

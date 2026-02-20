@@ -95,6 +95,7 @@ export const useAuthStore = create(
                     // Continue with local logout even if API fails
                 }
                 clearCookies();
+                api.clearRefreshToken();
                 if (typeof window !== "undefined") {
                     localStorage.removeItem("session_id");
                 }
@@ -125,6 +126,10 @@ export const useAuthStore = create(
                 if (refresh_token)
                     setRefreshTokenCookie(refresh_token, rememberMe);
                 setRoleCookie(role, rememberMe);
+
+                // Store refresh token in API service memory
+                // (httpOnly cookies can't be read by JS, so we keep a copy)
+                if (refresh_token) api.setRefreshToken(refresh_token);
 
                 // Store session_id in localStorage for reference
                 if (session_id && typeof window !== "undefined") {

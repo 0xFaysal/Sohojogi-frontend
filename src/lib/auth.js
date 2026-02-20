@@ -36,15 +36,28 @@ export async function validateToken(accessToken, refreshToken, role = "user") {
 
     try {
         // Use refresh token to validate session and get user data
-        const {data, error, status} = await api.post(
-            refreshEndpoint,
-            {refresh_token: refreshToken},
-            {
-                token: accessToken, // Send access token as Bearer for additional context
-                credentials: false,
-                cache: "no-store",
-            },
-        );
+        // Wrap in a timeout so expired/unreachable backend never hangs the server component
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 8000); // 8-second timeout
+
+        let data, error, status;
+        try {
+            const result = await api.post(
+                refreshEndpoint,
+                {refresh_token: refreshToken},
+                {
+                    token: accessToken, // Send access token as Bearer for additional context
+                    credentials: false,
+                    cache: "no-store",
+                    signal: controller.signal,
+                },
+            );
+            data = result.data;
+            error = result.error;
+            status = result.status;
+        } finally {
+            clearTimeout(timeoutId);
+        }
 
         if (error) {
             console.error("[Auth] refresh-token failed:", {
@@ -71,6 +84,10 @@ export async function validateToken(accessToken, refreshToken, role = "user") {
             error: null,
         };
     } catch (error) {
+        if (error?.name === "AbortError") {
+            console.error("[Auth] Token validation timed out");
+            return {valid: false, user: null, error: "Validation timeout"};
+        }
         console.error("[Auth] Token validation error:", error);
         return {valid: false, user: null, error: "Validation failed"};
     }
