@@ -115,10 +115,11 @@ export function AdminReportsTab() {
     const [loading, setLoading] = useState(true);
     const [exporting, setExporting] = useState(false);
 
-    const dateFrom = new Date(Date.now() - periodDays * 86400000).toISOString();
-    const dateTo = new Date().toISOString();
-
     const fetchReport = useCallback(async () => {
+        const dateFrom = new Date(
+            Date.now() - periodDays * 86400000,
+        ).toISOString();
+        const dateTo = new Date().toISOString();
         setLoading(true);
         try {
             const needsPeriod = activeReport !== "credit-scores";
@@ -135,13 +136,17 @@ export function AdminReportsTab() {
         } finally {
             setLoading(false);
         }
-    }, [activeReport, dateFrom, dateTo, groupBy]);
+    }, [activeReport, periodDays, groupBy]);
 
     useEffect(() => {
         fetchReport();
     }, [fetchReport]);
 
     const handleExport = async (format = "json") => {
+        const dateFrom = new Date(
+            Date.now() - periodDays * 86400000,
+        ).toISOString();
+        const dateTo = new Date().toISOString();
         setExporting(true);
         try {
             const params = new URLSearchParams({

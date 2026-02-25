@@ -1,7 +1,8 @@
 "use client";
 
-import {useState, useEffect} from "react";
+import {useState, useEffect, useRef} from "react";
 import {useUserStore} from "@/store/userStore";
+import {useUIStore} from "@/store/uiStore";
 
 // Icons
 const LockIcon = () => (
@@ -48,22 +49,6 @@ const PaletteIcon = () => (
             strokeLinejoin='round'
             strokeWidth={2}
             d='M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01'
-        />
-    </svg>
-);
-
-const LanguageIcon = () => (
-    <svg
-        className='w-5 h-5'
-        fill='none'
-        stroke='currentColor'
-        viewBox='0 0 24 24'
-    >
-        <path
-            strokeLinecap='round'
-            strokeLinejoin='round'
-            strokeWidth={2}
-            d='M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129'
         />
     </svg>
 );
@@ -134,14 +119,14 @@ const EyeOffIcon = () => (
 
 export function UserSettingsTab({user}) {
     const {
+        changePasswordSendOtp,
         changePassword,
         updatePreferences,
         preferences,
         fetchPreferences,
-        deactivateAccount,
-        requestAccountDeletion,
-        confirmAccountDeletion,
     } = useUserStore();
+
+    const setGlobalTheme = useUIStore((s) => s.setTheme);
 
     const [showPasswordModal, setShowPasswordModal] = useState(false);
     const [currentPassword, setCurrentPassword] = useState("");
@@ -154,41 +139,44 @@ export function UserSettingsTab({user}) {
     const [passwordSuccess, setPasswordSuccess] = useState(false);
     const [passwordLoading, setPasswordLoading] = useState(false);
 
+    // OTP step state
+    const [passwordStep, setPasswordStep] = useState("form"); // "form" | "otp"
+    const [otpCode, setOtpCode] = useState(["", "", "", "", "", ""]);
+    const [otpResendTimer, setOtpResendTimer] = useState(0);
+    const otpInputRefs = useRef([]);
+
     // Preferences
-    const [theme, setTheme] = useState(preferences?.theme || "dark");
-    const [language, setLanguage] = useState(preferences?.language || "en");
+    const theme = useUIStore((s) => s.theme);
     const [prefSaving, setPrefSaving] = useState(false);
 
-    // Danger zone
-    const [showDeleteModal, setShowDeleteModal] = useState(false);
-    const [deleteConfirmText, setDeleteConfirmText] = useState("");
-    const [deletePassword, setDeletePassword] = useState("");
-    const [deleteReason, setDeleteReason] = useState("");
-    const [deleteLoading, setDeleteLoading] = useState(false);
-    const [deleteError, setDeleteError] = useState("");
-
+    // Sync backend preferences into global UI store on load
     useEffect(() => {
         if (preferences) {
-            setTheme(preferences.theme || "dark");
-            setLanguage(preferences.language || "en");
+            if (preferences.dark_mode === true) setGlobalTheme("dark");
+            else if (preferences.dark_mode === false) setGlobalTheme("light");
         }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [preferences]);
 
+    // OTP resend countdown
+    useEffect(() => {
+        if (otpResendTimer > 0) {
+            const timer = setTimeout(
+                () => setOtpResendTimer(otpResendTimer - 1),
+                1000,
+            );
+            return () => clearTimeout(timer);
+        }
+    }, [otpResendTimer]);
+
     const handleThemeChange = async (newTheme) => {
-        setTheme(newTheme);
+        setGlobalTheme(newTheme);
         setPrefSaving(true);
-        await updatePreferences({theme: newTheme});
+        await updatePreferences({dark_mode: newTheme === "dark"});
         setPrefSaving(false);
     };
 
-    const handleLanguageChange = async (newLang) => {
-        setLanguage(newLang);
-        setPrefSaving(true);
-        await updatePreferences({language: newLang});
-        setPrefSaving(false);
-    };
-
-    const handlePasswordChange = async (e) => {
+    const handlePasswordSendOtp = async (e) => {
         e.preventDefault();
         setPasswordError("");
         setPasswordSuccess(false);
@@ -209,11 +197,103 @@ export function UserSettingsTab({user}) {
         }
 
         setPasswordLoading(true);
-        const result = await changePassword(currentPassword, newPassword);
+        const result = await changePasswordSendOtp(currentPassword);
         setPasswordLoading(false);
 
         if (result?.error) {
-            setPasswordError(result.error);
+            setPasswordError(
+                typeof result.error === "string"
+                    ? result.error
+                    : "Failed to send verification code",
+            );
+            return;
+        }
+
+        // Move to OTP step
+        setPasswordStep("otp");
+        setOtpCode(["", "", "", "", "", ""]);
+        setOtpResendTimer(60);
+        setPasswordError("");
+        // Auto-focus first OTP input
+        setTimeout(() => otpInputRefs.current[0]?.focus(), 100);
+    };
+
+    const handleOtpChange = (index, value) => {
+        if (!/^\d*$/.test(value)) return;
+        const newOtp = [...otpCode];
+        newOtp[index] = value.slice(-1);
+        setOtpCode(newOtp);
+        setPasswordError("");
+        if (value && index < 5) {
+            otpInputRefs.current[index + 1]?.focus();
+        }
+    };
+
+    const handleOtpKeyDown = (index, e) => {
+        if (e.key === "Backspace" && !otpCode[index] && index > 0) {
+            otpInputRefs.current[index - 1]?.focus();
+        }
+        if (e.key === "ArrowLeft" && index > 0) {
+            e.preventDefault();
+            otpInputRefs.current[index - 1]?.focus();
+        }
+        if (e.key === "ArrowRight" && index < 5) {
+            e.preventDefault();
+            otpInputRefs.current[index + 1]?.focus();
+        }
+    };
+
+    const handleOtpPaste = (e) => {
+        e.preventDefault();
+        const pasted = e.clipboardData.getData("text").slice(0, 6);
+        if (!/^\d+$/.test(pasted)) return;
+        const newOtp = [...otpCode];
+        pasted.split("").forEach((char, i) => {
+            if (i < 6) newOtp[i] = char;
+        });
+        setOtpCode(newOtp);
+        const focusIdx = Math.min(pasted.length, 5);
+        otpInputRefs.current[focusIdx]?.focus();
+    };
+
+    const handleResendOtp = async () => {
+        if (otpResendTimer > 0) return;
+        setPasswordError("");
+        setPasswordLoading(true);
+        const result = await changePasswordSendOtp(currentPassword);
+        setPasswordLoading(false);
+        if (result?.error) {
+            setPasswordError(
+                typeof result.error === "string"
+                    ? result.error
+                    : "Failed to resend code",
+            );
+            return;
+        }
+        setOtpResendTimer(60);
+        setOtpCode(["", "", "", "", "", ""]);
+        setTimeout(() => otpInputRefs.current[0]?.focus(), 100);
+    };
+
+    const handlePasswordConfirmOtp = async (e) => {
+        e.preventDefault();
+        const code = otpCode.join("");
+        if (code.length !== 6) {
+            setPasswordError("Please enter the 6-digit verification code");
+            return;
+        }
+
+        setPasswordLoading(true);
+        setPasswordError("");
+        const result = await changePassword(currentPassword, newPassword, code);
+        setPasswordLoading(false);
+
+        if (result?.error) {
+            setPasswordError(
+                typeof result.error === "string"
+                    ? result.error
+                    : "Failed to change password",
+            );
             return;
         }
 
@@ -224,38 +304,22 @@ export function UserSettingsTab({user}) {
             setNewPassword("");
             setConfirmPassword("");
             setPasswordSuccess(false);
+            setPasswordStep("form");
+            setOtpCode(["", "", "", "", "", ""]);
         }, 2000);
     };
 
-    const handleDeleteAccount = async () => {
-        if (deleteConfirmText !== "DELETE MY ACCOUNT") {
-            setDeleteError("Please type 'DELETE MY ACCOUNT' to confirm");
-            return;
-        }
-        if (!deletePassword) {
-            setDeleteError("Password is required to delete your account");
-            return;
-        }
-        setDeleteLoading(true);
-        setDeleteError("");
-        const result = await requestAccountDeletion(
-            deletePassword,
-            deleteReason,
-            deleteConfirmText,
-        );
-        setDeleteLoading(false);
-        if (result?.error) {
-            setDeleteError(result.error);
-        } else {
-            // Redirect or show success
-            window.location.href = "/auth/login";
-        }
+    const resetPasswordModal = () => {
+        setShowPasswordModal(false);
+        setCurrentPassword("");
+        setNewPassword("");
+        setConfirmPassword("");
+        setPasswordError("");
+        setPasswordSuccess(false);
+        setPasswordLoading(false);
+        setPasswordStep("form");
+        setOtpCode(["", "", "", "", "", ""]);
     };
-
-    const languages = [
-        {code: "en", name: "English", native: "English"},
-        {code: "bn", name: "Bengali", native: "বাংলা"},
-    ];
 
     return (
         <div className='space-y-6 max-w-2xl'>
@@ -400,384 +464,333 @@ export function UserSettingsTab({user}) {
                             </button>
                         </div>
                     </div>
-
-                    {/* Language Selection */}
-                    <div className='p-4 bg-surface-alt rounded-xl'>
-                        <div className='flex items-center gap-3 mb-4'>
-                            <div className='p-2 bg-blue-500/20 rounded-lg text-blue-400'>
-                                <LanguageIcon />
-                            </div>
-                            <div>
-                                <p className='font-medium'>Language</p>
-                                <p className='text-sm text-text-secondary'>
-                                    Select your preferred language
-                                </p>
-                            </div>
-                        </div>
-                        <div className='space-y-2'>
-                            {languages.map((lang) => (
-                                <button
-                                    key={lang.code}
-                                    onClick={() =>
-                                        handleLanguageChange(lang.code)
-                                    }
-                                    className={`w-full flex items-center justify-between p-3 rounded-xl border transition-all ${
-                                        language === lang.code
-                                            ? "border-purple-500 bg-purple-500/10"
-                                            : "border-border hover:border-purple-500/50"
-                                    }`}
-                                >
-                                    <div className='flex items-center gap-3'>
-                                        <span className='text-lg'>
-                                            {lang.code === "en" ? "🇬🇧" : "🇧🇩"}
-                                        </span>
-                                        <div className='text-left'>
-                                            <p className='font-medium text-sm'>
-                                                {lang.name}
-                                            </p>
-                                            <p className='text-xs text-text-secondary'>
-                                                {lang.native}
-                                            </p>
-                                        </div>
-                                    </div>
-                                    {language === lang.code && (
-                                        <span className='text-purple-400'>
-                                            <CheckIcon />
-                                        </span>
-                                    )}
-                                </button>
-                            ))}
-                        </div>
-                    </div>
                 </div>
             </div>
-
-            {/* Account Info Notice */}
-            <div className='dash-element p-4 bg-blue-500/10 rounded-xl border border-blue-500/20'>
-                <div className='flex gap-3'>
-                    <div className='p-2 bg-blue-500/20 rounded-lg text-blue-400 h-fit'>
-                        <svg
-                            className='w-5 h-5'
-                            fill='none'
-                            stroke='currentColor'
-                            viewBox='0 0 24 24'
-                        >
-                            <path
-                                strokeLinecap='round'
-                                strokeLinejoin='round'
-                                strokeWidth={2}
-                                d='M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z'
-                            />
-                        </svg>
-                    </div>
-                    <div>
-                        <p className='font-medium text-blue-400'>
-                            Need to update your personal information?
-                        </p>
-                        <p className='text-sm text-text-secondary mt-1'>
-                            Personal details like name, email, phone, and NID
-                            cannot be changed from settings for security
-                            reasons. Please contact our support team with valid
-                            documentation to request changes.
-                        </p>
-                    </div>
-                </div>
-            </div>
-
-            {/* Danger Zone */}
-            <div className='dash-element p-6 bg-surface rounded-2xl border border-red-500/30'>
-                <h3 className='font-semibold text-red-400 mb-4'>Danger Zone</h3>
-                <p className='text-sm text-text-secondary mb-4'>
-                    Once you delete your account, there is no going back. All
-                    your data, transaction history, and credit score will be
-                    permanently removed. Please be certain.
-                </p>
-                <button
-                    onClick={() => setShowDeleteModal(true)}
-                    className='px-4 py-2 border border-red-500/50 text-red-400 rounded-xl text-sm hover:bg-red-500/10 transition-all'
-                >
-                    Delete Account
-                </button>
-            </div>
-
-            {/* Delete Account Modal */}
-            {showDeleteModal && (
-                <>
-                    <div
-                        className='fixed inset-0 bg-black/60 z-100'
-                        onClick={() => setShowDeleteModal(false)}
-                    />
-                    <div className='fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-md bg-surface rounded-2xl border border-border p-6 z-101 max-h-[90vh] overflow-y-auto'>
-                        <h3 className='text-xl font-bold text-red-400 mb-2'>
-                            Delete Account
-                        </h3>
-                        <p className='text-sm text-text-secondary mb-4'>
-                            This action is irreversible. All your data,
-                            transactions, credit score, and history will be
-                            permanently deleted.
-                        </p>
-                        <div className='space-y-4'>
-                            <div>
-                                <label className='block text-sm text-text-secondary mb-2'>
-                                    Current Password{" "}
-                                    <span className='text-red-400'>*</span>
-                                </label>
-                                <input
-                                    type='password'
-                                    value={deletePassword}
-                                    onChange={(e) =>
-                                        setDeletePassword(e.target.value)
-                                    }
-                                    placeholder='Enter your current password'
-                                    className='w-full px-4 py-3 bg-surface-alt border border-border rounded-xl focus:border-red-500 focus:outline-none transition-colors'
-                                />
-                            </div>
-                            <div>
-                                <label className='block text-sm text-text-secondary mb-2'>
-                                    Reason (optional)
-                                </label>
-                                <textarea
-                                    value={deleteReason}
-                                    onChange={(e) =>
-                                        setDeleteReason(e.target.value)
-                                    }
-                                    placeholder='Why are you deleting your account?'
-                                    className='w-full px-4 py-3 bg-surface-alt border border-border rounded-xl focus:border-red-500 focus:outline-none resize-none h-20 transition-colors'
-                                />
-                            </div>
-                            <div>
-                                <label className='block text-sm text-text-secondary mb-2'>
-                                    Type <strong>DELETE MY ACCOUNT</strong> to
-                                    confirm
-                                </label>
-                                <input
-                                    type='text'
-                                    value={deleteConfirmText}
-                                    onChange={(e) =>
-                                        setDeleteConfirmText(e.target.value)
-                                    }
-                                    placeholder='DELETE MY ACCOUNT'
-                                    className='w-full px-4 py-3 bg-surface-alt border border-border rounded-xl focus:border-red-500 focus:outline-none transition-colors'
-                                />
-                            </div>
-                        </div>
-                        {deleteError && (
-                            <div className='mt-3 p-3 bg-red-500/10 border border-red-500/20 rounded-xl text-sm text-red-400'>
-                                {deleteError}
-                            </div>
-                        )}
-                        <div className='flex gap-3 mt-4'>
-                            <button
-                                type='button'
-                                onClick={() => {
-                                    setShowDeleteModal(false);
-                                    setDeleteConfirmText("");
-                                    setDeletePassword("");
-                                    setDeleteReason("");
-                                    setDeleteError("");
-                                }}
-                                className='flex-1 px-4 py-3 border border-border rounded-xl text-sm hover:bg-surface-alt transition-all'
-                            >
-                                Cancel
-                            </button>
-                            <button
-                                onClick={handleDeleteAccount}
-                                disabled={
-                                    deleteLoading ||
-                                    deleteConfirmText !== "DELETE MY ACCOUNT" ||
-                                    !deletePassword
-                                }
-                                className='flex-1 px-4 py-3 bg-red-500 text-white rounded-xl text-sm font-medium hover:bg-red-600 transition-all disabled:opacity-50'
-                            >
-                                {deleteLoading
-                                    ? "Deleting..."
-                                    : "Permanently Delete"}
-                            </button>
-                        </div>
-                    </div>
-                </>
-            )}
 
             {/* Password Change Modal */}
             {showPasswordModal && (
                 <>
                     <div
                         className='fixed inset-0 bg-black/60 z-100'
-                        onClick={() => setShowPasswordModal(false)}
+                        onClick={resetPasswordModal}
                     />
                     <div className='fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-md bg-surface rounded-2xl border border-border p-6 z-101'>
-                        <h3 className='text-xl font-bold mb-2'>
-                            Change Password
-                        </h3>
-                        <p className='text-sm text-text-secondary mb-6'>
-                            Enter your current password and choose a new secure
-                            password.
-                        </p>
-
-                        <form
-                            onSubmit={handlePasswordChange}
-                            className='space-y-4'
-                        >
-                            {/* Current Password */}
-                            <div>
-                                <label className='block text-sm text-text-secondary mb-2'>
-                                    Current Password
-                                </label>
-                                <div className='relative'>
-                                    <input
-                                        type={
-                                            showCurrentPassword
-                                                ? "text"
-                                                : "password"
-                                        }
-                                        value={currentPassword}
-                                        onChange={(e) =>
-                                            setCurrentPassword(e.target.value)
-                                        }
-                                        placeholder='Enter current password'
-                                        required
-                                        className='w-full px-4 py-3 pr-12 bg-surface-alt border border-border rounded-xl focus:border-purple-500 focus:outline-none transition-colors'
-                                    />
-                                    <button
-                                        type='button'
-                                        onClick={() =>
-                                            setShowCurrentPassword(
-                                                !showCurrentPassword,
-                                            )
-                                        }
-                                        className='absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text'
-                                    >
-                                        {showCurrentPassword ? (
-                                            <EyeOffIcon />
-                                        ) : (
-                                            <EyeIcon />
-                                        )}
-                                    </button>
-                                </div>
-                            </div>
-
-                            {/* New Password */}
-                            <div>
-                                <label className='block text-sm text-text-secondary mb-2'>
-                                    New Password
-                                </label>
-                                <div className='relative'>
-                                    <input
-                                        type={
-                                            showNewPassword
-                                                ? "text"
-                                                : "password"
-                                        }
-                                        value={newPassword}
-                                        onChange={(e) =>
-                                            setNewPassword(e.target.value)
-                                        }
-                                        placeholder='Enter new password'
-                                        required
-                                        className='w-full px-4 py-3 pr-12 bg-surface-alt border border-border rounded-xl focus:border-purple-500 focus:outline-none transition-colors'
-                                    />
-                                    <button
-                                        type='button'
-                                        onClick={() =>
-                                            setShowNewPassword(!showNewPassword)
-                                        }
-                                        className='absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text'
-                                    >
-                                        {showNewPassword ? (
-                                            <EyeOffIcon />
-                                        ) : (
-                                            <EyeIcon />
-                                        )}
-                                    </button>
-                                </div>
-                                <p className='text-xs text-text-secondary mt-1'>
-                                    Minimum 8 characters
+                        {/* ── Step 1: Password Form ── */}
+                        {passwordStep === "form" && (
+                            <>
+                                <h3 className='text-xl font-bold mb-2'>
+                                    Change Password
+                                </h3>
+                                <p className='text-sm text-text-secondary mb-6'>
+                                    Enter your current password and choose a new
+                                    secure password. We&apos;ll send a
+                                    verification code to confirm.
                                 </p>
-                            </div>
 
-                            {/* Confirm Password */}
-                            <div>
-                                <label className='block text-sm text-text-secondary mb-2'>
-                                    Confirm New Password
-                                </label>
-                                <div className='relative'>
-                                    <input
-                                        type={
-                                            showConfirmPassword
-                                                ? "text"
-                                                : "password"
-                                        }
-                                        value={confirmPassword}
-                                        onChange={(e) =>
-                                            setConfirmPassword(e.target.value)
-                                        }
-                                        placeholder='Confirm new password'
-                                        required
-                                        className='w-full px-4 py-3 pr-12 bg-surface-alt border border-border rounded-xl focus:border-purple-500 focus:outline-none transition-colors'
-                                    />
+                                <form
+                                    onSubmit={handlePasswordSendOtp}
+                                    className='space-y-4'
+                                >
+                                    {/* Current Password */}
+                                    <div>
+                                        <label className='block text-sm text-text-secondary mb-2'>
+                                            Current Password
+                                        </label>
+                                        <div className='relative'>
+                                            <input
+                                                type={
+                                                    showCurrentPassword
+                                                        ? "text"
+                                                        : "password"
+                                                }
+                                                value={currentPassword}
+                                                onChange={(e) =>
+                                                    setCurrentPassword(
+                                                        e.target.value,
+                                                    )
+                                                }
+                                                placeholder='Enter current password'
+                                                required
+                                                className='w-full px-4 py-3 pr-12 bg-surface-alt border border-border rounded-xl focus:border-purple-500 focus:outline-none transition-colors'
+                                            />
+                                            <button
+                                                type='button'
+                                                onClick={() =>
+                                                    setShowCurrentPassword(
+                                                        !showCurrentPassword,
+                                                    )
+                                                }
+                                                className='absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text'
+                                            >
+                                                {showCurrentPassword ? (
+                                                    <EyeOffIcon />
+                                                ) : (
+                                                    <EyeIcon />
+                                                )}
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    {/* New Password */}
+                                    <div>
+                                        <label className='block text-sm text-text-secondary mb-2'>
+                                            New Password
+                                        </label>
+                                        <div className='relative'>
+                                            <input
+                                                type={
+                                                    showNewPassword
+                                                        ? "text"
+                                                        : "password"
+                                                }
+                                                value={newPassword}
+                                                onChange={(e) =>
+                                                    setNewPassword(
+                                                        e.target.value,
+                                                    )
+                                                }
+                                                placeholder='Enter new password'
+                                                required
+                                                className='w-full px-4 py-3 pr-12 bg-surface-alt border border-border rounded-xl focus:border-purple-500 focus:outline-none transition-colors'
+                                            />
+                                            <button
+                                                type='button'
+                                                onClick={() =>
+                                                    setShowNewPassword(
+                                                        !showNewPassword,
+                                                    )
+                                                }
+                                                className='absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text'
+                                            >
+                                                {showNewPassword ? (
+                                                    <EyeOffIcon />
+                                                ) : (
+                                                    <EyeIcon />
+                                                )}
+                                            </button>
+                                        </div>
+                                        <p className='text-xs text-text-secondary mt-1'>
+                                            Min 8 chars with uppercase,
+                                            lowercase, number &amp; special
+                                            character
+                                        </p>
+                                    </div>
+
+                                    {/* Confirm Password */}
+                                    <div>
+                                        <label className='block text-sm text-text-secondary mb-2'>
+                                            Confirm New Password
+                                        </label>
+                                        <div className='relative'>
+                                            <input
+                                                type={
+                                                    showConfirmPassword
+                                                        ? "text"
+                                                        : "password"
+                                                }
+                                                value={confirmPassword}
+                                                onChange={(e) =>
+                                                    setConfirmPassword(
+                                                        e.target.value,
+                                                    )
+                                                }
+                                                placeholder='Confirm new password'
+                                                required
+                                                className='w-full px-4 py-3 pr-12 bg-surface-alt border border-border rounded-xl focus:border-purple-500 focus:outline-none transition-colors'
+                                            />
+                                            <button
+                                                type='button'
+                                                onClick={() =>
+                                                    setShowConfirmPassword(
+                                                        !showConfirmPassword,
+                                                    )
+                                                }
+                                                className='absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text'
+                                            >
+                                                {showConfirmPassword ? (
+                                                    <EyeOffIcon />
+                                                ) : (
+                                                    <EyeIcon />
+                                                )}
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    {/* Error */}
+                                    {passwordError && (
+                                        <div className='p-3 bg-red-500/10 border border-red-500/20 rounded-xl text-sm text-red-400'>
+                                            {passwordError}
+                                        </div>
+                                    )}
+
+                                    {/* Actions */}
+                                    <div className='flex gap-3 pt-2'>
+                                        <button
+                                            type='button'
+                                            onClick={resetPasswordModal}
+                                            className='flex-1 px-4 py-3 border border-border rounded-xl text-sm hover:bg-surface-alt transition-all'
+                                        >
+                                            Cancel
+                                        </button>
+                                        <button
+                                            type='submit'
+                                            disabled={passwordLoading}
+                                            className='flex-1 px-4 py-3 bg-linear-to-r from-purple-500 to-pink-500 text-white rounded-xl text-sm font-medium hover:opacity-90 transition-all disabled:opacity-50'
+                                        >
+                                            {passwordLoading
+                                                ? "Sending Code..."
+                                                : "Continue"}
+                                        </button>
+                                    </div>
+                                </form>
+
+                                <p className='text-xs text-text-secondary mt-4 p-3 bg-surface-alt rounded-lg'>
+                                    🔐 A verification code will be sent to your
+                                    email ({user.email}) to confirm this change.
+                                </p>
+                            </>
+                        )}
+
+                        {/* ── Step 2: OTP Verification ── */}
+                        {passwordStep === "otp" && (
+                            <>
+                                <div className='flex items-center gap-3 mb-2'>
                                     <button
-                                        type='button'
-                                        onClick={() =>
-                                            setShowConfirmPassword(
-                                                !showConfirmPassword,
-                                            )
-                                        }
-                                        className='absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text'
+                                        onClick={() => {
+                                            setPasswordStep("form");
+                                            setPasswordError("");
+                                        }}
+                                        className='p-1.5 rounded-lg hover:bg-surface-alt transition-colors text-text-secondary hover:text-text'
                                     >
-                                        {showConfirmPassword ? (
-                                            <EyeOffIcon />
-                                        ) : (
-                                            <EyeIcon />
-                                        )}
+                                        <svg
+                                            className='w-5 h-5'
+                                            fill='none'
+                                            viewBox='0 0 24 24'
+                                            stroke='currentColor'
+                                        >
+                                            <path
+                                                strokeLinecap='round'
+                                                strokeLinejoin='round'
+                                                strokeWidth={2}
+                                                d='M15 19l-7-7 7-7'
+                                            />
+                                        </svg>
                                     </button>
+                                    <h3 className='text-xl font-bold'>
+                                        Verify Your Identity
+                                    </h3>
                                 </div>
-                            </div>
+                                <p className='text-sm text-text-secondary mb-6'>
+                                    We sent a 6-digit code to{" "}
+                                    <span className='font-medium text-text'>
+                                        {user.email?.replace(
+                                            /(.{2})(.*)(@.*)/,
+                                            "$1***$3",
+                                        )}
+                                    </span>
+                                    . Enter it below to confirm the password
+                                    change.
+                                </p>
 
-                            {/* Error Message */}
-                            {passwordError && (
-                                <div className='p-3 bg-red-500/10 border border-red-500/20 rounded-xl text-sm text-red-400'>
-                                    {passwordError}
-                                </div>
-                            )}
-
-                            {/* Success Message */}
-                            {passwordSuccess && (
-                                <div className='p-3 bg-green-500/10 border border-green-500/20 rounded-xl text-sm text-green-400 flex items-center gap-2'>
-                                    <CheckIcon />
-                                    Password changed successfully!
-                                </div>
-                            )}
-
-                            {/* Form Actions */}
-                            <div className='flex gap-3 pt-2'>
-                                <button
-                                    type='button'
-                                    onClick={() => setShowPasswordModal(false)}
-                                    className='flex-1 px-4 py-3 border border-border rounded-xl text-sm hover:bg-surface-alt transition-all'
+                                <form
+                                    onSubmit={handlePasswordConfirmOtp}
+                                    className='space-y-5'
                                 >
-                                    Cancel
-                                </button>
-                                <button
-                                    type='submit'
-                                    disabled={
-                                        passwordSuccess || passwordLoading
-                                    }
-                                    className='flex-1 px-4 py-3 bg-linear-to-r from-purple-500 to-pink-500 text-white rounded-xl text-sm font-medium hover:opacity-90 transition-all disabled:opacity-50'
-                                >
-                                    {passwordLoading
-                                        ? "Updating..."
-                                        : passwordSuccess
-                                          ? "Done!"
-                                          : "Update Password"}
-                                </button>
-                            </div>
-                        </form>
+                                    {/* OTP Input Boxes */}
+                                    <div className='flex justify-center gap-3'>
+                                        {otpCode.map((digit, i) => (
+                                            <input
+                                                key={i}
+                                                ref={(el) =>
+                                                    (otpInputRefs.current[i] =
+                                                        el)
+                                                }
+                                                type='text'
+                                                inputMode='numeric'
+                                                maxLength={1}
+                                                value={digit}
+                                                onChange={(e) =>
+                                                    handleOtpChange(
+                                                        i,
+                                                        e.target.value,
+                                                    )
+                                                }
+                                                onKeyDown={(e) =>
+                                                    handleOtpKeyDown(i, e)
+                                                }
+                                                onPaste={
+                                                    i === 0
+                                                        ? handleOtpPaste
+                                                        : undefined
+                                                }
+                                                className='w-12 h-14 text-center text-xl font-bold bg-surface-alt border border-border rounded-xl focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 focus:outline-none transition-all'
+                                            />
+                                        ))}
+                                    </div>
 
-                        {/* 2FA Notice */}
-                        <p className='text-xs text-text-secondary mt-4 p-3 bg-surface-alt rounded-lg'>
-                            🔐 A verification code will be sent to your email (
-                            {user.email}) to confirm this change.
-                        </p>
+                                    {/* Error */}
+                                    {passwordError && (
+                                        <div className='p-3 bg-red-500/10 border border-red-500/20 rounded-xl text-sm text-red-400'>
+                                            {passwordError}
+                                        </div>
+                                    )}
+
+                                    {/* Success */}
+                                    {passwordSuccess && (
+                                        <div className='p-3 bg-green-500/10 border border-green-500/20 rounded-xl text-sm text-green-400 flex items-center gap-2'>
+                                            <CheckIcon />
+                                            Password changed successfully!
+                                        </div>
+                                    )}
+
+                                    {/* Actions */}
+                                    <div className='flex gap-3'>
+                                        <button
+                                            type='button'
+                                            onClick={resetPasswordModal}
+                                            className='flex-1 px-4 py-3 border border-border rounded-xl text-sm hover:bg-surface-alt transition-all'
+                                        >
+                                            Cancel
+                                        </button>
+                                        <button
+                                            type='submit'
+                                            disabled={
+                                                passwordLoading ||
+                                                passwordSuccess ||
+                                                otpCode.join("").length !== 6
+                                            }
+                                            className='flex-1 px-4 py-3 bg-linear-to-r from-purple-500 to-pink-500 text-white rounded-xl text-sm font-medium hover:opacity-90 transition-all disabled:opacity-50'
+                                        >
+                                            {passwordLoading
+                                                ? "Verifying..."
+                                                : passwordSuccess
+                                                  ? "Done!"
+                                                  : "Change Password"}
+                                        </button>
+                                    </div>
+                                </form>
+
+                                {/* Resend */}
+                                <div className='text-center mt-4'>
+                                    {otpResendTimer > 0 ? (
+                                        <p className='text-xs text-text-secondary'>
+                                            Resend code in{" "}
+                                            <span className='font-medium text-purple-400'>
+                                                {otpResendTimer}s
+                                            </span>
+                                        </p>
+                                    ) : (
+                                        <button
+                                            onClick={handleResendOtp}
+                                            disabled={passwordLoading}
+                                            className='text-sm text-purple-400 hover:text-purple-300 transition-colors disabled:opacity-50'
+                                        >
+                                            Resend verification code
+                                        </button>
+                                    )}
+                                </div>
+                            </>
+                        )}
                     </div>
                 </>
             )}

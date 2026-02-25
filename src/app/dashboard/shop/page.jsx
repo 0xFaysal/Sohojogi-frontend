@@ -71,6 +71,7 @@ export default function ShopDashboard() {
     const [selectedCustomer, setSelectedCustomer] = useState(null);
     const [paymentType, setPaymentType] = useState("paid");
     const [cashAmount, setCashAmount] = useState("");
+    const [dueDays, setDueDays] = useState(30);
     const [barcodeInput, setBarcodeInput] = useState("");
 
     // Initial data load
@@ -251,6 +252,7 @@ export default function ShopDashboard() {
             ...(selectedCustomer && {
                 customer_id: selectedCustomer.id || selectedCustomer.user_id,
             }),
+            ...(paymentType !== "paid" && {due_days: dueDays}),
         };
         const result = await useShopStore.getState().completeSale(saleData);
         if (!result.error) {
@@ -258,6 +260,7 @@ export default function ShopDashboard() {
             setSelectedCustomer(null);
             setPaymentType("paid");
             setCashAmount("");
+            setDueDays(30);
             // Refresh data after successful sale
             fetchCustomers({page: 1});
             fetchProducts({page: 1, limit: 100});
@@ -395,6 +398,8 @@ export default function ShopDashboard() {
                         setPaymentType={setPaymentType}
                         cashAmount={cashAmount}
                         setCashAmount={setCashAmount}
+                        dueDays={dueDays}
+                        setDueDays={setDueDays}
                         barcodeInput={barcodeInput}
                         setBarcodeInput={setBarcodeInput}
                         handleBarcodeSearch={handleBarcodeSearch}
@@ -452,6 +457,13 @@ export default function ShopDashboard() {
                 setShowModal={setShowNotifications}
                 userType='shop'
                 userData={shopDisplay}
+                onNavigate={(target) => {
+                    if (target?.tab === "transactions") {
+                        setActiveTab("dues");
+                    } else if (target?.tab) {
+                        setActiveTab(target.tab);
+                    }
+                }}
             />
             <FloatingChatButton
                 currentUserId={shopDisplay.id}

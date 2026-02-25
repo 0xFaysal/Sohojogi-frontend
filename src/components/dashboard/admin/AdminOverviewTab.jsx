@@ -198,7 +198,12 @@ export function AdminOverviewTab({setActiveTab}) {
         );
     }
 
-    const {totals, growth, tierDistribution = [], dailyActivity = []} = data;
+    const {
+        totals = {},
+        growth,
+        tierDistribution = [],
+        dailyActivity = [],
+    } = data || {};
     const totalPaid = totals.totalPaidAmount || 0;
     const outstanding = totals.outstandingAmount || 0;
     const totalTierCount = tierDistribution.reduce(
