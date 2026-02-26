@@ -60,11 +60,16 @@ export async function validateToken(accessToken, refreshToken, role = "user") {
         }
 
         if (error) {
-            console.error("[Auth] refresh-token failed:", {
-                error,
-                status,
-                data,
-            });
+            // Expected when session is expired/invalid — not a real error
+            if (status === 401 || status === 403) {
+                console.log("[Auth] Session expired, redirecting to login");
+            } else {
+                console.error("[Auth] refresh-token failed:", {
+                    error,
+                    status,
+                    data,
+                });
+            }
             return {valid: false, user: null, error};
         }
 

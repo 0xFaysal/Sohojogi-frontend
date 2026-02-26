@@ -215,10 +215,20 @@ export const useUserStore = create((set, get) => ({
     // ========================
     // PASSWORD CHANGE
     // ========================
-    changePassword: async (currentPassword, newPassword) => {
+    changePasswordSendOtp: async (currentPassword) => {
+        const {data, error} = await api.post("/user/change-password/send-otp", {
+            current_password: currentPassword,
+        });
+        if (error) return {error};
+        return {data: data?.data || data};
+    },
+
+    changePassword: async (currentPassword, newPassword, otpCode) => {
         const {data, error} = await api.post("/user/change-password", {
             current_password: currentPassword,
             new_password: newPassword,
+            confirm_password: newPassword,
+            otp_code: otpCode,
         });
         if (error) return {error};
         return {data: data?.data || data};
