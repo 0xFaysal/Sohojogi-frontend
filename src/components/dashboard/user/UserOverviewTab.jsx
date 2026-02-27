@@ -430,6 +430,7 @@ export function UserOverviewTab({
     dueSummary,
     scoreHistory,
     analytics,
+    analyticsLoading,
     getCreditScoreColor,
 }) {
     const {processPayment} = useUserStore();
@@ -765,6 +766,10 @@ export function UserOverviewTab({
                                 </div>
                             ))}
                         </div>
+                    ) : analyticsLoading ? (
+                        <div className='flex justify-center items-center h-32'>
+                            <div className='w-6 h-6 border-2 border-purple-500 border-t-transparent rounded-full animate-spin' />
+                        </div>
                     ) : (
                         <div className='flex flex-col items-center justify-center h-32 text-text-secondary'>
                             <p className='text-sm'>No product data yet</p>
@@ -782,6 +787,10 @@ export function UserOverviewTab({
                     </h3>
                     {analytics?.monthly_trend?.length > 0 ? (
                         <MonthlySpendingChart data={analytics.monthly_trend} />
+                    ) : analyticsLoading ? (
+                        <div className='flex justify-center items-center h-32'>
+                            <div className='w-6 h-6 border-2 border-purple-500 border-t-transparent rounded-full animate-spin' />
+                        </div>
                     ) : (
                         <div className='flex flex-col items-center justify-center h-32 text-text-secondary'>
                             <p className='text-sm'>No monthly data yet</p>

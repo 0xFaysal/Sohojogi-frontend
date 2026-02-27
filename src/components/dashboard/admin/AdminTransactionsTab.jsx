@@ -147,10 +147,11 @@ export function AdminTransactionsTab() {
                 if (searchQuery) params.set("search", searchQuery);
                 if (statusFilter) params.set("status", statusFilter);
                 const res = await api.get(`/admin/transactions?${params}`);
-                const d = res.data;
-                setTransactions(d.transactions || []);
+                if (res.error) throw new Error(res.error);
+                const d = res.data?.data || res.data;
+                setTransactions(d?.transactions || []);
                 setPagination(
-                    d.pagination || {page, limit: 20, total: 0, totalPages: 1},
+                    d?.pagination || {page, limit: 20, total: 0, totalPages: 1},
                 );
             } catch (err) {
                 console.error("Fetch transactions error:", err);
@@ -169,7 +170,8 @@ export function AdminTransactionsTab() {
     const fetchStats = useCallback(async () => {
         try {
             const res = await api.get("/admin/transactions/stats");
-            setStats(res.data);
+            if (res.error) throw new Error(res.error);
+            setStats(res.data?.data || res.data);
         } catch {
             /* stats are optional */
         }
@@ -192,7 +194,8 @@ export function AdminTransactionsTab() {
         setViewLoading(true);
         try {
             const res = await api.get(`/admin/transactions/${txn.id}`);
-            setViewTxn(res.data);
+            if (res.error) throw new Error(res.error);
+            setViewTxn(res.data?.data || res.data);
         } catch {
             setToast({
                 message: "Failed to load transaction details",
@@ -209,16 +212,16 @@ export function AdminTransactionsTab() {
         setActionLoading(true);
         setActionError("");
         try {
-            await api.post(`/admin/transactions/${cancelTxn.id}/cancel`, {
+            const res = await api.post(`/admin/transactions/${cancelTxn.id}/cancel`, {
                 reason,
             });
+            if (res.error) throw new Error(res.error);
             setToast({message: "Transaction cancelled", type: "success"});
             setCancelTxn(null);
             fetchTransactions(pagination.page);
         } catch (err) {
             setActionError(
-                err.response?.data?.message ||
-                    err.message ||
+                err.message ||
                     "Failed to cancel",
             );
         } finally {
@@ -232,16 +235,17 @@ export function AdminTransactionsTab() {
         setActionLoading(true);
         setActionError("");
         try {
-            await api.post(`/admin/transactions/${refundTxn.id}/refund`, {
+            const res = await api.post(`/admin/transactions/${refundTxn.id}/refund`, {
                 refundAmount: Number(refundAmount),
                 reason,
             });
+            if (res.error) throw new Error(res.error);
             setToast({message: "Refund processed", type: "success"});
             setRefundTxn(null);
             fetchTransactions(pagination.page);
         } catch (err) {
             setActionError(
-                err.response?.data?.message || err.message || "Refund failed",
+                err.message || "Refund failed",
             );
         } finally {
             setActionLoading(false);
@@ -254,17 +258,16 @@ export function AdminTransactionsTab() {
         setActionLoading(true);
         setActionError("");
         try {
-            await api.request(`/admin/transactions/${adjustTxn.id}/adjust`, {
-                method: "PATCH",
-                data: {newAmount: Number(newAmount), reason},
+            const res = await api.patch(`/admin/transactions/${adjustTxn.id}/adjust`, {
+                newAmount: Number(newAmount), reason,
             });
+            if (res.error) throw new Error(res.error);
             setToast({message: "Transaction adjusted", type: "success"});
             setAdjustTxn(null);
             fetchTransactions(pagination.page);
         } catch (err) {
             setActionError(
-                err.response?.data?.message ||
-                    err.message ||
+                err.message ||
                     "Adjustment failed",
             );
         } finally {
