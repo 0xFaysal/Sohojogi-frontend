@@ -212,18 +212,18 @@ export function AdminTransactionsTab() {
         setActionLoading(true);
         setActionError("");
         try {
-            const res = await api.post(`/admin/transactions/${cancelTxn.id}/cancel`, {
-                reason,
-            });
+            const res = await api.post(
+                `/admin/transactions/${cancelTxn.id}/cancel`,
+                {
+                    reason,
+                },
+            );
             if (res.error) throw new Error(res.error);
             setToast({message: "Transaction cancelled", type: "success"});
             setCancelTxn(null);
             fetchTransactions(pagination.page);
         } catch (err) {
-            setActionError(
-                err.message ||
-                    "Failed to cancel",
-            );
+            setActionError(err.message || "Failed to cancel");
         } finally {
             setActionLoading(false);
         }
@@ -235,18 +235,19 @@ export function AdminTransactionsTab() {
         setActionLoading(true);
         setActionError("");
         try {
-            const res = await api.post(`/admin/transactions/${refundTxn.id}/refund`, {
-                refundAmount: Number(refundAmount),
-                reason,
-            });
+            const res = await api.post(
+                `/admin/transactions/${refundTxn.id}/refund`,
+                {
+                    refundAmount: Number(refundAmount),
+                    reason,
+                },
+            );
             if (res.error) throw new Error(res.error);
             setToast({message: "Refund processed", type: "success"});
             setRefundTxn(null);
             fetchTransactions(pagination.page);
         } catch (err) {
-            setActionError(
-                err.message || "Refund failed",
-            );
+            setActionError(err.message || "Refund failed");
         } finally {
             setActionLoading(false);
         }
@@ -258,18 +259,19 @@ export function AdminTransactionsTab() {
         setActionLoading(true);
         setActionError("");
         try {
-            const res = await api.patch(`/admin/transactions/${adjustTxn.id}/adjust`, {
-                newAmount: Number(newAmount), reason,
-            });
+            const res = await api.patch(
+                `/admin/transactions/${adjustTxn.id}/adjust`,
+                {
+                    newAmount: Number(newAmount),
+                    reason,
+                },
+            );
             if (res.error) throw new Error(res.error);
             setToast({message: "Transaction adjusted", type: "success"});
             setAdjustTxn(null);
             fetchTransactions(pagination.page);
         } catch (err) {
-            setActionError(
-                err.message ||
-                    "Adjustment failed",
-            );
+            setActionError(err.message || "Adjustment failed");
         } finally {
             setActionLoading(false);
         }
