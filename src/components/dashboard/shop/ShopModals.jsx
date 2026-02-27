@@ -1,11 +1,11 @@
 "use client";
 
-import {useState, useEffect} from "react";
+import {useState, useEffect, useRef} from "react";
 import {CloseIcon} from "@/components/dashboard/shared";
 import {useShopStore} from "@/store/shopStore";
 
 export function NewBakiModal({showModal, setShowModal}) {
-    const {customers, fetchCustomers, createDue} = useShopStore();
+    const {searchPOSCustomers, createDue} = useShopStore();
     const [form, setForm] = useState({
         customer_id: "",
         amount: "",
@@ -14,12 +14,83 @@ export function NewBakiModal({showModal, setShowModal}) {
         items: [],
     });
     const [submitting, setSubmitting] = useState(false);
+    const [searchQuery, setSearchQuery] = useState("");
+    const [searchResults, setSearchResults] = useState([]);
+    const [searching, setSearching] = useState(false);
+    const [selectedCustomer, setSelectedCustomer] = useState(null);
+    const [showDropdown, setShowDropdown] = useState(false);
+    const searchTimer = useRef(null);
+    const dropdownRef = useRef(null);
 
+    // Reset state when modal closes
     useEffect(() => {
-        if (showModal && (!customers || customers.length === 0)) {
-            fetchCustomers({page: 1, limit: 100});
+        if (!showModal) {
+            setSearchQuery("");
+            setSearchResults([]);
+            setSelectedCustomer(null);
+            setShowDropdown(false);
+            setForm({
+                customer_id: "",
+                amount: "",
+                due_date: "",
+                description: "",
+                items: [],
+            });
         }
-    }, [showModal, customers, fetchCustomers]);
+    }, [showModal]);
+
+    // Debounced customer search
+    useEffect(() => {
+        if (!searchQuery.trim() || searchQuery.trim().length < 2) {
+            setSearchResults([]);
+            setShowDropdown(false);
+            return;
+        }
+        clearTimeout(searchTimer.current);
+        searchTimer.current = setTimeout(async () => {
+            setSearching(true);
+            const results = await searchPOSCustomers(searchQuery.trim());
+            setSearchResults(
+                Array.isArray(results)
+                    ? results
+                    : results?.customers || results?.data || [],
+            );
+            setShowDropdown(true);
+            setSearching(false);
+        }, 300);
+        return () => clearTimeout(searchTimer.current);
+    }, [searchQuery, searchPOSCustomers]);
+
+    // Close dropdown on outside click
+    useEffect(() => {
+        const handleClickOutside = (e) => {
+            if (
+                dropdownRef.current &&
+                !dropdownRef.current.contains(e.target)
+            ) {
+                setShowDropdown(false);
+            }
+        };
+        document.addEventListener("mousedown", handleClickOutside);
+        return () =>
+            document.removeEventListener("mousedown", handleClickOutside);
+    }, []);
+
+    const handleSelectCustomer = (customer) => {
+        const userId = customer.user_id || customer.id;
+        setSelectedCustomer(customer);
+        setForm((f) => ({...f, customer_id: userId}));
+        setSearchQuery("");
+        setSearchResults([]);
+        setShowDropdown(false);
+    };
+
+    const handleClearCustomer = () => {
+        setSelectedCustomer(null);
+        setForm((f) => ({...f, customer_id: ""}));
+        setSearchQuery("");
+        setSearchResults([]);
+    };
 
     const handleSubmit = async () => {
         if (!form.customer_id || !form.amount) return;
@@ -39,6 +110,8 @@ export function NewBakiModal({showModal, setShowModal}) {
                 description: "",
                 items: [],
             });
+            setSelectedCustomer(null);
+            setSearchQuery("");
             setShowModal(false);
         }
     };
@@ -62,26 +135,137 @@ export function NewBakiModal({showModal, setShowModal}) {
                         <label className='text-text-secondary text-sm block mb-2'>
                             Customer *
                         </label>
-                        <select
-                            value={form.customer_id}
-                            onChange={(e) =>
-                                setForm({...form, customer_id: e.target.value})
-                            }
-                            className='w-full px-4 py-3 bg-surface-light border border-white/10 rounded-xl focus:border-purple-500 focus:outline-none'
-                        >
-                            <option value=''>Select customer</option>
-                            {(customers || []).map((customer) => (
-                                <option
-                                    key={customer.id}
-                                    value={customer.user_id || customer.id}
+
+                        {/* Selected customer badge */}
+                        {selectedCustomer ? (
+                            <div className='flex items-center gap-3 px-4 py-3 bg-purple-500/10 border border-purple-500/30 rounded-xl'>
+                                <div className='flex-1 min-w-0'>
+                                    <p className='font-medium text-sm truncate'>
+                                        {selectedCustomer.full_name ||
+                                            selectedCustomer.name ||
+                                            selectedCustomer.username}
+                                    </p>
+                                    <p className='text-text-secondary text-xs truncate'>
+                                        {[
+                                            selectedCustomer.phone,
+                                            selectedCustomer.email,
+                                            selectedCustomer.username,
+                                        ]
+                                            .filter(Boolean)
+                                            .join(" · ")}
+                                    </p>
+                                </div>
+                                <button
+                                    onClick={handleClearCustomer}
+                                    className='text-text-secondary hover:text-white transition-colors shrink-0'
+                                    title='Clear selection'
                                 >
-                                    {customer.full_name || customer.username}{" "}
-                                    {customer.phone
-                                        ? `(${customer.phone})`
-                                        : ""}
-                                </option>
-                            ))}
-                        </select>
+                                    <svg
+                                        className='w-4 h-4'
+                                        fill='none'
+                                        viewBox='0 0 24 24'
+                                        stroke='currentColor'
+                                    >
+                                        <path
+                                            strokeLinecap='round'
+                                            strokeLinejoin='round'
+                                            strokeWidth={2}
+                                            d='M6 18L18 6M6 6l12 12'
+                                        />
+                                    </svg>
+                                </button>
+                            </div>
+                        ) : (
+                            /* Search input + dropdown */
+                            <div className='relative' ref={dropdownRef}>
+                                <div className='relative'>
+                                    <svg
+                                        className='absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-secondary'
+                                        fill='none'
+                                        viewBox='0 0 24 24'
+                                        stroke='currentColor'
+                                    >
+                                        <path
+                                            strokeLinecap='round'
+                                            strokeLinejoin='round'
+                                            strokeWidth={2}
+                                            d='M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z'
+                                        />
+                                    </svg>
+                                    <input
+                                        type='text'
+                                        placeholder='Search by username, email, or phone...'
+                                        value={searchQuery}
+                                        onChange={(e) =>
+                                            setSearchQuery(e.target.value)
+                                        }
+                                        onFocus={() =>
+                                            searchResults.length > 0 &&
+                                            setShowDropdown(true)
+                                        }
+                                        className='w-full pl-9 pr-4 py-3 bg-surface-light border border-white/10 rounded-xl focus:border-purple-500 focus:outline-none text-sm'
+                                    />
+                                    {searching && (
+                                        <div className='absolute right-3 top-1/2 -translate-y-1/2'>
+                                            <div className='w-4 h-4 border-2 border-purple-500 border-t-transparent rounded-full animate-spin' />
+                                        </div>
+                                    )}
+                                </div>
+
+                                {/* Dropdown results */}
+                                {showDropdown && (
+                                    <div className='absolute z-20 top-full left-0 right-0 mt-1 bg-surface border border-white/10 rounded-xl shadow-xl max-h-52 overflow-y-auto'>
+                                        {searchResults.length > 0 ? (
+                                            searchResults.map((customer) => {
+                                                const uid =
+                                                    customer.user_id ||
+                                                    customer.id;
+                                                return (
+                                                    <button
+                                                        key={uid}
+                                                        onMouseDown={(e) =>
+                                                            e.preventDefault()
+                                                        }
+                                                        onClick={() =>
+                                                            handleSelectCustomer(
+                                                                customer,
+                                                            )
+                                                        }
+                                                        className='w-full px-4 py-3 text-left hover:bg-surface-light transition-colors border-b border-white/5 last:border-0 first:rounded-t-xl last:rounded-b-xl'
+                                                    >
+                                                        <p className='font-medium text-sm'>
+                                                            {customer.full_name ||
+                                                                customer.name ||
+                                                                customer.username}
+                                                        </p>
+                                                        <p className='text-text-secondary text-xs mt-0.5'>
+                                                            {[
+                                                                customer.username,
+                                                                customer.phone,
+                                                                customer.email,
+                                                            ]
+                                                                .filter(Boolean)
+                                                                .join(" · ")}
+                                                        </p>
+                                                    </button>
+                                                );
+                                            })
+                                        ) : (
+                                            <div className='px-4 py-3 text-sm text-text-secondary text-center'>
+                                                No users found
+                                            </div>
+                                        )}
+                                    </div>
+                                )}
+
+                                {searchQuery.trim().length > 0 &&
+                                    searchQuery.trim().length < 2 && (
+                                        <p className='text-xs text-text-secondary mt-1'>
+                                            Type at least 2 characters to search
+                                        </p>
+                                    )}
+                            </div>
+                        )}
                     </div>
                     <div>
                         <label className='text-text-secondary text-sm block mb-2'>
