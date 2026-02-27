@@ -3,7 +3,97 @@
 import { useState, useEffect } from "react";
 import api from "@/services/api";
 
-// Modal for creating/editing campaign
+// ────────────────────────────────────────────────────────────────────────────────
+// Confirm Modal  (replaces browser confirm())
+// ────────────────────────────────────────────────────────────────────────────────
+const ConfirmModal = ({ isOpen, title, message, confirmLabel = "Confirm", variant = "danger", loading = false, onConfirm, onCancel }) => {
+    if (!isOpen) return null;
+    const btnColor = {
+        danger:  "bg-red-500 hover:bg-red-600",
+        warning: "bg-yellow-500 hover:bg-yellow-600",
+        success: "bg-green-500 hover:bg-green-600",
+        purple:  "bg-purple-500 hover:bg-purple-600",
+    }[variant] || "bg-blue-500 hover:bg-blue-600";
+
+    return (
+        <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onClick={onCancel}>
+            <div className="bg-surface rounded-2xl w-full max-w-md p-6 shadow-xl" onClick={e => e.stopPropagation()}>
+                <h3 className="text-lg font-bold mb-2">{title}</h3>
+                <p className="text-text-secondary text-sm mb-6">{message}</p>
+                <div className="flex gap-3 justify-end">
+                    <button
+                        onClick={onCancel}
+                        disabled={loading}
+                        className="px-5 py-2 rounded-xl bg-surface-light text-sm font-medium hover:bg-white/10 disabled:opacity-50"
+                    >
+                        Cancel
+                    </button>
+                    <button
+                        onClick={onConfirm}
+                        disabled={loading}
+                        className={`px-5 py-2 rounded-xl text-white text-sm font-medium disabled:opacity-50 ${btnColor}`}
+                    >
+                        {loading ? "Please wait..." : confirmLabel}
+                    </button>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+// ────────────────────────────────────────────────────────────────────────────────
+// Result Modal  (replaces browser alert())
+// ────────────────────────────────────────────────────────────────────────────────
+const ResultModal = ({ isOpen, result, onClose }) => {
+    if (!isOpen || !result) return null;
+    const isSuccess = result.type === "success";
+    const isPartial = result.type === "partial";
+    const isError   = result.type === "error";
+
+    return (
+        <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onClick={onClose}>
+            <div className="bg-surface rounded-2xl w-full max-w-md p-6 shadow-xl" onClick={e => e.stopPropagation()}>
+                <div className="flex items-center gap-3 mb-4">
+                    <div className={`w-10 h-10 rounded-full flex items-center justify-center text-xl ${
+                        isSuccess ? "bg-green-500/20" : isPartial ? "bg-yellow-500/20" : "bg-red-500/20"
+                    }`}>
+                        {isSuccess ? "✓" : isPartial ? "⚠" : "✗"}
+                    </div>
+                    <h3 className={`text-lg font-bold ${
+                        isSuccess ? "text-green-400" : isPartial ? "text-yellow-400" : "text-red-400"
+                    }`}>{result.title}</h3>
+                </div>
+                <p className="text-text-secondary text-sm mb-4">{result.message}</p>
+                {result.stats && (
+                    <div className="grid grid-cols-3 gap-3 mb-4">
+                        <div className="bg-surface-light rounded-xl p-3 text-center">
+                            <p className="text-xs text-text-secondary">Total</p>
+                            <p className="text-lg font-bold">{result.stats.total}</p>
+                        </div>
+                        <div className="bg-green-500/10 rounded-xl p-3 text-center">
+                            <p className="text-xs text-green-400">Sent</p>
+                            <p className="text-lg font-bold text-green-400">{result.stats.sent}</p>
+                        </div>
+                        <div className="bg-red-500/10 rounded-xl p-3 text-center">
+                            <p className="text-xs text-red-400">Failed</p>
+                            <p className="text-lg font-bold text-red-400">{result.stats.failed}</p>
+                        </div>
+                    </div>
+                )}
+                <button
+                    onClick={onClose}
+                    className="w-full px-5 py-2 rounded-xl bg-surface-light text-sm font-medium hover:bg-white/10"
+                >
+                    Close
+                </button>
+            </div>
+        </div>
+    );
+};
+
+// ────────────────────────────────────────────────────────────────────────────────
+// Campaign create / edit modal
+// ────────────────────────────────────────────────────────────────────────────────
 const CampaignModal = ({ isOpen, onClose, campaign, onSave }) => {
     const [formData, setFormData] = useState({
         title: "",
@@ -312,6 +402,17 @@ export function BankCampaignsTab() {
     const [editingCampaign, setEditingCampaign] = useState(null);
     const [filter, setFilter] = useState("all");
     const [sending, setSending] = useState(null);
+    const [relaunching, setRelaunching] = useState(null);
+
+    // Confirmation modal state
+    const [confirmModal, setConfirmModal] = useState({ open: false });
+    // Result modal state
+    const [resultModal, setResultModal] = useState({ open: false, result: null });
+
+    const openConfirm = (opts) => setConfirmModal({ open: true, ...opts });
+    const closeConfirm = () => setConfirmModal({ open: false });
+    const openResult  = (result) => setResultModal({ open: true, result });
+    const closeResult = () => setResultModal({ open: false, result: null });
 
     useEffect(() => {
         fetchCampaigns();
@@ -343,34 +444,91 @@ export function BankCampaignsTab() {
         }
     };
 
-    const sendCampaign = async (campaign) => {
-        if (!confirm(`Are you sure you want to send "${campaign.title}" to all recipients?`)) return;
-        
-        try {
-            setSending(campaign.id);
-            await api.post(`/bank/campaigns/${campaign.id}/send`);
-            alert("Campaign sent successfully!");
-            fetchCampaigns();
-            fetchStats();
-        } catch (err) {
-            console.error("Error sending campaign:", err);
-            alert(err.response?.data?.message || "Failed to send campaign");
-        } finally {
-            setSending(null);
-        }
+    const sendCampaign = (campaign) => {
+        openConfirm({
+            title: "Send Campaign",
+            message: `Send "${campaign.title}" to all registered users right now?`,
+            confirmLabel: "Send Now",
+            variant: "success",
+            onCancel: closeConfirm,
+            onConfirm: async () => {
+                try {
+                    setSending(campaign.id);
+                    const res = await api.post(`/bank/campaigns/${campaign.id}/send`);
+                    const stats = res.data?.data;
+                    closeConfirm();
+                    const type = stats?.status === "SENT" ? "success" : stats?.status === "FAILED" ? "error" : "partial";
+                    openResult({
+                        type,
+                        title: type === "success" ? "Campaign Sent!" : type === "partial" ? "Partially Sent" : "Sending Failed",
+                        message: type === "success"
+                            ? "All messages were delivered successfully."
+                            : type === "partial"
+                            ? "Some messages failed. You can retry sending to deliver the rest."
+                            : "All deliveries failed. Please check your email/notification configuration and retry.",
+                        stats: { total: stats?.total ?? 0, sent: stats?.sent ?? 0, failed: stats?.failed ?? 0 },
+                    });
+                    fetchCampaigns();
+                    fetchStats();
+                } catch (err) {
+                    closeConfirm();
+                    openResult({ type: "error", title: "Error", message: err.response?.data?.message || "Failed to send campaign" });
+                } finally {
+                    setSending(null);
+                }
+            },
+        });
     };
 
-    const deleteCampaign = async (campaign) => {
-        if (!confirm(`Are you sure you want to delete "${campaign.title}"?`)) return;
-        
-        try {
-            await api.delete(`/bank/campaigns/${campaign.id}`);
-            fetchCampaigns();
-            fetchStats();
-        } catch (err) {
-            console.error("Error deleting campaign:", err);
-            alert(err.response?.data?.message || "Failed to delete campaign");
-        }
+    const relaunchCampaign = (campaign) => {
+        openConfirm({
+            title: "Relaunch Campaign",
+            message: `Create a fresh copy of "${campaign.title}" and send it to ALL registered users now?`,
+            confirmLabel: "Relaunch & Send",
+            variant: "purple",
+            onCancel: closeConfirm,
+            onConfirm: async () => {
+                try {
+                    setRelaunching(campaign.id);
+                    const res = await api.post(`/bank/campaigns/${campaign.id}/relaunch`);
+                    const stats = res.data?.data?.campaign;
+                    closeConfirm();
+                    openResult({
+                        type: "success",
+                        title: "Campaign Relaunched!",
+                        message: `A new campaign "${stats?.title || campaign.title + ' (Relaunch)'}" was created and sent.`,
+                    });
+                    fetchCampaigns();
+                    fetchStats();
+                } catch (err) {
+                    closeConfirm();
+                    openResult({ type: "error", title: "Error", message: err.response?.data?.message || "Failed to relaunch campaign" });
+                } finally {
+                    setRelaunching(null);
+                }
+            },
+        });
+    };
+
+    const deleteCampaign = (campaign) => {
+        openConfirm({
+            title: "Delete Campaign",
+            message: `Are you sure you want to permanently delete "${campaign.title}"? This cannot be undone.`,
+            confirmLabel: "Delete",
+            variant: "danger",
+            onCancel: closeConfirm,
+            onConfirm: async () => {
+                try {
+                    await api.delete(`/bank/campaigns/${campaign.id}`);
+                    closeConfirm();
+                    fetchCampaigns();
+                    fetchStats();
+                } catch (err) {
+                    closeConfirm();
+                    openResult({ type: "error", title: "Error", message: err.response?.data?.message || "Failed to delete campaign" });
+                }
+            },
+        });
     };
 
     const getStatusColor = (status) => {
@@ -491,7 +649,7 @@ export function BankCampaignsTab() {
                                     </div>
                                 </div>
 
-                                <div className="flex flex-wrap gap-2 lg:flex-col lg:min-w-[120px]">
+                                <div className="flex flex-wrap gap-2 lg:flex-col lg:min-w-[130px]">
                                     {(campaign.status === "DRAFT" || campaign.status === "SCHEDULED") && (
                                         <>
                                             <button
@@ -518,10 +676,30 @@ export function BankCampaignsTab() {
                                             </button>
                                         </>
                                     )}
+                                    {campaign.status === "IN_PROGRESS" && (
+                                        <>
+                                            <button
+                                                onClick={() => sendCampaign(campaign)}
+                                                disabled={sending === campaign.id}
+                                                className="flex-1 lg:w-full px-4 py-2 bg-yellow-500 text-white rounded-xl text-sm font-medium hover:bg-yellow-600 disabled:opacity-50"
+                                            >
+                                                {sending === campaign.id ? "Sending..." : "⟳ Retry Send"}
+                                            </button>
+                                        </>
+                                    )}
                                     {campaign.status === "SENT" && (
-                                        <div className="text-text-secondary text-sm">
-                                            Completed: {new Date(campaign.completed_at).toLocaleDateString()}
-                                        </div>
+                                        <>
+                                            <div className="text-text-secondary text-xs mb-1">
+                                                ✓ Sent {new Date(campaign.completed_at).toLocaleDateString()}
+                                            </div>
+                                            <button
+                                                onClick={() => relaunchCampaign(campaign)}
+                                                disabled={relaunching === campaign.id}
+                                                className="flex-1 lg:w-full px-4 py-2 bg-purple-500/20 text-purple-400 rounded-xl text-sm font-medium hover:bg-purple-500/30 disabled:opacity-50"
+                                            >
+                                                {relaunching === campaign.id ? "Launching..." : "🚀 Relaunch"}
+                                            </button>
+                                        </>
                                     )}
                                 </div>
                             </div>
@@ -545,7 +723,26 @@ export function BankCampaignsTab() {
                 </div>
             )}
 
-            {/* Modal */}
+            {/* Confirm Modal */}
+            <ConfirmModal
+                isOpen={confirmModal.open}
+                title={confirmModal.title}
+                message={confirmModal.message}
+                confirmLabel={confirmModal.confirmLabel}
+                variant={confirmModal.variant}
+                loading={sending !== null || relaunching !== null}
+                onConfirm={confirmModal.onConfirm}
+                onCancel={confirmModal.onCancel}
+            />
+
+            {/* Result Modal */}
+            <ResultModal
+                isOpen={resultModal.open}
+                result={resultModal.result}
+                onClose={closeResult}
+            />
+
+            {/* Campaign create / edit Modal */}
             <CampaignModal
                 isOpen={showModal}
                 onClose={() => {
