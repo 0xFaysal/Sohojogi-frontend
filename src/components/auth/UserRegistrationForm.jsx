@@ -17,6 +17,8 @@ import {
 import api from "@/services/api";
 import {uploadToCloudinary} from "@/services/cloudinaryUpload";
 import {toast} from "react-toastify";
+import {useGeoLocation} from "@/hooks/useGeoLocation";
+import LocationPermissionBanner from "@/components/auth/LocationPermissionBanner";
 
 gsap.registerPlugin(useGSAP);
 
@@ -31,6 +33,8 @@ export default function UserRegistrationForm() {
     const [step, setStep] = useState(1);
     const [showPassword, setShowPassword] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
+
+    const {location, error: geoError, isLoading: geoLoading, requestLocation} = useGeoLocation();
 
     // Availability check state
     const [availability, setAvailability] = useState({
@@ -629,6 +633,11 @@ export default function UserRegistrationForm() {
         if (step < totalSteps) return;
         if (!validateStep()) return;
 
+        if (!location || geoError) {
+            toast.error("Please enable GPS location to continue.");
+            return;
+        }
+
         setIsLoading(true);
 
         try {
@@ -683,6 +692,11 @@ export default function UserRegistrationForm() {
                 nid_front_url: nidFrontUrl,
                 nid_back_url: nidBackUrl,
                 role: "user",
+                location: {
+                    latitude: location.latitude,
+                    longitude: location.longitude,
+                    accuracy: location.accuracy,
+                },
             };
 
             const {data, error: apiError} = await api.post(
@@ -691,11 +705,15 @@ export default function UserRegistrationForm() {
             );
 
             if (apiError) {
-                toast.error(
-                    apiError ||
-                        t("auth.errorRegistration") ||
-                        "Registration failed",
-                );
+                if (data?.error === "OUTSIDE_BANGLADESH") {
+                    toast.error("This service is only available within Bangladesh.");
+                } else {
+                    toast.error(
+                        apiError ||
+                            t("auth.errorRegistration") ||
+                            "Registration failed",
+                    );
+                }
                 return;
             }
 
@@ -984,7 +1002,12 @@ export default function UserRegistrationForm() {
 
                     {/* Form */}
                     <form onSubmit={handleSubmit}>
-                        {/* ===== STEP 1: BASIC INFO ===== */}
+                        <LocationPermissionBanner
+                            error={geoError}
+                            isLoading={geoLoading}
+                            onRetry={requestLocation}
+                        />
+                        {/* ===== STEP 1: BASIC INFO ===== */}}
                         {step === 1 && (
                             <div className='space-y-4'>
                                 <h2
@@ -1479,7 +1502,7 @@ export default function UserRegistrationForm() {
                                 <button
                                     key='submit-btn'
                                     type='submit'
-                                    disabled={isLoading}
+                                    disabled={isLoading || geoLoading || (!location && !geoError)}
                                     className='flex-1 py-4 bg-linear-to-r from-purple-600 to-pink-600 text-white font-semibold rounded-xl transition-all duration-300 shadow-lg hover:shadow-xl hover:-translate-y-0.5 disabled:opacity-70 disabled:cursor-not-allowed disabled:hover:translate-y-0'
                                 >
                                     {isLoading ? (

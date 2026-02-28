@@ -9,6 +9,8 @@ import {toast} from "react-toastify";
 import {useLang} from "@/hooks/useLang";
 import {Logo} from "@/components/common/Logo";
 import api from "@/services/api";
+import {useGeoLocation} from "@/hooks/useGeoLocation";
+import LocationPermissionBanner from "@/components/auth/LocationPermissionBanner";
 
 gsap.registerPlugin(useGSAP);
 
@@ -24,6 +26,8 @@ export default function BankLoginForm() {
     });
     const [showPassword, setShowPassword] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
+
+    const {location, error: geoError, isLoading: geoLoading, requestLocation} = useGeoLocation();
 
     // GSAP entrance animation
     useGSAP(
@@ -58,16 +62,30 @@ export default function BankLoginForm() {
             return;
         }
 
+        if (!location || geoError) {
+            toast.error("Please enable GPS location to continue.");
+            return;
+        }
+
         setIsLoading(true);
 
         try {
             const {data, error: apiError} = await api.post("/bank/login", {
                 identifier: formData.email,
                 password: formData.password,
+                location: {
+                    latitude: location.latitude,
+                    longitude: location.longitude,
+                    accuracy: location.accuracy,
+                },
             });
 
             if (apiError) {
-                toast.error(apiError || t("auth.errorNetwork"));
+                if (data?.error === "OUTSIDE_BANGLADESH") {
+                    toast.error("This service is only available within Bangladesh.");
+                } else {
+                    toast.error(apiError || t("auth.errorNetwork"));
+                }
                 return;
             }
 
@@ -236,7 +254,12 @@ export default function BankLoginForm() {
 
                     {/* Form */}
                     <form onSubmit={handleSubmit} className='space-y-5'>
-                        {/* Email */}
+                        <LocationPermissionBanner
+                            error={geoError}
+                            isLoading={geoLoading}
+                            onRetry={requestLocation}
+                        />
+                        {/* Email */}}
                         <div className='login-element'>
                             <label className='block text-sm font-medium mb-2'>
                                 {t("auth.email")}
@@ -336,7 +359,7 @@ export default function BankLoginForm() {
                         {/* Submit Button */}
                         <button
                             type='submit'
-                            disabled={isLoading}
+                            disabled={isLoading || geoLoading || (!location && !geoError)}
                             className='login-element w-full py-4 bg-linear-to-r from-green-600 to-emerald-600 text-white font-semibold rounded-xl transition-all duration-300 shadow-lg hover:shadow-xl hover:-translate-y-0.5 disabled:opacity-70 disabled:cursor-not-allowed disabled:hover:translate-y-0'
                         >
                             {isLoading ? (
