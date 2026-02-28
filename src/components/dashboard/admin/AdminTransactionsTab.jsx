@@ -516,7 +516,9 @@ export function AdminTransactionsTab() {
                                                 >
                                                     👁
                                                 </button>
-                                                {(txn.status === "ACTIVE" || txn.status === "PENDING_APPROVAL") && (
+                                                {(txn.status === "ACTIVE" ||
+                                                    txn.status ===
+                                                        "PENDING_APPROVAL") && (
                                                     <>
                                                         <button
                                                             onClick={() => {
@@ -842,6 +844,7 @@ export function AdminTransactionsTab() {
 
             {/* ── Cancel Modal ──────────────────────────────── */}
             <CancelModal
+                key={cancelTxn?.id ?? "cancel"}
                 open={!!cancelTxn}
                 txn={cancelTxn}
                 loading={actionLoading}
@@ -879,9 +882,6 @@ export function AdminTransactionsTab() {
 
 function CancelModal({open, txn, loading, error, onClose, onConfirm}) {
     const [reason, setReason] = useState("");
-    useEffect(() => {
-        if (open) setReason("");
-    }, [open]);
     if (!open) return null;
     return (
         <Modal open onClose={onClose} title='Cancel Transaction'>
