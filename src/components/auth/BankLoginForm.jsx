@@ -27,7 +27,12 @@ export default function BankLoginForm() {
     const [showPassword, setShowPassword] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
 
-    const {location, error: geoError, isLoading: geoLoading, requestLocation} = useGeoLocation();
+    const {
+        location,
+        error: geoError,
+        isLoading: geoLoading,
+        requestLocation,
+    } = useGeoLocation();
 
     // GSAP entrance animation
     useGSAP(
@@ -82,7 +87,9 @@ export default function BankLoginForm() {
 
             if (apiError) {
                 if (data?.error === "OUTSIDE_BANGLADESH") {
-                    toast.error("This service is only available within Bangladesh.");
+                    toast.error(
+                        "This service is only available within Bangladesh.",
+                    );
                 } else {
                     toast.error(apiError || t("auth.errorNetwork"));
                 }
@@ -359,7 +366,11 @@ export default function BankLoginForm() {
                         {/* Submit Button */}
                         <button
                             type='submit'
-                            disabled={isLoading || geoLoading || (!location && !geoError)}
+                            disabled={
+                                isLoading ||
+                                geoLoading ||
+                                (!location && !geoError)
+                            }
                             className='login-element w-full py-4 bg-linear-to-r from-green-600 to-emerald-600 text-white font-semibold rounded-xl transition-all duration-300 shadow-lg hover:shadow-xl hover:-translate-y-0.5 disabled:opacity-70 disabled:cursor-not-allowed disabled:hover:translate-y-0'
                         >
                             {isLoading ? (
