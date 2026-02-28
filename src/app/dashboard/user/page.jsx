@@ -54,6 +54,7 @@ export default function UserDashboard() {
         transactionHistoryLoading,
         fetchTransactionAnalytics,
         analytics,
+        analyticsLoading,
         fetchScoreHistory,
         scoreHistory,
         fetchFavoriteShops,
@@ -375,6 +376,7 @@ export default function UserDashboard() {
                         dueSummary={dueSummary}
                         scoreHistory={scoreHistory}
                         analytics={analytics}
+                        analyticsLoading={analyticsLoading}
                         setActiveTab={setActiveTab}
                         getTierColor={getTierColor}
                         getCreditScoreColor={getCreditScoreColor}

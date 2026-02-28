@@ -24,7 +24,6 @@ import {
     AdminCommunicationTab,
     AdminContentTab,
     AdminLoansTab,
-    AdminSupportTab,
     AdminCreditScoreTab,
 } from "@/components/dashboard/admin";
 
@@ -85,7 +84,6 @@ export default function AdminDashboard() {
                             {activeTab === "revenue" && "Revenue & Billing"}
                             {activeTab === "credit-score" &&
                                 "Credit Score Management"}
-                            {activeTab === "support" && "Support Tickets"}
                             {activeTab === "verification" &&
                                 "Verification Queue"}
                             {activeTab === "audit" && "Audit & Security"}
@@ -113,8 +111,6 @@ export default function AdminDashboard() {
                                 "Track revenue, subscriptions, and billing."}
                             {activeTab === "credit-score" &&
                                 "View user scores, factors, disputes, and configuration."}
-                            {activeTab === "support" &&
-                                "Manage support tickets, replies, and categories."}
                             {activeTab === "verification" &&
                                 "Review pending verification requests."}
                             {activeTab === "audit" &&
@@ -166,8 +162,6 @@ export default function AdminDashboard() {
                 {activeTab === "revenue" && <AdminRevenueTab />}
 
                 {activeTab === "credit-score" && <AdminCreditScoreTab />}
-
-                {activeTab === "support" && <AdminSupportTab />}
 
                 {activeTab === "audit" && <AdminAuditTab />}
 

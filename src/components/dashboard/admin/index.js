@@ -14,5 +14,4 @@ export {AdminAuditTab} from "./AdminAuditTab";
 export {AdminCommunicationTab} from "./AdminCommunicationTab";
 export {AdminContentTab} from "./AdminContentTab";
 export {AdminLoansTab} from "./AdminLoansTab";
-export {AdminSupportTab} from "./AdminSupportTab";
 export {AdminCreditScoreTab} from "./AdminCreditScoreTab";

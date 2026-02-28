@@ -20,8 +20,8 @@ const STATUS_OPTIONS = [
     "",
     "PENDING_APPROVAL",
     "ACTIVE",
-    "PAID",
     "PARTIALLY_PAID",
+    "PAID",
     "OVERDUE",
     "CANCELLED",
     "DISPUTED",
@@ -114,7 +114,7 @@ export function AdminTransactionsTab() {
     const [searchQuery, setSearchQuery] = useState("");
     const [statusFilter, setStatusFilter] = useState("");
     const [sortBy, setSortBy] = useState("created_at");
-    const [sortOrder, setSortOrder] = useState("DESC");
+    const [sortOrder, setSortOrder] = useState("desc");
 
     // Stats
     const [stats, setStats] = useState(null);
@@ -147,10 +147,11 @@ export function AdminTransactionsTab() {
                 if (searchQuery) params.set("search", searchQuery);
                 if (statusFilter) params.set("status", statusFilter);
                 const res = await api.get(`/admin/transactions?${params}`);
-                const d = res.data;
-                setTransactions(d.transactions || []);
+                if (res.error) throw new Error(res.error);
+                const d = res.data?.data || res.data;
+                setTransactions(d?.transactions || []);
                 setPagination(
-                    d.pagination || {page, limit: 20, total: 0, totalPages: 1},
+                    d?.pagination || {page, limit: 20, total: 0, totalPages: 1},
                 );
             } catch (err) {
                 console.error("Fetch transactions error:", err);
@@ -169,7 +170,8 @@ export function AdminTransactionsTab() {
     const fetchStats = useCallback(async () => {
         try {
             const res = await api.get("/admin/transactions/stats");
-            setStats(res.data);
+            if (res.error) throw new Error(res.error);
+            setStats(res.data?.data || res.data);
         } catch {
             /* stats are optional */
         }
@@ -192,7 +194,8 @@ export function AdminTransactionsTab() {
         setViewLoading(true);
         try {
             const res = await api.get(`/admin/transactions/${txn.id}`);
-            setViewTxn(res.data);
+            if (res.error) throw new Error(res.error);
+            setViewTxn(res.data?.data || res.data);
         } catch {
             setToast({
                 message: "Failed to load transaction details",
@@ -209,18 +212,18 @@ export function AdminTransactionsTab() {
         setActionLoading(true);
         setActionError("");
         try {
-            await api.post(`/admin/transactions/${cancelTxn.id}/cancel`, {
-                reason,
-            });
+            const res = await api.post(
+                `/admin/transactions/${cancelTxn.id}/cancel`,
+                {
+                    reason,
+                },
+            );
+            if (res.error) throw new Error(res.error);
             setToast({message: "Transaction cancelled", type: "success"});
             setCancelTxn(null);
             fetchTransactions(pagination.page);
         } catch (err) {
-            setActionError(
-                err.response?.data?.message ||
-                    err.message ||
-                    "Failed to cancel",
-            );
+            setActionError(err.message || "Failed to cancel");
         } finally {
             setActionLoading(false);
         }
@@ -232,17 +235,19 @@ export function AdminTransactionsTab() {
         setActionLoading(true);
         setActionError("");
         try {
-            await api.post(`/admin/transactions/${refundTxn.id}/refund`, {
-                refundAmount: Number(refundAmount),
-                reason,
-            });
+            const res = await api.post(
+                `/admin/transactions/${refundTxn.id}/refund`,
+                {
+                    refundAmount: Number(refundAmount),
+                    reason,
+                },
+            );
+            if (res.error) throw new Error(res.error);
             setToast({message: "Refund processed", type: "success"});
             setRefundTxn(null);
             fetchTransactions(pagination.page);
         } catch (err) {
-            setActionError(
-                err.response?.data?.message || err.message || "Refund failed",
-            );
+            setActionError(err.message || "Refund failed");
         } finally {
             setActionLoading(false);
         }
@@ -254,19 +259,19 @@ export function AdminTransactionsTab() {
         setActionLoading(true);
         setActionError("");
         try {
-            await api.request(`/admin/transactions/${adjustTxn.id}/adjust`, {
-                method: "PATCH",
-                data: {newAmount: Number(newAmount), reason},
-            });
+            const res = await api.patch(
+                `/admin/transactions/${adjustTxn.id}/adjust`,
+                {
+                    newAmount: Number(newAmount),
+                    reason,
+                },
+            );
+            if (res.error) throw new Error(res.error);
             setToast({message: "Transaction adjusted", type: "success"});
             setAdjustTxn(null);
             fetchTransactions(pagination.page);
         } catch (err) {
-            setActionError(
-                err.response?.data?.message ||
-                    err.message ||
-                    "Adjustment failed",
-            );
+            setActionError(err.message || "Adjustment failed");
         } finally {
             setActionLoading(false);
         }
@@ -275,17 +280,17 @@ export function AdminTransactionsTab() {
     // ── Sort handler ─────────────────────────────────────────
     const handleSort = (col) => {
         if (sortBy === col) {
-            setSortOrder((o) => (o === "DESC" ? "ASC" : "DESC"));
+            setSortOrder((o) => (o === "desc" ? "asc" : "desc"));
         } else {
             setSortBy(col);
-            setSortOrder("DESC");
+            setSortOrder("desc");
         }
     };
     const SortArrow = ({col}) => {
         if (sortBy !== col) return null;
         return (
             <span className='ml-1 text-xs'>
-                {sortOrder === "DESC" ? "▼" : "▲"}
+                {sortOrder === "desc" ? "▼" : "▲"}
             </span>
         );
     };
@@ -312,28 +317,30 @@ export function AdminTransactionsTab() {
                     {[
                         {
                             label: "Total Dues",
-                            value: stats.totalDues?.toLocaleString() || "0",
+                            value:
+                                stats.transactions?.total?.toLocaleString() ||
+                                "0",
                             icon: "📊",
                             bg: "bg-blue-500/20",
                             text: "text-blue-400",
                         },
                         {
                             label: "Total Amount",
-                            value: formatAmount(stats.totalAmount),
+                            value: formatAmount(stats.values?.totalValue),
                             icon: "৳",
                             bg: "bg-yellow-500/20",
                             text: "text-yellow-400",
                         },
                         {
                             label: "Paid Amount",
-                            value: formatAmount(stats.paidAmount),
+                            value: formatAmount(stats.values?.collectedValue),
                             icon: "✅",
                             bg: "bg-green-500/20",
                             text: "text-green-400",
                         },
                         {
                             label: "Outstanding",
-                            value: formatAmount(stats.outstandingAmount),
+                            value: formatAmount(stats.values?.outstandingValue),
                             icon: "⏳",
                             bg: "bg-red-500/20",
                             text: "text-red-400",
@@ -509,7 +516,9 @@ export function AdminTransactionsTab() {
                                                 >
                                                     👁
                                                 </button>
-                                                {txn.status === "ACTIVE" && (
+                                                {(txn.status === "ACTIVE" ||
+                                                    txn.status ===
+                                                        "PENDING_APPROVAL") && (
                                                     <>
                                                         <button
                                                             onClick={() => {
@@ -835,6 +844,7 @@ export function AdminTransactionsTab() {
 
             {/* ── Cancel Modal ──────────────────────────────── */}
             <CancelModal
+                key={cancelTxn?.id ?? "cancel"}
                 open={!!cancelTxn}
                 txn={cancelTxn}
                 loading={actionLoading}
@@ -872,9 +882,6 @@ export function AdminTransactionsTab() {
 
 function CancelModal({open, txn, loading, error, onClose, onConfirm}) {
     const [reason, setReason] = useState("");
-    useEffect(() => {
-        if (open) setReason("");
-    }, [open]);
     if (!open) return null;
     return (
         <Modal open onClose={onClose} title='Cancel Transaction'>
@@ -915,15 +922,17 @@ function CancelModal({open, txn, loading, error, onClose, onConfirm}) {
 function RefundModal({open, txn, loading, error, onClose, onConfirm}) {
     const [amount, setAmount] = useState("");
     const [reason, setReason] = useState("");
-    useEffect(() => {
-        if (open) {
-            setAmount("");
-            setReason("");
-        }
-    }, [open]);
     if (!open) return null;
     return (
-        <Modal open onClose={onClose} title='Refund Transaction'>
+        <Modal
+            open
+            onClose={() => {
+                setAmount("");
+                setReason("");
+                onClose();
+            }}
+            title='Refund Transaction'
+        >
             <div className='space-y-4'>
                 <p className='text-text-secondary'>
                     Refund for{" "}
@@ -973,15 +982,17 @@ function RefundModal({open, txn, loading, error, onClose, onConfirm}) {
 function AdjustModal({open, txn, loading, error, onClose, onConfirm}) {
     const [amount, setAmount] = useState("");
     const [reason, setReason] = useState("");
-    useEffect(() => {
-        if (open) {
-            setAmount(txn?.totalAmount?.toString() || "");
-            setReason("");
-        }
-    }, [open, txn]);
     if (!open) return null;
     return (
-        <Modal open onClose={onClose} title='Adjust Transaction'>
+        <Modal
+            open
+            onClose={() => {
+                setAmount("");
+                setReason("");
+                onClose();
+            }}
+            title='Adjust Transaction'
+        >
             <div className='space-y-4'>
                 <p className='text-text-secondary'>
                     Adjust{" "}
@@ -996,6 +1007,7 @@ function AdjustModal({open, txn, loading, error, onClose, onConfirm}) {
                         type='number'
                         value={amount}
                         onChange={(e) => setAmount(e.target.value)}
+                        defaultValue={txn?.totalAmount?.toString() || ""}
                         className={inputClass}
                     />
                 </div>

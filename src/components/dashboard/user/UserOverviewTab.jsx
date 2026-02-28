@@ -280,6 +280,60 @@ function SpendingDoughnutChart({data}) {
     );
 }
 
+// Monthly Spending Bar Chart Component
+function MonthlySpendingChart({data}) {
+    const maxAmount = useMemo(
+        () => Math.max(...data.map((d) => d.total_amount), 1),
+        [data],
+    );
+
+    return (
+        <div className='space-y-2'>
+            <div className='flex items-end gap-1 h-36'>
+                {data.map((month, i) => {
+                    const heightPct = (month.total_amount / maxAmount) * 100;
+                    return (
+                        <div
+                            key={i}
+                            className='flex-1 flex flex-col items-center justify-end h-full group relative'
+                        >
+                            {/* Tooltip */}
+                            <div className='absolute -top-8 left-1/2 -translate-x-1/2 bg-surface-alt border border-border rounded-lg px-2 py-1 text-xs opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-10 pointer-events-none'>
+                                ৳
+                                {parseFloat(
+                                    month.total_amount,
+                                ).toLocaleString()}
+                            </div>
+                            <div
+                                className='w-full rounded-t-md bg-linear-to-t from-purple-600 to-purple-400 transition-all duration-300 min-h-1 group-hover:opacity-80'
+                                style={{height: `${Math.max(heightPct, 3)}%`}}
+                            />
+                        </div>
+                    );
+                })}
+            </div>
+            <div className='flex gap-1'>
+                {data.map((month, i) => (
+                    <div key={i} className='flex-1 text-center'>
+                        <span className='text-[10px] text-text-secondary'>
+                            {month.month_label?.split(" ")[0]}
+                        </span>
+                    </div>
+                ))}
+            </div>
+            <div className='flex items-center justify-between text-xs text-text-secondary pt-1 border-t border-border'>
+                <span>{data.length} months</span>
+                <span>
+                    Total: ৳
+                    {data
+                        .reduce((s, m) => s + m.total_amount, 0)
+                        .toLocaleString()}
+                </span>
+            </div>
+        </div>
+    );
+}
+
 // Tip Icon component
 function TipIcon({type, className}) {
     switch (type) {
@@ -376,6 +430,7 @@ export function UserOverviewTab({
     dueSummary,
     scoreHistory,
     analytics,
+    analyticsLoading,
     getCreditScoreColor,
 }) {
     const {processPayment} = useUserStore();
@@ -672,6 +727,75 @@ export function UserOverviewTab({
                             <p className='text-sm'>No spending data yet</p>
                             <p className='text-xs mt-1'>
                                 Make purchases to see breakdown
+                            </p>
+                        </div>
+                    )}
+                </div>
+
+                {/* Top Products */}
+                <div className='dash-element p-5 bg-surface rounded-2xl border border-border'>
+                    <h3 className='font-semibold text-sm mb-3'>Top Products</h3>
+                    {analytics?.top_products?.length > 0 ? (
+                        <div className='space-y-3'>
+                            {analytics.top_products.map((product, i) => (
+                                <div
+                                    key={i}
+                                    className='flex items-center justify-between'
+                                >
+                                    <div className='flex items-center gap-3 min-w-0'>
+                                        <span className='shrink-0 w-6 h-6 rounded-full bg-purple-500/20 text-purple-400 text-xs font-bold flex items-center justify-center'>
+                                            {i + 1}
+                                        </span>
+                                        <div className='min-w-0'>
+                                            <p className='text-sm font-medium truncate'>
+                                                {product.product_name}
+                                            </p>
+                                            <p className='text-xs text-text-secondary'>
+                                                {product.total_quantity} units
+                                                &middot;{" "}
+                                                {product.purchase_count} orders
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <span className='text-sm font-semibold text-green-400 shrink-0 ml-2'>
+                                        ৳
+                                        {parseFloat(
+                                            product.total_spent,
+                                        ).toLocaleString()}
+                                    </span>
+                                </div>
+                            ))}
+                        </div>
+                    ) : analyticsLoading ? (
+                        <div className='flex justify-center items-center h-32'>
+                            <div className='w-6 h-6 border-2 border-purple-500 border-t-transparent rounded-full animate-spin' />
+                        </div>
+                    ) : (
+                        <div className='flex flex-col items-center justify-center h-32 text-text-secondary'>
+                            <p className='text-sm'>No product data yet</p>
+                            <p className='text-xs mt-1'>
+                                Purchase items to see your top products
+                            </p>
+                        </div>
+                    )}
+                </div>
+
+                {/* Monthly Spending Trend */}
+                <div className='dash-element p-5 bg-surface rounded-2xl border border-border'>
+                    <h3 className='font-semibold text-sm mb-3'>
+                        Monthly Spending
+                    </h3>
+                    {analytics?.monthly_trend?.length > 0 ? (
+                        <MonthlySpendingChart data={analytics.monthly_trend} />
+                    ) : analyticsLoading ? (
+                        <div className='flex justify-center items-center h-32'>
+                            <div className='w-6 h-6 border-2 border-purple-500 border-t-transparent rounded-full animate-spin' />
+                        </div>
+                    ) : (
+                        <div className='flex flex-col items-center justify-center h-32 text-text-secondary'>
+                            <p className='text-sm'>No monthly data yet</p>
+                            <p className='text-xs mt-1'>
+                                Spending trend will appear over time
                             </p>
                         </div>
                     )}

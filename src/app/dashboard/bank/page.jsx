@@ -205,13 +205,8 @@ export default function BankAgentDashboard() {
                 )}
                 {activeTab === "users" && (
                     <BankUsersTab
-                        filteredUsers={filteredUsers}
-                        searchQuery={searchQuery}
-                        setSearchQuery={setSearchQuery}
                         setSelectedUserForOffer={setSelectedUserForOffer}
                         setShowLoanOfferModal={setShowLoanOfferModal}
-                        getCreditScoreColor={getCreditScoreColor}
-                        getTierColor={getTierColor}
                     />
                 )}
                 {activeTab === "reports" && <BankReportsTab />}
