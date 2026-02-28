@@ -5,7 +5,6 @@ import Link from "next/link";
 import {
     DashboardIcon,
     ApplicationsIcon,
-    UsersIcon,
     ReportsIcon,
     SettingsIcon,
     LogoutIcon,
@@ -13,12 +12,26 @@ import {
 } from "@/components/dashboard/shared";
 import {LogoutModal} from "@/components/dashboard/shared";
 
+// Custom icons for new tabs
+const LoanSchemesIcon = () => (
+    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+    </svg>
+);
+
+const CampaignsIcon = () => (
+    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" />
+    </svg>
+);
+
 export function BankSidebar({activeTab, setActiveTab, agent}) {
     const [showLogout, setShowLogout] = useState(false);
     const tabs = [
         {id: "overview", label: "Overview", icon: DashboardIcon},
         {id: "applications", label: "Applications", icon: ApplicationsIcon},
-        {id: "users", label: "User Lookup", icon: UsersIcon},
+        {id: "loan-schemes", label: "Loan Schemes", icon: LoanSchemesIcon},
+        {id: "campaigns", label: "Campaigns", icon: CampaignsIcon},
         {id: "reports", label: "Reports", icon: ReportsIcon},
         {id: "settings", label: "Settings", icon: SettingsIcon},
     ];

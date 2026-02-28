@@ -14,7 +14,8 @@ import {
     BankMobileTabBar,
     BankOverviewTab,
     BankApplicationsTab,
-    BankUsersTab,
+    BankLoanSchemesTab,
+    BankCampaignsTab,
     BankReportsTab,
     BankSettingsTab,
     ApplicationDetailModal,
@@ -149,7 +150,8 @@ export default function BankAgentDashboard() {
                             {activeTab === "overview" && "Dashboard Overview"}
                             {activeTab === "applications" &&
                                 "Loan Applications"}
-                            {activeTab === "users" && "User Lookup"}
+                            {activeTab === "loan-schemes" && "Loan Schemes"}
+                            {activeTab === "campaigns" && "Campaigns"}
                             {activeTab === "reports" && "Reports & Analytics"}
                             {activeTab === "settings" && "Account Settings"}
                         </h1>
@@ -158,8 +160,10 @@ export default function BankAgentDashboard() {
                                 "Monitor and manage loan applications."}
                             {activeTab === "applications" &&
                                 "Review and process loan applications."}
-                            {activeTab === "users" &&
-                                "Search and verify user credit information."}
+                            {activeTab === "loan-schemes" &&
+                                "Create and manage loan products for users."}
+                            {activeTab === "campaigns" &&
+                                "Send targeted campaigns to users."}
                             {activeTab === "reports" &&
                                 "View performance metrics and reports."}
                             {activeTab === "settings" &&
@@ -203,12 +207,8 @@ export default function BankAgentDashboard() {
                         getCreditScoreColor={getCreditScoreColor}
                     />
                 )}
-                {activeTab === "users" && (
-                    <BankUsersTab
-                        setSelectedUserForOffer={setSelectedUserForOffer}
-                        setShowLoanOfferModal={setShowLoanOfferModal}
-                    />
-                )}
+                {activeTab === "loan-schemes" && <BankLoanSchemesTab />}
+                {activeTab === "campaigns" && <BankCampaignsTab />}
                 {activeTab === "reports" && <BankReportsTab />}
                 {activeTab === "settings" && <BankSettingsTab agent={agent} />}
             </main>
