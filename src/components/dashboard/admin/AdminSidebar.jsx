@@ -17,7 +17,6 @@ import {
     CommunicationIcon,
     ContentIcon,
     LoansIcon,
-    SupportIcon,
     CreditScoreIcon,
 } from "@/components/dashboard/shared";
 import {LogoutModal} from "@/components/dashboard/shared";
@@ -34,7 +33,6 @@ export function AdminSidebar({activeTab, setActiveTab}) {
         {id: "disputes", label: "Disputes", icon: DisputesIcon},
         {id: "revenue", label: "Revenue", icon: RevenueIcon},
         {id: "credit-score", label: "Credit Score", icon: CreditScoreIcon},
-        {id: "support", label: "Support", icon: SupportIcon},
         {id: "verification", label: "Verification", icon: VerificationIcon},
         {id: "audit", label: "Audit & Security", icon: AuditIcon},
         {id: "communication", label: "Communication", icon: CommunicationIcon},

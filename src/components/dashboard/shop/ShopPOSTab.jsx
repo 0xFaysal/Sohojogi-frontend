@@ -81,6 +81,8 @@ export function ShopPOSTab({
     setPaymentType,
     cashAmount,
     setCashAmount,
+    dueDays,
+    setDueDays,
     barcodeInput,
     setBarcodeInput,
     handleBarcodeSearch,
@@ -96,6 +98,7 @@ export function ShopPOSTab({
     const [productSearch, setProductSearch] = useState("");
     const [checkingOut, setCheckingOut] = useState(false);
     const [lastSale, setLastSale] = useState(null);
+    const [cashTendered, setCashTendered] = useState("");
 
     // Customer search state
     const [customerSearch, setCustomerSearch] = useState("");
@@ -788,6 +791,127 @@ export function ShopPOSTab({
                                         </div>
                                     </div>
 
+                                    {/* Cash Change Calculator */}
+                                    {paymentType === "paid" &&
+                                        cart.length > 0 && (
+                                            <div className='mb-4 p-3 bg-green-500/10 border border-green-500/20 rounded-xl'>
+                                                <label className='text-green-300 text-sm block mb-2'>
+                                                    💵 Cash Tendered
+                                                </label>
+                                                <input
+                                                    type='number'
+                                                    min='0'
+                                                    step='any'
+                                                    value={cashTendered}
+                                                    onChange={(e) =>
+                                                        setCashTendered(
+                                                            e.target.value,
+                                                        )
+                                                    }
+                                                    placeholder={`Min ৳${getCartTotal().toLocaleString()}`}
+                                                    className='w-full px-3 py-2 bg-surface border border-white/10 rounded-lg text-white text-lg focus:border-green-500 focus:outline-none'
+                                                    autoComplete='off'
+                                                />
+                                                {/* Quick amount buttons */}
+                                                <div className='flex gap-2 mt-2 flex-wrap'>
+                                                    {[
+                                                        getCartTotal(),
+                                                        ...[
+                                                            50, 100, 500, 1000,
+                                                            2000,
+                                                        ].filter(
+                                                            (v) =>
+                                                                v >=
+                                                                getCartTotal(),
+                                                        ),
+                                                    ]
+                                                        .filter(
+                                                            (v, i, a) =>
+                                                                a.indexOf(v) ===
+                                                                i,
+                                                        )
+                                                        .slice(0, 5)
+                                                        .map((amt) => (
+                                                            <button
+                                                                key={amt}
+                                                                type='button'
+                                                                onClick={() =>
+                                                                    setCashTendered(
+                                                                        String(
+                                                                            amt,
+                                                                        ),
+                                                                    )
+                                                                }
+                                                                className={`px-2 py-1 rounded-lg text-xs font-medium transition-all ${
+                                                                    parseFloat(
+                                                                        cashTendered,
+                                                                    ) === amt
+                                                                        ? "bg-green-500 text-white"
+                                                                        : "bg-surface-light text-text-secondary hover:bg-white/10"
+                                                                }`}
+                                                            >
+                                                                ৳
+                                                                {amt.toLocaleString()}
+                                                            </button>
+                                                        ))}
+                                                </div>
+                                                {cashTendered &&
+                                                    parseFloat(cashTendered) >
+                                                        0 && (
+                                                        <div className='mt-3 pt-2 border-t border-green-500/20'>
+                                                            <div className='flex justify-between text-sm'>
+                                                                <span className='text-text-secondary'>
+                                                                    Total:
+                                                                </span>
+                                                                <span className='text-white'>
+                                                                    ৳
+                                                                    {getCartTotal().toLocaleString()}
+                                                                </span>
+                                                            </div>
+                                                            <div className='flex justify-between text-sm mt-1'>
+                                                                <span className='text-text-secondary'>
+                                                                    Tendered:
+                                                                </span>
+                                                                <span className='text-green-400'>
+                                                                    ৳
+                                                                    {parseFloat(
+                                                                        cashTendered,
+                                                                    ).toLocaleString()}
+                                                                </span>
+                                                            </div>
+                                                            <div
+                                                                className={`flex justify-between text-lg font-bold mt-2 ${
+                                                                    parseFloat(
+                                                                        cashTendered,
+                                                                    ) >=
+                                                                    getCartTotal()
+                                                                        ? "text-green-400"
+                                                                        : "text-red-400"
+                                                                }`}
+                                                            >
+                                                                <span>
+                                                                    {parseFloat(
+                                                                        cashTendered,
+                                                                    ) >=
+                                                                    getCartTotal()
+                                                                        ? "Change:"
+                                                                        : "Short:"}
+                                                                </span>
+                                                                <span>
+                                                                    ৳
+                                                                    {Math.abs(
+                                                                        parseFloat(
+                                                                            cashTendered,
+                                                                        ) -
+                                                                            getCartTotal(),
+                                                                    ).toLocaleString()}
+                                                                </span>
+                                                            </div>
+                                                        </div>
+                                                    )}
+                                            </div>
+                                        )}
+
                                     {/* Partial Due: Cash amount input */}
                                     {paymentType === "partial" && (
                                         <div className='mb-4 p-3 bg-orange-500/10 border border-orange-500/20 rounded-xl'>
@@ -846,6 +970,66 @@ export function ShopPOSTab({
                                                 to the customer. They can pay
                                                 via SSLCommerz from their
                                                 dashboard.
+                                            </p>
+                                        </div>
+                                    )}
+
+                                    {/* Due Date Picker — shown for due, partial, and ssl */}
+                                    {(paymentType === "due" ||
+                                        paymentType === "partial") && (
+                                        <div className='mb-4 p-3 bg-purple-500/10 border border-purple-500/20 rounded-xl'>
+                                            <label className='text-purple-300 text-sm block mb-2'>
+                                                📅 Due Date
+                                            </label>
+                                            <div className='flex gap-2 flex-wrap'>
+                                                {[7, 15, 30, 60].map((d) => (
+                                                    <button
+                                                        key={d}
+                                                        type='button'
+                                                        onClick={() =>
+                                                            setDueDays(d)
+                                                        }
+                                                        className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
+                                                            dueDays === d
+                                                                ? "bg-purple-500 text-white"
+                                                                : "bg-surface-light text-text-secondary hover:bg-white/10"
+                                                        }`}
+                                                    >
+                                                        {d} days
+                                                    </button>
+                                                ))}
+                                                <input
+                                                    type='number'
+                                                    min='1'
+                                                    max='90'
+                                                    value={
+                                                        ![
+                                                            7, 15, 30, 60,
+                                                        ].includes(dueDays)
+                                                            ? dueDays
+                                                            : ""
+                                                    }
+                                                    onChange={(e) =>
+                                                        setDueDays(
+                                                            parseInt(
+                                                                e.target.value,
+                                                            ) || 30,
+                                                        )
+                                                    }
+                                                    placeholder='Custom'
+                                                    className='w-20 px-2 py-1.5 bg-surface border border-white/10 rounded-lg text-white text-sm focus:border-purple-500 focus:outline-none'
+                                                />
+                                            </div>
+                                            <p className='text-purple-400/60 text-xs mt-1.5'>
+                                                Due on:{" "}
+                                                {new Date(
+                                                    Date.now() +
+                                                        dueDays * 86400000,
+                                                ).toLocaleDateString("en-US", {
+                                                    month: "short",
+                                                    day: "numeric",
+                                                    year: "numeric",
+                                                })}
                                             </p>
                                         </div>
                                     )}

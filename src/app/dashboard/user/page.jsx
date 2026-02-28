@@ -18,6 +18,7 @@ import {
     UserSettingsTab,
     UserDetailsTab,
     PaymentResultModal,
+    TransactionRequestModal,
 } from "@/components/dashboard/user";
 
 export default function UserDashboard() {
@@ -53,6 +54,7 @@ export default function UserDashboard() {
         transactionHistoryLoading,
         fetchTransactionAnalytics,
         analytics,
+        analyticsLoading,
         fetchScoreHistory,
         scoreHistory,
         fetchFavoriteShops,
@@ -374,6 +376,7 @@ export default function UserDashboard() {
                         dueSummary={dueSummary}
                         scoreHistory={scoreHistory}
                         analytics={analytics}
+                        analyticsLoading={analyticsLoading}
                         setActiveTab={setActiveTab}
                         getTierColor={getTierColor}
                         getCreditScoreColor={getCreditScoreColor}
@@ -405,6 +408,11 @@ export default function UserDashboard() {
                 setShowModal={setShowNotifications}
                 userType='user'
                 userData={userWithStats}
+                onNavigate={(target) => {
+                    if (target?.tab) {
+                        setActiveTab(target.tab);
+                    }
+                }}
             />
 
             {/* Floating Chat Button */}
@@ -427,6 +435,9 @@ export default function UserDashboard() {
                     }}
                 />
             )}
+
+            {/* Real-time Transaction Request Modal (due approval / SSL payment) */}
+            <TransactionRequestModal />
         </div>
     );
 }

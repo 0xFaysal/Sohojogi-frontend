@@ -162,7 +162,8 @@ export function AdminDisputesTab() {
     const fetchAdmins = useCallback(async () => {
         try {
             const res = await api.get("/admin/disputes/admins");
-            setAdmins(res.data || []);
+            const list = res.data?.data || res.data;
+            setAdmins(Array.isArray(list) ? list : []);
         } catch {
             /* */
         }
