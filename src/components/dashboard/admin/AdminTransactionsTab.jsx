@@ -20,8 +20,8 @@ const STATUS_OPTIONS = [
     "",
     "PENDING_APPROVAL",
     "ACTIVE",
-    "PAID",
     "PARTIALLY_PAID",
+    "PAID",
     "OVERDUE",
     "CANCELLED",
     "DISPUTED",
@@ -114,7 +114,7 @@ export function AdminTransactionsTab() {
     const [searchQuery, setSearchQuery] = useState("");
     const [statusFilter, setStatusFilter] = useState("");
     const [sortBy, setSortBy] = useState("created_at");
-    const [sortOrder, setSortOrder] = useState("DESC");
+    const [sortOrder, setSortOrder] = useState("desc");
 
     // Stats
     const [stats, setStats] = useState(null);
@@ -280,17 +280,17 @@ export function AdminTransactionsTab() {
     // ── Sort handler ─────────────────────────────────────────
     const handleSort = (col) => {
         if (sortBy === col) {
-            setSortOrder((o) => (o === "DESC" ? "ASC" : "DESC"));
+            setSortOrder((o) => (o === "desc" ? "asc" : "desc"));
         } else {
             setSortBy(col);
-            setSortOrder("DESC");
+            setSortOrder("desc");
         }
     };
     const SortArrow = ({col}) => {
         if (sortBy !== col) return null;
         return (
             <span className='ml-1 text-xs'>
-                {sortOrder === "DESC" ? "▼" : "▲"}
+                {sortOrder === "desc" ? "▼" : "▲"}
             </span>
         );
     };
@@ -317,28 +317,30 @@ export function AdminTransactionsTab() {
                     {[
                         {
                             label: "Total Dues",
-                            value: stats.totalDues?.toLocaleString() || "0",
+                            value:
+                                stats.transactions?.total?.toLocaleString() ||
+                                "0",
                             icon: "📊",
                             bg: "bg-blue-500/20",
                             text: "text-blue-400",
                         },
                         {
                             label: "Total Amount",
-                            value: formatAmount(stats.totalAmount),
+                            value: formatAmount(stats.values?.totalValue),
                             icon: "৳",
                             bg: "bg-yellow-500/20",
                             text: "text-yellow-400",
                         },
                         {
                             label: "Paid Amount",
-                            value: formatAmount(stats.paidAmount),
+                            value: formatAmount(stats.values?.collectedValue),
                             icon: "✅",
                             bg: "bg-green-500/20",
                             text: "text-green-400",
                         },
                         {
                             label: "Outstanding",
-                            value: formatAmount(stats.outstandingAmount),
+                            value: formatAmount(stats.values?.outstandingValue),
                             icon: "⏳",
                             bg: "bg-red-500/20",
                             text: "text-red-400",
@@ -514,7 +516,7 @@ export function AdminTransactionsTab() {
                                                 >
                                                     👁
                                                 </button>
-                                                {txn.status === "ACTIVE" && (
+                                                {(txn.status === "ACTIVE" || txn.status === "PENDING_APPROVAL") && (
                                                     <>
                                                         <button
                                                             onClick={() => {
@@ -920,15 +922,17 @@ function CancelModal({open, txn, loading, error, onClose, onConfirm}) {
 function RefundModal({open, txn, loading, error, onClose, onConfirm}) {
     const [amount, setAmount] = useState("");
     const [reason, setReason] = useState("");
-    useEffect(() => {
-        if (open) {
-            setAmount("");
-            setReason("");
-        }
-    }, [open]);
     if (!open) return null;
     return (
-        <Modal open onClose={onClose} title='Refund Transaction'>
+        <Modal
+            open
+            onClose={() => {
+                setAmount("");
+                setReason("");
+                onClose();
+            }}
+            title='Refund Transaction'
+        >
             <div className='space-y-4'>
                 <p className='text-text-secondary'>
                     Refund for{" "}
@@ -978,15 +982,17 @@ function RefundModal({open, txn, loading, error, onClose, onConfirm}) {
 function AdjustModal({open, txn, loading, error, onClose, onConfirm}) {
     const [amount, setAmount] = useState("");
     const [reason, setReason] = useState("");
-    useEffect(() => {
-        if (open) {
-            setAmount(txn?.totalAmount?.toString() || "");
-            setReason("");
-        }
-    }, [open, txn]);
     if (!open) return null;
     return (
-        <Modal open onClose={onClose} title='Adjust Transaction'>
+        <Modal
+            open
+            onClose={() => {
+                setAmount("");
+                setReason("");
+                onClose();
+            }}
+            title='Adjust Transaction'
+        >
             <div className='space-y-4'>
                 <p className='text-text-secondary'>
                     Adjust{" "}
@@ -1001,6 +1007,7 @@ function AdjustModal({open, txn, loading, error, onClose, onConfirm}) {
                         type='number'
                         value={amount}
                         onChange={(e) => setAmount(e.target.value)}
+                        defaultValue={txn?.totalAmount?.toString() || ""}
                         className={inputClass}
                     />
                 </div>
