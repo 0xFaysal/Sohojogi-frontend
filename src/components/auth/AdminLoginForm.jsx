@@ -257,7 +257,7 @@ export default function AdminLoginForm() {
                             isLoading={geoLoading}
                             onRetry={requestLocation}
                         />
-                        {/* Email */}}
+                        {/* Email */}
                         <div className='login-element'>
                             <label className='block text-sm font-medium mb-2'>
                                 {t("auth.email")}

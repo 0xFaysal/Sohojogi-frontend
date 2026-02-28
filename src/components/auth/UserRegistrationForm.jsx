@@ -1007,7 +1007,7 @@ export default function UserRegistrationForm() {
                             isLoading={geoLoading}
                             onRetry={requestLocation}
                         />
-                        {/* ===== STEP 1: BASIC INFO ===== */}}
+                        {/* ===== STEP 1: BASIC INFO ===== */}
                         {step === 1 && (
                             <div className='space-y-4'>
                                 <h2

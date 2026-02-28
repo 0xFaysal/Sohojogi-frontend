@@ -2,7 +2,7 @@
 
 import {useState} from "react";
 import {useRouter} from "next/navigation";
-import api from "@/services/api";
+import {useAuthStore} from "@/store/authStore";
 import {LogoutIcon, XIcon} from "./Icons";
 
 /**
@@ -16,13 +16,6 @@ import {LogoutIcon, XIcon} from "./Icons";
  * @param {string}   userType  - One of "user", "admin", "shop", "bank"
  */
 
-const LOGOUT_ENDPOINTS = {
-    user: "/user/logout",
-    admin: "/admin/logout",
-    shop: "/shop/logout",
-    bank: "/bank/logout",
-};
-
 const LABELS = {
     user: "User",
     admin: "Admin",
@@ -30,40 +23,27 @@ const LABELS = {
     bank: "Bank",
 };
 
-function clearAllCookies() {
-    if (typeof document === "undefined") return;
-    const cookies = ["auth_token", "refresh_token", "user_type"];
-    cookies.forEach((name) => {
-        document.cookie = `${name}=; path=/; max-age=0`;
-        document.cookie = `${name}=; path=/; max-age=0; domain=${window.location.hostname}`;
-    });
-}
-
 export function LogoutModal({open, onClose, userType = "user"}) {
     const router = useRouter();
+    const logout = useAuthStore((state) => state.logout);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
 
     const handleLogout = async () => {
         setLoading(true);
         setError("");
-
-        const endpoint = LOGOUT_ENDPOINTS[userType] || LOGOUT_ENDPOINTS.user;
-        const res = await api.post(endpoint);
-
-        if (res.error) {
-            // Even if the API call fails (e.g. token already expired),
-            // we still clear cookies and redirect — the user wants out.
-            console.warn("Logout API error (proceeding anyway):", res.error);
+        try {
+            // authStore.logout() handles: API call, correct cookie clearing
+            // (auth_token, refresh_token, user_role), localStorage cleanup,
+            // and resetting isAuthenticated + user in Zustand state.
+            await logout();
+        } catch (err) {
+            console.warn("Logout error (proceeding anyway):", err);
         }
-
-        // Clear auth cookies client-side
-        clearAllCookies();
-
         setLoading(false);
         onClose();
 
-        // Redirect to home / login
+        // Redirect to home and force a full client nav refresh
         router.push("/");
         router.refresh();
     };

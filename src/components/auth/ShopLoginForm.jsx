@@ -294,7 +294,7 @@ export default function ShopLoginForm() {
                             isLoading={geoLoading}
                             onRetry={requestLocation}
                         />
-                        {/* Business Email */}}
+                        {/* Business Email */}
                         <div className='login-element'>
                             <label className='block text-sm font-medium mb-2'>
                                 {t("auth.shopEmail") || "Business Email"}

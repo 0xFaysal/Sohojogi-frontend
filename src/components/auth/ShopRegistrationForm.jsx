@@ -976,7 +976,7 @@ export default function ShopRegistrationForm() {
                             isLoading={geoLoading}
                             onRetry={requestLocation}
                         />
-                        {/* ===== STEP 1: SHOP INFORMATION ===== */}}
+                        {/* ===== STEP 1: SHOP INFORMATION ===== */}
                         {step === 1 && (
                             <div className='space-y-4'>
                                 <h2

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import {usePathname} from "next/navigation";
 import {useUIStore} from "@/store/uiStore";
-import {useEffect, useState, useRef} from "react";
+import {useEffect, useState, useRef, useSyncExternalStore} from "react";
 import {Logo} from "@/components/common/Logo";
 import {useLang} from "@/hooks/useLang";
 import {useAuthStore} from "@/store/authStore";
@@ -19,6 +19,7 @@ export function Navbar() {
     const pathname = usePathname();
     const [visible, setVisible] = useState(true);
     const [lastScrollY, setLastScrollY] = useState(0);
+    const mounted = useSyncExternalStore(() => () => {}, () => true, () => false);
     const navRef = useRef(null);
 
     const navLinks = [
@@ -148,7 +149,7 @@ export function Navbar() {
                             )}
                         </button>
 
-                        {isAuthenticated ? (
+                        {mounted && isAuthenticated ? (
                             <Link
                                 href={`/dashboard/${user?.role === "shop" ? "shop" : user?.role === "bank" ? "bank" : user?.role === "SUPER_ADMIN" || user?.role === "ADMIN" || user?.role === "MODERATOR" ? "admin" : "user"}`}
                                 className='gradient-btn px-5 py-2 rounded-full text-white text-sm font-medium'

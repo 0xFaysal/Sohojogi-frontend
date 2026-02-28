@@ -257,7 +257,7 @@ export default function UserLoginForm() {
                             isLoading={geoLoading}
                             onRetry={requestLocation}
                         />
-                        {/* Email / Username */}}
+                        {/* Email / Username */}
                         <div className='login-element'>
                             <label className='block text-sm font-medium mb-2'>
                                 {t("auth.email")} / {t("auth.username")}
